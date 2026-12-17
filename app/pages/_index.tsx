@@ -207,7 +207,7 @@ export default function Home() {
           </div>
 
           {/* Bottom 5-Tile Bento Visual Showcase (Figma 113:44..113:225) */}
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-8 xl:grid-cols-[260px_170px_minmax(0,1fr)_170px_236px] xl:items-end xl:gap-5">
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-5 xl:grid-cols-[260px_170px_minmax(0,1fr)_170px_236px] xl:items-end xl:gap-5">
             {/* Tile 1: Mission with Wave Pattern */}
             <div className="relative flex min-h-[300px] flex-col justify-end overflow-hidden rounded-[36px] bg-[#eef1f6] p-6 xl:h-[440px] xl:-mt-32 dark:bg-[#182234]">
               <img
@@ -218,12 +218,12 @@ export default function Home() {
                 height={250}
                 className="pointer-events-none absolute -left-2.5 -top-5 h-[240px] w-[280px] max-w-none opacity-90 dark:opacity-45"
               />
-              <div className="relative z-10 flex flex-col gap-4">
-                <div className="flex w-[120px] items-center">
+              <div className="relative z-10 flex flex-col gap-3.5">
+                <div className="flex w-[112px] items-center">
                   <span className="h-[1.5px] flex-1 bg-[#22252e] dark:bg-slate-300" />
                   <ArrowRight className="h-4 w-4 shrink-0 text-[#22252e] dark:text-slate-300" aria-hidden="true" />
                 </div>
-                <p className="text-[19px] font-medium leading-7 text-[#22252e] dark:text-slate-100">
+                <p className="text-[17px] font-medium leading-[1.42] text-[#22252e] dark:text-slate-100">
                   {t(
                     "landing.missionCard",
                     "Built to solve food & beverage supply chain bottlenecks in Armenia.",
@@ -320,7 +320,7 @@ export default function Home() {
             </div>
 
             {/* Tile 5: Union Photo + Floating Analytics Badges */}
-            <div className="relative flex flex-col items-center justify-end xl:h-[420px]">
+            <div className="relative flex flex-col items-center justify-end xl:-mt-28 xl:h-[420px]">
               {/* Floating micro badges above figure-8 photo on xl */}
               <div
                 aria-hidden="true"
@@ -585,6 +585,9 @@ export default function Home() {
                 </a>
                 <a href="/register-supplier" className="text-white/60 transition hover:text-white">
                   {t("landing.forSuppliers", "For Suppliers")}
+                </a>
+                <a href="/register" className="text-white/60 transition hover:text-white">
+                  {t("landing.categories", "Categories")}
                 </a>
                 <a href="#how-it-works" className="text-white/60 transition hover:text-white">
                   {t("landing.howItWorksTitle", "How Synko works")}

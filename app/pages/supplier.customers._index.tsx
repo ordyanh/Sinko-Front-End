@@ -47,9 +47,7 @@ export default function SupplierCustomersPage() {
         id: "activity-type",
         header: t("auth.activityType"),
         cell: (customer) => (
-          <span className="inline-flex rounded-full border border-[#e6e8ee] bg-[#f7f8fa] px-2.5 py-0.5 text-xs font-semibold text-[#3f4451]">
-            {customer.activityType}
-          </span>
+          <span className="text-[#3f4451]">{customer.activityType}</span>
         ),
       },
       {
@@ -82,13 +80,12 @@ export default function SupplierCustomersPage() {
         header: t("common.status"),
         cell: (customer) => (
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
+            className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${
               customer.status === "Active"
-                ? "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]"
-                : "border-[#e6e8ee] bg-[#f7f8fa] text-[#5e6270]"
+                ? "bg-[#ecfdf3] text-[#15803d]"
+                : "bg-[#f2f4f8] text-[#5e6270]"
             }`}
           >
-            <span className={`h-1.5 w-1.5 rounded-full ${customer.status === "Active" ? "bg-[#15803d]" : "bg-[#6b7280]"}`} aria-hidden="true" />
             {customer.status === "Active" ? t("employees.active") : customer.status}
           </span>
         ),

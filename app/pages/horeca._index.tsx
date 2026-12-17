@@ -190,13 +190,13 @@ function PopularProductCard({
     <article className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-[#e6e8ee] bg-white shadow-[0_1px_2px_rgba(15,23,41,0.04),0_8px_24px_rgba(15,23,41,0.06)] transition duration-200 hover:-translate-y-0.5 hover:border-[#fbd0dd] hover:shadow-[0_12px_28px_rgba(15,23,41,0.09)]">
       <Link
         to={`/horeca/products/${product.id}`}
-        className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#f7f8fa]"
+        className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#f7f8fa] p-3"
       >
         {product.image ? (
           <img
             src={product.image}
             alt={product.title}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.03]"
           />
         ) : (
           <Package className="h-10 w-10 text-[#c6cbd6]" aria-hidden="true" />

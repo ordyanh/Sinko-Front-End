@@ -93,15 +93,7 @@ export default function SupplierEmployeesPage() {
         id: "role",
         header: t("employees.role"),
         cell: (employee) => (
-          <span
-            className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${
-              String(employee.role).toLowerCase().includes("warehouse")
-                ? "border-[#ddd6fe] bg-[#f5f3ff] text-[#6d28d9]"
-                : "border-[#c7dbfd] bg-[#eff6ff] text-[#2563eb]"
-            }`}
-          >
-            {employee.role}
-          </span>
+          <span className="text-[#3f4451]">{employee.role}</span>
         ),
       },
       { id: "location", header: t("common.address"), cell: (employee) => employee.location },
@@ -110,18 +102,12 @@ export default function SupplierEmployeesPage() {
         header: t("employees.status"),
         cell: (employee) => (
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
+            className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${
               employee.status === "Active"
-                ? "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]"
-                : "border-[#fde68a] bg-[#fffbeb] text-[#b45309]"
+                ? "bg-[#ecfdf3] text-[#15803d]"
+                : "bg-[#fffbeb] text-[#b45309]"
             }`}
           >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                employee.status === "Active" ? "bg-[#15803d]" : "bg-[#d97706]"
-              }`}
-              aria-hidden="true"
-            />
             {employee.status === "Active"
               ? t("employees.active")
               : `${t("employees.onVacation")}${employee.vacationEndDate ? ` (${employee.vacationEndDate})` : ""}`}
@@ -292,28 +278,6 @@ export default function SupplierEmployeesPage() {
       <TableLayout
         title={t("employees.title")}
         icon={<Users className="h-5 w-5" aria-hidden="true" />}
-        additionalContent={
-          <div className="grid gap-3.5 sm:grid-cols-2">
-            <div className="flex items-center justify-between rounded-[20px] border border-[#c7dbfd] bg-[#eff6ff] px-5 py-4 shadow-[0_4px_14px_rgba(37,99,235,0.06)]">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#1d4ed8]">SalesManager</p>
-                <p className="mt-0.5 text-xs text-[#2563eb]">{t("nav.orders")} · {t("nav.promotions")} · {t("nav.customers")}</p>
-              </div>
-              <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-white px-2.5 text-xs font-extrabold text-[#1d4ed8] shadow-[0_2px_8px_rgba(15,23,42,0.06)] tabular-nums">
-                {employees.filter((e) => !String(e.role).toLowerCase().includes("warehouse")).length}
-              </span>
-            </div>
-            <div className="flex items-center justify-between rounded-[20px] border border-[#ddd6fe] bg-[#f5f3ff] px-5 py-4 shadow-[0_4px_14px_rgba(109,40,217,0.06)]">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6d28d9]">WarehouseManager</p>
-                <p className="mt-0.5 text-xs text-[#7c3aed]">Preparing → Shipped → Delivered · CSV</p>
-              </div>
-              <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-white px-2.5 text-xs font-extrabold text-[#6d28d9] shadow-[0_2px_8px_rgba(15,23,42,0.06)] tabular-nums">
-                {employees.filter((e) => String(e.role).toLowerCase().includes("warehouse")).length}
-              </span>
-            </div>
-          </div>
-        }
         primaryAction={
           <button
             type="button"

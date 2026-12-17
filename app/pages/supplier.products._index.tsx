@@ -95,7 +95,7 @@ export default function SupplierProductsPage() {
             <img
               src={product.image}
               alt={product.name}
-              className="h-11 w-11 rounded-[12px] object-cover ring-1 ring-[#e6e8ee]"
+              className="h-11 w-11 rounded-[12px] bg-[#f7f8fa] object-contain p-1 ring-1 ring-[#eef0f5]"
             />
           ) : (
             <span className="grid h-11 w-11 place-items-center rounded-[12px] bg-[#f7f8fa] text-[#8a8f9e] ring-1 ring-[#e6e8ee]">
@@ -146,17 +146,16 @@ export default function SupplierProductsPage() {
             void handleToggleProductStatus(product);
           }}
           title={product.status === "Active" ? t("products.unlist") : t("products.listProduct")}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition ${
+          className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold transition ${
             product.status === "Active"
-              ? "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d] hover:brightness-95"
+              ? "bg-[#ecfdf3] text-[#15803d] hover:brightness-95"
               : product.status === "Unlisted"
-                ? "border-[#fde68a] bg-[#fffbeb] text-[#b45309] hover:brightness-95"
+                ? "bg-[#fffbeb] text-[#b45309] hover:brightness-95"
                 : product.status === "Draft"
-                  ? "border-[#bae6fd] bg-[#f0f9ff] text-[#0369a1] hover:brightness-95"
-                  : "border-[#e6e8ee] bg-[#f7f8fa] text-[#5e6270] hover:brightness-95"
+                  ? "bg-[#eff6ff] text-[#1d4ed8] hover:brightness-95"
+                  : "bg-[#f2f4f8] text-[#5e6270] hover:brightness-95"
           }`}
         >
-          <Power className="h-3 w-3" aria-hidden="true" />
           {product.status === "Active"
             ? t("products.active")
             : product.status === "Unlisted"

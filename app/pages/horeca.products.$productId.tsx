@@ -169,49 +169,41 @@ export default function HorecaProductDetailPage() {
 
       <section className="mt-5 overflow-hidden rounded-[24px] border border-[#e6e8ee] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
         <div className="grid lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)]">
-          <div className="relative flex min-h-72 items-center justify-center overflow-hidden bg-[#f7f8fa] sm:min-h-88 lg:min-h-[32rem]">
+          <div className="relative flex min-h-72 items-center justify-center overflow-hidden bg-[#f7f8fa] p-6 sm:min-h-88 sm:p-10 lg:min-h-[30rem]">
             {product.image ? (
-              <img src={product.image} alt={product.title} className="absolute inset-0 h-full w-full object-cover" />
+              <img src={product.image} alt={product.title} className="max-h-[380px] w-full object-contain" />
             ) : (
               <Package className="h-16 w-16 text-[#c6cbd6]" aria-hidden="true" />
             )}
-            <div className="absolute inset-x-4 bottom-4 rounded-[18px] border border-white/80 bg-white/90 px-4 py-3 shadow-[0_10px_28px_rgba(15,23,42,0.12)] backdrop-blur-md sm:inset-x-auto sm:bottom-6 sm:left-6">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
-                {product.category}
+            <div className="absolute bottom-5 left-5 rounded-[16px] border border-[#e6e8ee] bg-white px-4 py-2.5 shadow-[0_8px_22px_rgba(15,23,42,0.08)]">
+              <p className="text-[11px] font-medium text-[#5e6270]">
+                {t("common.supplier", "Supplier")}
               </p>
               <p className="mt-0.5 text-sm font-bold text-[#22252e]">
-                {t("products.suppliedBy", { supplier: product.supplier })}
+                {product.supplier}
               </p>
             </div>
           </div>
 
-          <div className="p-6 sm:p-8">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#fff3f6] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#b83259]">
-                {product.category}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#ecfdf3] px-3 py-1 text-xs font-semibold text-[#15803d]">
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                {t("suppliers.verified")}
-              </span>
-            </div>
+          <div className="p-6 sm:p-9">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
+              {product.category || t("products.catalogProduct", "Catalog product")}
+            </p>
 
-            <h1 className="mt-3 text-[28px] font-bold leading-tight tracking-[-0.025em] text-[#22252e] sm:text-[32px]">
+            <h1 className="mt-2.5 text-[28px] font-bold leading-tight tracking-[-0.025em] text-[#22252e] sm:text-[32px]">
               {product.title}
             </h1>
-            <p className="mt-2 text-sm font-medium text-[#5e6270]">
-              {t("products.suppliedBy", { supplier: product.supplier })} · 08:00–12:00
+            <p className="mt-2 text-sm leading-6 text-[#5e6270]">
+              {t("products.suppliedBy", { supplier: product.supplier })}. {t("products.formatPrepSchedule")}
             </p>
-            <p className="mt-1.5 text-sm leading-6 text-[#5e6270]">{t("products.formatPrepSchedule")}</p>
 
-            <div className="mt-6 flex flex-col items-start gap-2 border-y border-[#eef0f5] py-4 min-[420px]:flex-row min-[420px]:items-end min-[420px]:justify-between">
+            <div className="mt-6 flex flex-col items-start gap-2 pb-2 min-[420px]:flex-row min-[420px]:items-end min-[420px]:justify-between">
               <div>
-                <p className="whitespace-nowrap text-[26px] font-extrabold tracking-tight text-[#22252e] tabular-nums">
+                <p className="whitespace-nowrap text-[28px] font-extrabold tracking-tight text-[#22252e] tabular-nums">
                   {formatMarketplacePrice(price)}
                 </p>
                 <p className="mt-0.5 text-xs text-[#5e6270]">
-                  {t("products.perUnit", { unit: getMarketplaceOptionLabel(selectedOption) })} ·{" "}
-                  {getMarketplaceMinimumOrderLabel(selectedOption)}
+                  {t("products.perUnit", { unit: getMarketplaceOptionLabel(selectedOption) })}
                 </p>
               </div>
               {pricePromotion ? (
@@ -232,15 +224,15 @@ export default function HorecaProductDetailPage() {
                       key={option.id}
                       type="button"
                       onClick={() => selectOption(option)}
-                      className={`flex items-center justify-between gap-3 rounded-[16px] border px-4 py-3 text-left transition ${
+                      className={`flex items-center justify-between gap-3 rounded-[16px] border px-4 py-3.5 text-left transition ${
                         active
-                          ? "border-[#fbd0dd] bg-[#fff3f6] ring-1 ring-primary/30"
-                          : "border-[#e6e8ee] hover:border-[#fbd0dd]"
+                          ? "border-primary bg-white ring-1 ring-primary/25"
+                          : "border-[#e6e8ee] bg-white hover:border-[#fbd0dd]"
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-3">
                         <span
-                          className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] ${
+                          className={`grid h-9 w-9 shrink-0 place-items-center rounded-[10px] ${
                             active ? "bg-primary text-primary-content" : "bg-[#f7f8fa] text-[#5e6270]"
                           }`}
                         >
@@ -342,13 +334,13 @@ export default function HorecaProductDetailPage() {
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-4 rounded-[20px] border border-[#e6e8ee] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center justify-between gap-4 sm:justify-start">
               <div>
                 <p className="text-sm font-bold text-[#22252e]">{t("products.quantity")}</p>
                 <p className="mt-0.5 text-xs text-[#5e6270]">{getMarketplaceMinimumOrderLabel(selectedOption)}</p>
               </div>
-              <div className="inline-flex h-10 items-center rounded-full border border-[#fbd0dd] bg-white px-1">
+              <div className="inline-flex h-10 items-center rounded-full border border-[#e6e8ee] bg-white px-1 shadow-2xs">
                 <button
                   type="button"
                   onClick={() => setQuantity((current) => Math.max(selectedOption.minimumOrderQuantity, current - 1))}
@@ -368,22 +360,20 @@ export default function HorecaProductDetailPage() {
                 </button>
               </div>
             </div>
-            <div className="flex flex-col items-stretch gap-2 sm:items-end">
-              <p className="text-sm text-[#5e6270]">
-                {t("products.subtotal")}{" "}
-                <span className="ml-1 whitespace-nowrap font-extrabold text-[#22252e] tabular-nums">
+            <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-5">
+              <div className="text-left sm:text-right">
+                <p className="text-xs font-medium text-[#5e6270]">{t("orders.total", "Total")}</p>
+                <p className="whitespace-nowrap text-[20px] font-extrabold leading-tight text-[#22252e] tabular-nums">
                   {formatMarketplacePrice(price * quantity)}
-                </span>
-              </p>
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={addToCart}
-                className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-6 text-sm font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95"
+                className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-7 text-sm font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95"
               >
                 <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-                {isAdded
-                  ? t("products.addedToCart")
-                  : `${t("products.addToCart")} — ${formatMarketplacePrice(price * quantity)}`}
+                {isAdded ? t("products.addedToCart") : t("products.addToCart")}
               </button>
             </div>
           </div>

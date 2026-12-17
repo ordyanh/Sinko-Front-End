@@ -360,6 +360,7 @@ export type TranslationResources = {
     searchProductsSuppliersCategories: string;
     productsAvailable: string;
     todaysSelection: string;
+    catalogProduct: string;
     loadingCatalog: string;
     catalogUnavailable: string;
     allProducts: string;
@@ -1154,6 +1155,7 @@ export type TranslationResources = {
     footerPlatform: string;
     forHoreca: string;
     forSuppliers: string;
+    categories: string;
     howItWorksTitle: string;
     missionCard: string;
     orderConfirmedNote: string;

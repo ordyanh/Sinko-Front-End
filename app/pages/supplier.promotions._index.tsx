@@ -156,17 +156,7 @@ export default function SupplierPromotionsPage() {
       id: "type",
       header: t("promotions.promotionType"),
       cell: (promotion) => (
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
-            promotion.type === "BuyXGetY"
-              ? "border-[#ddd6fe] bg-[#f5f3ff] text-[#6d28d9]"
-              : promotion.type === "Percentage"
-                ? "border-[#fbd0dd] bg-[#fff3f6] text-[#b83259]"
-                : "border-[#c7dbfd] bg-[#eff6ff] text-[#1d4ed8]"
-          }`}
-        >
-          {getPromotionTypeLabel(promotion.type)}
-        </span>
+        <span className="text-[#3f4451]">{getPromotionTypeLabel(promotion.type)}</span>
       ),
     },
     {
@@ -200,12 +190,8 @@ export default function SupplierPromotionsPage() {
       header: t("common.status"),
       cell: (promotion) => (
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${statusClasses[promotion.status]}`}
+          className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${statusClasses[promotion.status]}`}
         >
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${statusDotColors[promotion.status] ?? "bg-[#6b7280]"}`}
-            aria-hidden="true"
-          />
           {getPromotionStatusLabel(promotion.status)}
         </span>
       ),

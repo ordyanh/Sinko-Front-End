@@ -3,10 +3,11 @@ import { Dialog, DialogBackdrop, DialogPanel } from "@headlessui/react";
 import {
   Bell,
   Building2,
+  ClipboardList,
   Package,
   ChevronDown,
   ChevronRight,
-  LayoutDashboard,
+  LayoutGrid,
   LogOut,
   Megaphone,
   Menu,
@@ -60,11 +61,11 @@ export type DashboardSubMenuLink = {
 };
 
 const menuIcons: Record<string, LucideIcon> = {
-  Dashboard: LayoutDashboard,
+  Dashboard: LayoutGrid,
   Products: Package,
   Suppliers: Store,
   Customers: Users2,
-  Orders: ShoppingBag,
+  Orders: ClipboardList,
   Promotions: Megaphone,
   Settings: Settings,
   "Company Information": Building2,

@@ -382,41 +382,21 @@ export default function TableLayout<Row>({
             ) : null}
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <IconButton
               icon={<ChevronLeft aria-hidden="true" />}
               label={t("common.previousPage")}
-              className="rounded-full border border-[#e6e8ee] bg-white hover:border-[#d5d9e2]"
+              className="rounded-full border border-[#e6e8ee] bg-white hover:border-[#d5d9e2] dark:border-slate-700 dark:bg-slate-800"
               onClick={() => changePage(currentPage - 1)}
               disabled={currentPage <= 1}
             />
-            <div className="flex items-center gap-1 px-1">
-              {Array.from({ length: Math.min(totalPages, 5) }, (_, idx) => {
-                let pageNum = idx + 1;
-                if (totalPages > 5 && currentPage > 3) {
-                  pageNum = Math.min(currentPage - 2 + idx, totalPages - 4 + idx);
-                }
-                const isCurrent = pageNum === currentPage;
-                return (
-                  <button
-                    key={pageNum}
-                    type="button"
-                    onClick={() => changePage(pageNum)}
-                    className={`inline-flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-full px-2.5 text-xs font-semibold tabular-nums transition ${
-                      isCurrent
-                        ? "bg-primary text-primary-content shadow-xs"
-                        : "text-[#5e6270] hover:bg-[#f7f8fa] hover:text-[#22252e] dark:text-slate-300 dark:hover:bg-slate-800"
-                    }`}
-                  >
-                    {pageNum}
-                  </button>
-                );
-              })}
-            </div>
+            <span className="min-w-12 text-center text-[13px] font-medium text-[#3f4451] tabular-nums dark:text-slate-300">
+              {currentPage} / {totalPages}
+            </span>
             <IconButton
               icon={<ChevronRight aria-hidden="true" />}
               label={t("common.nextPage")}
-              className="rounded-full border border-[#e6e8ee] bg-white hover:border-[#d5d9e2]"
+              className="rounded-full border border-[#e6e8ee] bg-white hover:border-[#d5d9e2] dark:border-slate-700 dark:bg-slate-800"
               onClick={() => changePage(currentPage + 1)}
               disabled={currentPage >= totalPages}
             />

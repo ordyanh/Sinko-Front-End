@@ -114,7 +114,7 @@ export default function LoginPage() {
         {/* Centered SYNKO Logo (Figma 113:1371) */}
         <div className="mb-7 flex justify-center">
           <a href="/" className="inline-flex items-center">
-            <SynkoLogo accent="blue" size="md" />
+            <SynkoLogo accent="mono" size="md" />
           </a>
         </div>
 

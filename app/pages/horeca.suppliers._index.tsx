@@ -367,8 +367,6 @@ export default function HorecaSuppliersPage() {
             pageSize={pageSize}
             totalCount={filteredSuppliers.length}
             onPageChange={setPage}
-            onPageSizeChange={setPageSize}
-            pageSizeOptions={[9, 18, 36]}
             itemName={t("nav.suppliers")}
           />
         </>

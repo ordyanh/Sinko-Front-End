@@ -1,16 +1,16 @@
 import {
   ArrowLeft,
   ArrowRight,
-  AtSign,
-  Clock3,
+  BadgeCheck,
+  ClipboardList,
+  Mail,
   MapPin,
   Package,
   Phone,
-  ReceiptText,
-  Tag,
+  ShoppingCart,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useOutletContext, useParams } from "react-router";
 import {
   formatAmd,
   formatOrderDate,
@@ -20,11 +20,14 @@ import {
 import {
   formatMarketplacePrice,
   getHorecaMarketplaceProducts,
+  getMarketplaceMinimumOrderLabel,
   getMarketplaceOptionLabel,
   getMarketplaceProductPrice,
   getMarketplaceSellingOptions,
   mapBackendMarketplaceProduct,
+  type MarketplaceCartLine,
   type MarketplaceProduct,
+  type MarketplaceSellingOption,
 } from "~/entities/product";
 import { type MarketplaceSupplier } from "~/entities/supplier";
 import {
@@ -46,7 +49,7 @@ function DetailLink({
   return (
     <Link
       to={to}
-      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-4 text-xs font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:border-primary hover:bg-primary hover:text-primary-content"
+      className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#b83259] transition hover:text-primary"
     >
       {children}
       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -57,10 +60,23 @@ function DetailLink({
 export default function HorecaSupplierDetailsPage() {
   const { t } = useTranslation();
   const { supplierId = "" } = useParams();
+  const outletContext = useOutletContext<
+    | {
+        cartLines?: MarketplaceCartLine[];
+        setCartLineQuantity?: (
+          product: MarketplaceProduct,
+          option: MarketplaceSellingOption,
+          quantity: number,
+        ) => void;
+      }
+    | undefined
+  >();
+  const cartLines = outletContext?.cartLines ?? [];
+  const setCartLineQuantity = outletContext?.setCartLineQuantity;
   const [supplier, setSupplier] = useState<MarketplaceSupplier | null>(null);
   const [supplierProducts, setSupplierProducts] = useState<MarketplaceProduct[]>([]);
   const [productsPage, setProductsPage] = useState(1);
-  const [productsPageSize, setProductsPageSize] = useState(9);
+  const [productsPageSize] = useState(8);
   const [supplierOrders, setSupplierOrders] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -265,11 +281,12 @@ export default function HorecaSupplierDetailsPage() {
         {t("suppliers.backToSuppliers")}
       </Link>
 
-      <section className="overflow-hidden rounded-[24px] border border-[#f9dce5] bg-gradient-to-br from-[#fff1f5] via-white to-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex min-w-0 items-start gap-4">
+      {/* Pure White Supplier Profile Header Card (Figma 541:4520) */}
+      <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-start gap-5">
             <div
-              className="grid h-14 w-14 shrink-0 place-items-center rounded-[16px] bg-primary text-base font-extrabold tracking-tight text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.28)]"
+              className="grid h-16 w-16 shrink-0 place-items-center rounded-[18px] bg-[#fff3f6] text-xl font-bold tracking-tight text-[#b83259]"
               role="img"
               aria-label={`${supplier.name} logo`}
             >
@@ -279,81 +296,93 @@ export default function HorecaSupplierDetailsPage() {
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
                 {t("nav.supplierProfile")}
               </p>
-              <h1 className="mt-1 break-words text-[28px] font-bold tracking-[-0.025em] text-[#22252e] sm:text-[32px]">
-                {supplier.name}
-              </h1>
-              <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#5e6270]">
+              <div className="mt-1 flex flex-wrap items-center gap-2.5">
+                <h1 className="break-words text-[26px] font-bold leading-tight tracking-[-0.02em] text-[#22252e] sm:text-[30px]">
+                  {supplier.name}
+                </h1>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#ecfdf3] px-2.5 py-1 text-[11px] font-semibold text-[#15803d]">
+                  <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("suppliers.verified")}
+                </span>
+              </div>
+              <p className="mt-1.5 max-w-xl text-sm leading-6 text-[#5e6270]">
                 {supplier.description}
               </p>
+              <div className="mt-3.5 flex flex-wrap gap-1.5">
+                {supplier.categories.slice(0, 4).map((category) => (
+                  <span
+                    key={category}
+                    className="rounded-full bg-[#f2f4f8] px-3 py-1 text-xs font-medium text-[#3f4451]"
+                  >
+                    {category}
+                  </span>
+                ))}
+                {supplier.categories.length > 4 ? (
+                  <span className="rounded-full bg-[#f2f4f8] px-2.5 py-1 text-xs font-semibold text-[#5e6270] tabular-nums">
+                    +{supplier.categories.length - 4}
+                  </span>
+                ) : null}
+              </div>
             </div>
           </div>
 
-          <div className="rounded-[18px] border border-[#c7dbfd] bg-[#eff6ff] px-4 py-3 text-sm sm:min-w-56">
-            <span className="flex items-center gap-2 font-semibold text-[#1d4ed8]">
-              <Clock3 className="h-4 w-4" aria-hidden="true" />
-              {t("common.delivery")} {supplier.deliveryWindow.replace(/â€“|–/g, "-")}
-            </span>
-            <p className="mt-1 text-xs leading-5 text-[#2563eb]">{supplier.deliveryNote}</p>
-          </div>
-        </div>
+          <div className="grid shrink-0 gap-3.5 border-t border-[#eef0f5] pt-5 lg:min-w-[260px] lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
+            <div className="flex items-start gap-3">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f7f8fa] text-[#5e6270]">
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-[#5e6270]">{t("suppliers.deliveryArea")}</p>
+                <p className="truncate text-sm font-semibold text-[#22252e]">
+                  {supplier.serviceArea}
+                  {supplier.address && supplier.address !== supplier.serviceArea
+                    ? ` · ${supplier.address}`
+                    : ""}
+                </p>
+              </div>
+            </div>
 
-        <div className="mt-6 flex flex-wrap gap-2 border-t border-[#eef0f5] pt-5">
-          {supplier.categories.map((category) => (
-            <span
-              key={category}
-              className="rounded-full border border-[#e6e8ee] bg-white px-3 py-1 text-xs font-semibold text-[#3f4451]"
-            >
-              {category}
-            </span>
-          ))}
-        </div>
-      </section>
+            <div className="flex items-start gap-3">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f7f8fa] text-[#5e6270]">
+                <Phone className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-[#5e6270]">{t("suppliers.orderingContact")}</p>
+                <a
+                  className="block truncate text-sm font-semibold text-[#b83259] transition hover:underline"
+                  href={supplier.phone && supplier.phone !== "—" ? `tel:${String(supplier.phone).replace(/\s+/g, "")}` : "#"}
+                >
+                  {supplier.phone && supplier.phone !== "—" ? supplier.phone : "—"}
+                </a>
+              </div>
+            </div>
 
-      <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
-          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#5e6270]">
-            <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-            {t("suppliers.deliveryArea")}
-          </div>
-          <p className="mt-3 text-lg font-bold tracking-tight text-[#22252e]">{supplier.serviceArea}</p>
-          <p className="mt-1 text-sm leading-6 text-[#5e6270]">{supplier.address}</p>
-        </div>
-
-        <div className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
-          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#5e6270]">
-            <Phone className="h-4 w-4 text-primary" aria-hidden="true" />
-            {t("suppliers.orderingContact")}
-          </div>
-          {supplier.contactName && supplier.contactName !== supplier.name ? (
-            <p className="mt-3 text-lg font-bold tracking-tight text-[#22252e]">{supplier.contactName}</p>
-          ) : null}
-          <div className="mt-3 space-y-2 text-sm text-[#5e6270]">
-            <a
-              className="flex w-fit items-center gap-2 font-semibold text-[#22252e] transition hover:text-primary"
-              href={supplier.phone && supplier.phone !== "—" ? `tel:${String(supplier.phone).replace(/\s+/g, "")}` : "#"}
-            >
-              <Phone className="h-4 w-4 text-[#8a8f9e]" aria-hidden="true" />
-              <span>{supplier.phone && supplier.phone !== "—" ? supplier.phone : "—"}</span>
-            </a>
-            <a
-              className="flex w-fit items-center gap-2 text-[#5e6270] transition hover:text-primary"
-              href={supplier.email && supplier.email !== "—" ? `mailto:${supplier.email}` : "#"}
-            >
-              <AtSign className="h-4 w-4 text-[#8a8f9e]" aria-hidden="true" />
-              <span>{supplier.email && supplier.email !== "—" ? supplier.email : "—"}</span>
-            </a>
+            <div className="flex items-start gap-3">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f7f8fa] text-[#5e6270]">
+                <Mail className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-[#5e6270]">{t("auth.email")}</p>
+                <a
+                  className="block truncate text-sm font-semibold text-[#22252e] transition hover:text-primary"
+                  href={supplier.email && supplier.email !== "—" ? `mailto:${supplier.email}` : "#"}
+                >
+                  {supplier.email && supplier.email !== "—" ? supplier.email : "—"}
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#eef0f5] pb-5 sm:flex-row sm:items-end">
+      {/* Current Catalogue: 4-Column Vertical Product Cards (Figma 541:4520) */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
-              <Package className="h-4 w-4" aria-hidden="true" />
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
               {t("suppliers.currentCatalogue")}
-            </div>
-            <h2 className="mt-1.5 break-words text-[22px] font-bold tracking-[-0.02em] text-[#22252e]">
+            </p>
+            <h2 className="mt-1 break-words text-[22px] font-bold tracking-[-0.02em] text-[#22252e]">
               {t("suppliers.productsFrom", { name: supplier.name })}
             </h2>
           </div>
@@ -362,80 +391,127 @@ export default function HorecaSupplierDetailsPage() {
 
         {supplierProducts.length > 0 ? (
           <>
-            <div className="mt-5 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
-              {pagedSupplierProducts.map((product) => (
-                <Link
-                  key={product.id}
-                  to={`/horeca/products/${product.id}`}
-                  className="group flex min-w-0 gap-3.5 rounded-[18px] border border-[#e6e8ee] bg-white p-3.5 transition hover:border-[#fbd0dd] hover:shadow-[0_8px_20px_rgba(15,23,42,0.06)]"
-                >
-                  {product.image ? (
-                    <img
-                      src={product.image}
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                      }}
-                      alt=""
-                      className="h-18 w-18 shrink-0 rounded-[12px] object-cover ring-1 ring-[#e6e8ee]"
-                    />
-                  ) : (
-                    <div className="flex h-18 w-18 shrink-0 items-center justify-center rounded-[12px] bg-[#f7f8fa] text-[#c6cbd6]">
-                      <Package className="h-7 w-7" aria-hidden="true" />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {pagedSupplierProducts.map((product) => {
+                const firstOption = getMarketplaceSellingOptions(product)[0];
+                const inCartQty = cartLines
+                  .filter((line) => line.product.id === product.id)
+                  .reduce((sum, line) => sum + line.quantity, 0);
+                return (
+                  <article
+                    key={product.id}
+                    className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-[#e6e8ee] bg-white shadow-[0_1px_2px_rgba(15,23,41,0.04),0_8px_24px_rgba(15,23,41,0.06)] transition duration-200 hover:-translate-y-0.5 hover:border-[#fbd0dd] hover:shadow-[0_12px_28px_rgba(15,23,41,0.09)]"
+                  >
+                    <Link
+                      to={`/horeca/products/${product.id}`}
+                      className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#f7f8fa] p-3"
+                    >
+                      {product.image ? (
+                        <img
+                          src={product.image}
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                          alt={product.title}
+                          className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        <Package className="h-10 w-10 text-[#c6cbd6]" aria-hidden="true" />
+                      )}
+                    </Link>
+
+                    <div className="flex flex-1 flex-col p-4">
+                      <p className="truncate text-[11.5px] font-medium text-[#5e6270]">{supplier.name}</p>
+                      <h3 className="mt-1 line-clamp-2 text-[14.5px] font-bold leading-snug tracking-tight text-[#22252e]">
+                        <Link to={`/horeca/products/${product.id}`} className="transition hover:text-primary">
+                          {product.title}
+                        </Link>
+                      </h3>
+                      <p className="mt-0.5 truncate text-xs text-[#5e6270]">
+                        {firstOption ? getMarketplaceOptionLabel(firstOption) : product.unit || "1 piece"}
+                      </p>
+
+                      <div className="mt-auto pt-3.5">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-[16px] font-extrabold tracking-tight text-[#22252e] tabular-nums">
+                            {formatMarketplacePrice(getMarketplaceProductPrice(product))}
+                          </span>
+                          {firstOption ? (
+                            <span className="text-[11px] font-medium text-[#5e6270]">
+                              {getMarketplaceMinimumOrderLabel(firstOption)}
+                            </span>
+                          ) : null}
+                        </div>
+
+                        {setCartLineQuantity && firstOption ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCartLineQuantity(
+                                product,
+                                firstOption,
+                                inCartQty > 0 ? inCartQty + 1 : firstOption.minimumOrderQuantity,
+                              )
+                            }
+                            className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-[13px] font-semibold text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.24)] transition hover:brightness-95 active:scale-[0.99]"
+                          >
+                            <ShoppingCart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>
+                              {inCartQty > 0
+                                ? `${inCartQty} ${t("cart.inCart", "in cart")}`
+                                : t("products.addToCart")}
+                            </span>
+                          </button>
+                        ) : (
+                          <Link
+                            to={`/horeca/products/${product.id}`}
+                            className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-[13px] font-semibold text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.24)] transition hover:brightness-95"
+                          >
+                            <ShoppingCart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{t("products.addToCart")}</span>
+                          </Link>
+                        )}
+                      </div>
                     </div>
-                  )}
-                  <div className="min-w-0 py-0.5">
-                    <p className="truncate text-sm font-bold text-[#22252e] group-hover:text-primary">
-                      {product.title}
-                    </p>
-                    <p className="mt-1 truncate text-xs text-[#5e6270]">
-                      {(getMarketplaceSellingOptions(product) || [])
-                        .map(getMarketplaceOptionLabel)
-                        .filter(Boolean)
-                        .join(" · ") || product.unit || "unit"}
-                    </p>
-                    <p className="mt-2.5 text-sm font-extrabold text-[#22252e] tabular-nums">
-                      {formatMarketplacePrice(getMarketplaceProductPrice(product))}
-                    </p>
-                  </div>
-                </Link>
-              ))}
+                  </article>
+                );
+              })}
             </div>
-            <div className="mt-5">
+            {supplierProducts.length > productsPageSize ? (
               <Pagination
                 page={productsPage}
                 pageSize={productsPageSize}
                 totalCount={supplierProducts.length}
                 onPageChange={setProductsPage}
-                onPageSizeChange={setProductsPageSize}
-                pageSizeOptions={[9, 18, 36]}
                 itemName={t("nav.products")}
               />
-            </div>
+            ) : null}
           </>
         ) : (
-          <p className="mt-5 text-sm text-[#5e6270]">{t("suppliers.noProductsListed")}</p>
+          <p className="rounded-[20px] border border-[#e6e8ee] bg-white px-6 py-8 text-sm text-[#5e6270]">
+            {t("suppliers.noProductsListed")}
+          </p>
         )}
       </section>
 
       {supplierPromotions.length > 0 ? (
-        <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
-          <div className="flex flex-col justify-between gap-4 border-b border-[#eef0f5] pb-5 sm:flex-row sm:items-end">
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
-                <Tag className="h-4 w-4" aria-hidden="true" />
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
                 {t("suppliers.supplierOffers")}
-              </div>
-              <h2 className="mt-1.5 break-words text-[22px] font-bold tracking-[-0.02em] text-[#22252e]">
+              </p>
+              <h2 className="mt-1 break-words text-[22px] font-bold tracking-[-0.02em] text-[#22252e]">
                 {t("suppliers.currentOffersFrom", { name: supplier.name })}
               </h2>
-              <p className="mt-1 text-sm text-[#5e6270]">{t("suppliers.reviewSupplierPromotions")}</p>
+              <p className="mt-0.5 text-sm text-[#5e6270]">{t("suppliers.reviewSupplierPromotions")}</p>
             </div>
-            <span className="text-sm font-semibold text-[#5e6270]">
-              <span className="font-bold text-[#22252e]">{supplierPromotions.length}</span>{" "}
+            <span className="rounded-full bg-[#fff3f6] px-3 py-1 text-xs font-semibold text-[#b83259]">
+              {supplierPromotions.length}{" "}
               {t("suppliers.activeOffersCount", { count: supplierPromotions.length })}
             </span>
           </div>
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             {supplierPromotions.map((promotion) => (
               <PromotionCard key={promotion.id} promotion={promotion} />
             ))}
@@ -446,11 +522,10 @@ export default function HorecaSupplierDetailsPage() {
       <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
         <div className="flex flex-col justify-between gap-4 border-b border-[#eef0f5] pb-5 sm:flex-row sm:items-end">
           <div>
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
-              <ReceiptText className="h-4 w-4" aria-hidden="true" />
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
               {t("suppliers.recentOrders")}
-            </div>
-            <h2 className="mt-1.5 break-words text-[22px] font-bold tracking-[-0.02em] text-[#22252e]">
+            </p>
+            <h2 className="mt-1 break-words text-[20px] font-bold tracking-[-0.02em] text-[#22252e]">
               {t("suppliers.pastOrdersSupplier", { name: supplier.name })}
             </h2>
           </div>
@@ -465,14 +540,19 @@ export default function HorecaSupplierDetailsPage() {
                 to={`/horeca/orders/${order.id}`}
                 className="group flex flex-wrap items-center justify-between gap-3 py-4 transition hover:px-2"
               >
-                <div className="min-w-0">
-                  <p className="font-semibold text-[#22252e] tabular-nums">
-                    {order.orderNumber || order.orderNum || order.id}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#5e6270]">
-                    {order.placedAt ? formatOrderDate(order.placedAt) : "—"} ·{" "}
-                    {(order.lines || order.items || []).length} {t("orders.items")}
-                  </p>
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-[#f7f8fa] text-[#5e6270]">
+                    <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[#22252e] tabular-nums">
+                      {order.orderNumber || order.orderNum || order.id}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#5e6270]">
+                      {order.placedAt ? formatOrderDate(order.placedAt) : "—"} ·{" "}
+                      {(order.lines || order.items || []).length} {t("orders.items")}
+                    </p>
+                  </div>
                 </div>
                 <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-start">
                   <span

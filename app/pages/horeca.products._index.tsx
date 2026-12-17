@@ -86,7 +86,7 @@ function ProductCard({
           : "border-[#e6e8ee] hover:border-[#fbd0dd]"
       }`}
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-[#f7f8fa]">
+      <div className="relative aspect-[4/3] overflow-hidden bg-[#f7f8fa] p-3">
         <Link
           to={`/horeca/products/${product.id}`}
           className="flex h-full w-full items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary"
@@ -99,7 +99,7 @@ function ProductCard({
               onError={(e) => {
                 e.currentTarget.style.opacity = "0";
               }}
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+              className="h-full w-full object-contain transition duration-500 group-hover:scale-[1.03]"
             />
           ) : (
             <Package className="h-10 w-10 text-[#c6cbd6]" aria-hidden="true" />
@@ -501,33 +501,6 @@ export default function HorecaProductsPage() {
               ) : null}
             </div>
           </div>
-
-          <div className="inline-flex self-start rounded-full border border-[#e6e8ee] bg-white p-1 shadow-[0_4px_12px_rgba(15,23,42,0.04)] md:self-end">
-            <button
-              type="button"
-              onClick={() => setViewMode("grid")}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${
-                viewMode === "grid"
-                  ? "bg-primary text-primary-content"
-                  : "text-[#5e6270] hover:text-[#22252e]"
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t("products.gridView")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("list")}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${
-                viewMode === "list"
-                  ? "bg-primary text-primary-content"
-                  : "text-[#5e6270] hover:text-[#22252e]"
-              }`}
-            >
-              <List className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t("products.listView")}</span>
-            </button>
-          </div>
         </div>
       </section>
 
@@ -562,14 +535,42 @@ export default function HorecaProductsPage() {
       ) : null}
 
       {/* Count & Today's Selection Row */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="text-sm font-medium text-[#5e6270]">
           <span className="font-bold text-[#22252e] tabular-nums">{visibleProducts.length}</span>{" "}
           {t("nav.products")}
         </p>
-        <span className="hidden text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259] sm:block">
-          {t("products.todaysSelection")}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="hidden text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259] sm:block">
+            {t("products.todaysSelection")}
+          </span>
+          <div className="inline-flex rounded-full border border-[#e6e8ee] bg-white p-0.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              aria-label={t("products.gridView")}
+              className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition ${
+                viewMode === "grid"
+                  ? "bg-primary text-primary-content"
+                  : "text-[#5e6270] hover:text-[#22252e]"
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              aria-label={t("products.listView")}
+              className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition ${
+                viewMode === "list"
+                  ? "bg-primary text-primary-content"
+                  : "text-[#5e6270] hover:text-[#22252e]"
+              }`}
+            >
+              <List className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Product Grid / List */}
@@ -621,7 +622,7 @@ export default function HorecaProductsPage() {
                         className="h-14 w-14 shrink-0 overflow-hidden rounded-[12px] bg-[#f7f8fa] ring-1 ring-[#e6e8ee]"
                       >
                         {product.image ? (
-                          <img src={product.image} alt={product.title} className="h-full w-full object-cover" />
+                          <img src={product.image} alt={product.title} className="h-full w-full object-contain p-1" />
                         ) : (
                           <span className="flex h-full w-full items-center justify-center text-[#c6cbd6]">
                             <Package className="h-6 w-6" />
@@ -722,9 +723,7 @@ export default function HorecaProductsPage() {
             pageSize={pageSize}
             totalCount={visibleProducts.length}
             onPageChange={setPage}
-            onPageSizeChange={setPageSize}
-            pageSizeOptions={[10, 20, 40, 80]}
-            itemName="products"
+            itemName={t("nav.products")}
           />
         </>
       ) : (

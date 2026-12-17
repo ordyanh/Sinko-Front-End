@@ -62,7 +62,7 @@ function CartButton({
     <button
       type="button"
       onClick={onClick}
-      className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#e6e8ee] bg-white text-primary shadow-[0_6px_18px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:border-[#fbd0dd] hover:bg-[#fff3f6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className="relative inline-flex h-10 w-10 lg:h-12 lg:w-12 items-center justify-center rounded-full border border-[#e6e8ee] bg-white text-primary shadow-[0_6px_18px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-[#fbd0dd] hover:bg-[#fff3f6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-slate-800 dark:bg-[#131b2a]"
       aria-label={`Open cart${itemCount > 0 ? `, ${itemCount} items` : ""}`}
     >
       <ShoppingCart className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
@@ -516,7 +516,7 @@ export default function HorecaPage() {
         <DialogBackdrop className="fixed inset-0 bg-[#212633]/35 backdrop-blur-[2px] transition duration-200 data-closed:opacity-0" />
         <div className="fixed inset-0 flex justify-end">
           <DialogPanel className="flex h-full w-full max-w-[440px] flex-col bg-white shadow-[0_24px_60px_rgba(15,23,42,0.18)] transition duration-300 data-closed:translate-x-full">
-            <div className="flex items-center justify-between border-b border-[#eef0f5] bg-[#f7f8fa] px-6 py-5">
+            <div className="flex items-center justify-between border-b border-[#eef0f5] bg-white px-6 py-5">
               <div>
                 <DialogTitle className="text-lg font-bold tracking-tight text-[#22252e]">
                   {t("cart.yourOrder", "Your order")}
@@ -553,7 +553,7 @@ export default function HorecaPage() {
                     return (
                       <section key={supplier} aria-label={`${supplier} products`}>
                         <div className="mb-3 flex items-center justify-between">
-                          <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
+                          <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#22252e]">
                             {supplier}
                           </h3>
                           <span className="text-xs font-medium text-[#5e6270]">
@@ -569,7 +569,7 @@ export default function HorecaPage() {
                                   <img
                                     src={product.image}
                                     alt=""
-                                    className="h-14 w-14 shrink-0 rounded-[12px] object-cover ring-1 ring-[#e6e8ee]"
+                                    className="h-14 w-14 shrink-0 rounded-[12px] bg-[#f7f8fa] object-contain p-1 ring-1 ring-[#eef0f5]"
                                   />
                                 ) : (
                                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[12px] bg-[#f7f8fa] text-[#8a8f9e] ring-1 ring-[#e6e8ee]">
@@ -588,7 +588,7 @@ export default function HorecaPage() {
                                     </p>
                                   ) : null}
                                   <div className="mt-2.5 flex items-center justify-between gap-2">
-                                    <div className="inline-flex h-8 items-center rounded-full border border-[#fbd0dd] bg-white px-1">
+                                    <div className="inline-flex h-8 items-center rounded-full border border-[#e6e8ee] bg-white px-1">
                                       <button
                                         type="button"
                                         onClick={() => setCartLineQuantity(product, option, quantity - 1)}
@@ -710,7 +710,7 @@ export default function HorecaPage() {
               </div>
             )}
 
-            <div className="border-t border-[#eef0f5] bg-[#f7f8fa] px-6 py-5">
+            <div className="border-t border-[#eef0f5] bg-white px-6 py-5">
               <div className="mb-4 flex items-center justify-between text-sm text-[#5e6270]">
                 <span>
                   {t("cart.productsTotal", "Products total")} {giftItemCount > 0 ? `· ${giftItemCount} ${t("common.free", "free")}` : ""}

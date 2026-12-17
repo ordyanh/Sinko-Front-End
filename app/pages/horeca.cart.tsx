@@ -196,7 +196,7 @@ export default function HorecaCartPage() {
                               <img
                                 src={product.image}
                                 alt=""
-                                className="h-12 w-12 shrink-0 rounded-[12px] object-cover ring-1 ring-[#e6e8ee]"
+                                className="h-12 w-12 shrink-0 rounded-[12px] bg-[#f7f8fa] object-contain p-1 ring-1 ring-[#eef0f5]"
                               />
                             ) : (
                               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-[#f7f8fa] text-[#8a8f9e] ring-1 ring-[#e6e8ee]">
