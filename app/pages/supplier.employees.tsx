@@ -1,8 +1,9 @@
-import { CalendarClock, Pencil, Plus, Trash2, Users } from "lucide-react";
+import { Activity, CalendarClock, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import {
   DeleteEmployeeModal,
+  EmployeeActivityView,
   EmployeeFormModal,
   EmployeeVacationModal,
   type EmployeeFormValues,
@@ -26,6 +27,7 @@ import {
 import { useTranslation } from "~/shared/lib/i18n";
 
 type SupplierEmployee = ManagedEmployee;
+type EmployeesPageTab = "employees" | "activity";
 
 function getSupplierEmployeeSearchFilters(
   employees: SupplierEmployee[],
@@ -70,11 +72,14 @@ export default function SupplierEmployeesPage() {
   );
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [activeTab, setActiveTab] = useState<EmployeesPageTab>("employees");
   const [isEmployeeModalOpen, setIsEmployeeModalOpen] = useState(false);
   const [employeeToEdit, setEmployeeToEdit] = useState<SupplierEmployee>();
   const [employeeOnVacation, setEmployeeOnVacation] =
     useState<SupplierEmployee | null>(null);
   const [employeeToDelete, setEmployeeToDelete] =
+    useState<SupplierEmployee | null>(null);
+  const [employeeForActivity, setEmployeeForActivity] =
     useState<SupplierEmployee | null>(null);
 
   const columns: TableColumn<SupplierEmployee>[] = useMemo(
@@ -197,7 +202,7 @@ export default function SupplierEmployeesPage() {
       (e) => e.email.trim().toLowerCase() === normalizedEmail && e.id !== employeeToEdit?.id,
     );
     if (duplicate) {
-      window.alert("An employee with this email address already exists.");
+      window.alert(t("employees.alreadyExists"));
       return;
     }
 
@@ -264,59 +269,146 @@ export default function SupplierEmployeesPage() {
     setPage(1);
   }
 
+  const tabsBar = (
+    <div
+      role="tablist"
+      aria-label={t("employees.title")}
+      className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-xs"
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected={activeTab === "employees"}
+        onClick={() => setActiveTab("employees")}
+        className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+          activeTab === "employees"
+            ? "bg-primary text-primary-content shadow-xs"
+            : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+        }`}
+      >
+        <Users className="h-4 w-4" aria-hidden="true" />
+        <span>{t("employees.employeesTab")}</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={activeTab === "activity"}
+        onClick={() => setActiveTab("activity")}
+        className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+          activeTab === "activity"
+            ? "bg-primary text-primary-content shadow-xs"
+            : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+        }`}
+      >
+        <Activity className="h-4 w-4" aria-hidden="true" />
+        <span>{t("employees.activityLog")}</span>
+      </button>
+    </div>
+  );
+
   return (
     <DashboardTableContent>
-      <TableLayout
-        title={t("employees.title")}
-        icon={<Users className="h-5 w-5" aria-hidden="true" />}
-        primaryAction={
-          <button
-            type="button"
-            onClick={() => setIsEmployeeModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            {t("employees.addEmployee")}
-          </button>
-        }
-        searchValue={searchValue}
-        onSearchChange={handleSearchChange}
-        searchPlaceholder={t("employees.searchPlaceholder")}
-        searchFilters={supplierEmployeeSearchFilters}
-        selectedSearchFilters={selectedFilters}
-        onSelectedSearchFiltersChange={handleSelectedFiltersChange}
-        columns={columns}
-        rows={visibleEmployees}
-        getRowKey={(employee) => employee.id}
-        rowActions={[
-          {
-            label: t("common.edit"),
-            icon: <Pencil aria-hidden="true" />,
-            onClick: (employee) => {
-              setEmployeeToEdit(employee);
-              setIsEmployeeModalOpen(true);
+      {activeTab === "employees" ? (
+        <TableLayout
+          title={t("employees.title")}
+          icon={<Users className="h-5 w-5" aria-hidden="true" />}
+          primaryAction={
+            <button
+              type="button"
+              onClick={() => setIsEmployeeModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              {t("employees.addEmployee")}
+            </button>
+          }
+          additionalContent={tabsBar}
+          searchValue={searchValue}
+          onSearchChange={handleSearchChange}
+          searchPlaceholder={t("employees.searchPlaceholder")}
+          searchFilters={supplierEmployeeSearchFilters}
+          selectedSearchFilters={selectedFilters}
+          onSelectedSearchFiltersChange={handleSelectedFiltersChange}
+          columns={columns}
+          rows={visibleEmployees}
+          getRowKey={(employee) => employee.id}
+          rowActions={[
+            {
+              label: t("employees.viewEmployeeActivity"),
+              icon: <Activity aria-hidden="true" />,
+              onClick: (employee) => {
+                setEmployeeForActivity(employee);
+                setActiveTab("activity");
+              },
             },
-          },
-          {
-            label: t("employees.setVacation"),
-            icon: <CalendarClock aria-hidden="true" />,
-            onClick: setEmployeeOnVacation,
-          },
-          {
-            label: t("common.delete"),
-            icon: <Trash2 aria-hidden="true" />,
-            variant: "danger",
-            onClick: setEmployeeToDelete,
-          },
-        ]}
-        page={page}
-        onPageChange={setPage}
-        pageSize={pageSize}
-        onPageSizeChange={setPageSize}
-        pageSizeOptions={[5, 10, 25, 50, 100]}
-        totalCount={filteredEmployees.length}
-        emptyMessage={t("common.noResults")}
-      />
+            {
+              label: t("common.edit"),
+              icon: <Pencil aria-hidden="true" />,
+              onClick: (employee) => {
+                setEmployeeToEdit(employee);
+                setIsEmployeeModalOpen(true);
+              },
+            },
+            {
+              label: t("employees.setVacation"),
+              icon: <CalendarClock aria-hidden="true" />,
+              onClick: setEmployeeOnVacation,
+            },
+            {
+              label: t("common.delete"),
+              icon: <Trash2 aria-hidden="true" />,
+              variant: "danger",
+              onClick: setEmployeeToDelete,
+            },
+          ]}
+          page={page}
+          onPageChange={setPage}
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
+          pageSizeOptions={[5, 10, 25, 50, 100]}
+          totalCount={filteredEmployees.length}
+          emptyMessage={t("common.noResults")}
+        />
+      ) : (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Activity className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h1 className="truncate text-xl font-semibold tracking-tight text-slate-900">
+                  {t("employees.activityLogTitle")}
+                </h1>
+                <p className="mt-0.5 text-sm text-slate-500">
+                  {t("employees.activityLogDescription")}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setIsEmployeeModalOpen(true)}
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                {t("employees.addEmployee")}
+              </button>
+            </div>
+          </div>
+
+          <div>{tabsBar}</div>
+
+          <EmployeeActivityView
+            employees={employees}
+            selectedEmployee={employeeForActivity}
+            onClearSelectedEmployee={() => setEmployeeForActivity(null)}
+            accountId={accountId}
+            companyType="supplier"
+          />
+        </div>
+      )}
       {isEmployeeModalOpen ? (
         <EmployeeFormModal
           key={employeeToEdit?.id ?? "new"}

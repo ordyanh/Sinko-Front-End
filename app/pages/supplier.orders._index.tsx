@@ -107,10 +107,10 @@ export default function SupplierOrdersPage() {
             <p className="mt-0.5 text-xs text-slate-500">
               {order.date && !isNaN(new Date(order.date).getTime())
                 ? new Date(order.date).toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })
                 : "—"}
             </p>
           </div>
@@ -159,7 +159,7 @@ export default function SupplierOrdersPage() {
           (sum, line) =>
             sum +
             (line.offeredPrice || line.requestedPrice || 0) *
-              (line.offeredQuantity || line.requestedQuantity || 1),
+            (line.offeredQuantity || line.requestedQuantity || 1),
           0,
         );
         const total =
@@ -197,13 +197,13 @@ export default function SupplierOrdersPage() {
       ...current.filter((filter) => filter.filterId !== "overview"),
       ...(selectedOverview
         ? [
-            {
-              id: "dashboard-order-overview",
-              filterId: "overview",
-              operator: "is" as const,
-              value: selectedOverview,
-            },
-          ]
+          {
+            id: "dashboard-order-overview",
+            filterId: "overview",
+            operator: "is" as const,
+            value: selectedOverview,
+          },
+        ]
         : []),
     ]);
     setPage(1);

@@ -33,6 +33,21 @@ export type EmployeeListItem = {
   statusEndDate?: string;
 };
 
+export type EmployeeActivityItem = {
+  id: string;
+  organizationId: string;
+  employeeId: string;
+  employeeName: string;
+  employeeEmail?: string | null;
+  employeeRole?: string | null;
+  actionType: string;
+  actionTitle: string;
+  description?: string | null;
+  entityType?: string | null;
+  entityId?: string | null;
+  createdAt: string;
+};
+
 export async function getEmployeesList(): Promise<EmployeeListItem[]> {
   try {
     const res = await apiRequest<EmployeeListItem[]>("/api/Employee/list", {
@@ -44,6 +59,39 @@ export async function getEmployeesList(): Promise<EmployeeListItem[]> {
       method: "GET",
     });
     return Array.isArray(fallback) ? fallback : [];
+  }
+}
+
+export async function getEmployeeActivityLogs(params?: {
+  employeeId?: string;
+  actionType?: string;
+  search?: string;
+}): Promise<EmployeeActivityItem[]> {
+  const searchParams = new URLSearchParams();
+  if (params?.employeeId) searchParams.set("employeeId", params.employeeId);
+  if (params?.actionType) searchParams.set("actionType", params.actionType);
+  if (params?.search) searchParams.set("search", params.search);
+  const qs = searchParams.toString();
+  const suffix = qs ? `?${qs}` : "";
+
+  try {
+    const res = await apiRequest<EmployeeActivityItem[]>(
+      `/api/Employee/activity${suffix}`,
+      { method: "GET" },
+    );
+    if (Array.isArray(res)) return res;
+  } catch {
+    // Fallback to Core service endpoint
+  }
+
+  try {
+    const fallback = await apiRequest<EmployeeActivityItem[]>(
+      `/api/Orders/employee-activity${suffix}`,
+      { method: "GET" },
+    );
+    return Array.isArray(fallback) ? fallback : [];
+  } catch {
+    return [];
   }
 }
 

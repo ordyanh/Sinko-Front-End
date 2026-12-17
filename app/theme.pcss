@@ -159,8 +159,14 @@ body {
 }
 
 .dark .bg-slate-50\/80,
-[data-theme="dark"] .bg-slate-50\/80 {
-  background-color: rgba(24, 34, 52, 0.8);
+[data-theme="dark"] .bg-slate-50\/80,
+.dark .bg-slate-50\/70,
+[data-theme="dark"] .bg-slate-50\/70,
+.dark .bg-slate-50\/60,
+[data-theme="dark"] .bg-slate-50\/60,
+.dark .bg-slate-50\/50,
+[data-theme="dark"] .bg-slate-50\/50 {
+  background-color: rgba(24, 34, 52, 0.85);
 }
 
 .dark .bg-slate-100,
@@ -533,7 +539,9 @@ body {
 }
 
 .dark .bg-violet-50,
-[data-theme="dark"] .bg-violet-50 {
+[data-theme="dark"] .bg-violet-50,
+.dark .bg-purple-50,
+[data-theme="dark"] .bg-purple-50 {
   background-color: rgba(139, 92, 246, 0.16);
   color: #ddd6fe;
   border-color: rgba(139, 92, 246, 0.3);
@@ -616,10 +624,20 @@ body {
 [data-theme="dark"] input[style*="background-color: white"],
 [data-theme="dark"] input[style*="background: #fff"],
 [data-theme="dark"] input[style*="background-color: #fff"] {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
   color: #0f172a !important;
   caret-color: #0f172a !important;
   color-scheme: light !important;
   -webkit-text-fill-color: #0f172a !important;
+}
+
+.dark select.bg-white option,
+[data-theme="dark"] select.bg-white option,
+.dark .bg-white select:not([class*="dark:text-"]) option,
+[data-theme="dark"] .bg-white select:not([class*="dark:text-"]) option {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
 }
 
 .dark input.bg-white::placeholder,
