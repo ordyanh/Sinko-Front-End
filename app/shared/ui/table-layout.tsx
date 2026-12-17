@@ -30,6 +30,8 @@ type TableLayoutProps<Row> = {
   primaryAction?: ReactNode;
   secondaryActions?: ReactNode;
   additionalContent?: ReactNode;
+  /** Optional filter chips row rendered inside the table card directly beneath the search bar (Figma Orders 319:406) */
+  filterBar?: ReactNode;
   searchPrefix?: ReactNode;
   searchSuffix?: ReactNode;
   searchValue?: string;
@@ -76,6 +78,7 @@ export default function TableLayout<Row>({
   primaryAction,
   secondaryActions,
   additionalContent,
+  filterBar,
   searchPrefix,
   searchSuffix,
   searchValue,
@@ -133,11 +136,9 @@ export default function TableLayout<Row>({
 
   function changePage(nextPage: number) {
     const clampedPage = Math.min(Math.max(nextPage, 1), totalPages);
-
     if (page === undefined) {
       setUncontrolledPage(clampedPage);
     }
-
     onPageChange?.(clampedPage);
   }
 
@@ -154,19 +155,20 @@ export default function TableLayout<Row>({
   }
 
   return (
-    <div className={joinClassNames("flex flex-col gap-4", className)}>
+    <div className={joinClassNames("flex flex-col gap-6", className)}>
+      {/* SYNKO Page Title Bar (Figma 319:449) */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <span className="synko-icon-tile inline-flex h-11 w-11 shrink-0 items-center justify-center">
             {icon}
           </span>
-          <h1 className="truncate text-xl font-semibold tracking-tight text-slate-900">
+          <h1 className="truncate text-[28px] font-semibold leading-9 tracking-[-0.015em] text-[#22252e] dark:text-white">
             {title}
           </h1>
         </div>
 
         {primaryAction || secondaryActions ? (
-          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          <div className="flex flex-wrap items-center gap-2.5 sm:justify-end">
             {secondaryActions}
             {primaryAction}
           </div>
@@ -175,38 +177,42 @@ export default function TableLayout<Row>({
 
       {additionalContent ? <div>{additionalContent}</div> : null}
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex min-h-11 items-center gap-2 border-b border-slate-200 px-5 py-3 sm:px-6">
-          {searchPrefix}
-          <SearchFilter
-            className="min-w-0 flex-1"
-            value={currentSearchValue}
-            onValueChange={handleSearchChange}
-            placeholder={searchPlaceholder}
-            filters={searchFilters}
-            selectedFilters={selectedSearchFilters}
-            defaultSelectedFilters={defaultSelectedSearchFilters}
-            onSelectedFiltersChange={onSelectedSearchFiltersChange}
-            dateFilterValue={dateFilterValue}
-            defaultDateFilterValue={defaultDateFilterValue}
-            onDateFilterChange={onDateFilterChange}
-            dateFilterLabel={dateFilterLabel}
-          />
-          {searchSuffix}
+      {/* SYNKO Rounded Table Card (Figma 319:459 / 326:38 / 332:447) */}
+      <section className="overflow-hidden rounded-[24px] border border-[#e6e8ee] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)] dark:border-slate-800 dark:bg-[#131b2a]">
+        <div className="flex flex-col gap-3.5 border-b border-[#e6e8ee] px-5 py-4 dark:border-slate-800">
+          <div className="flex min-h-[46px] flex-wrap items-center gap-2.5">
+            {searchPrefix}
+            <SearchFilter
+              className="min-w-0 flex-1"
+              value={currentSearchValue}
+              onValueChange={handleSearchChange}
+              placeholder={searchPlaceholder}
+              filters={searchFilters}
+              selectedFilters={selectedSearchFilters}
+              defaultSelectedFilters={defaultSelectedSearchFilters}
+              onSelectedFiltersChange={onSelectedSearchFiltersChange}
+              dateFilterValue={dateFilterValue}
+              defaultDateFilterValue={defaultDateFilterValue}
+              onDateFilterChange={onDateFilterChange}
+              dateFilterLabel={dateFilterLabel}
+            />
+            {searchSuffix}
+          </div>
+          {filterBar ? <div>{filterBar}</div> : null}
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-2xl border-collapse text-left">
-            <thead className="sticky top-0 z-20 bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+            <thead className="sticky top-0 z-20 bg-[#f7f8fa] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5e6270] dark:bg-slate-800/70 dark:text-slate-400">
               <tr>
                 {columns.map((column, index) => (
                   <th
                     key={column.id}
                     scope="col"
                     className={joinClassNames(
-                      "whitespace-nowrap border-b border-slate-200 bg-slate-50 px-5 py-3.5 sm:px-6",
+                      "whitespace-nowrap border-b border-[#e6e8ee] bg-[#f7f8fa] px-5 py-3.5 sm:px-6 dark:border-slate-800 dark:bg-[#182234]",
                       index === 0
-                        ? "sticky left-0 z-10 border-r border-slate-200"
+                        ? "sticky left-0 z-10 border-r border-[#e6e8ee] dark:border-slate-800"
                         : undefined,
                       column.headerClassName,
                     )}
@@ -217,23 +223,23 @@ export default function TableLayout<Row>({
                 {rowActions.length > 0 ? (
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-5 py-3.5 text-right sm:px-6"
+                    className="border-b border-[#e6e8ee] px-5 py-3.5 text-right sm:px-6 dark:border-slate-800"
                   >
                     {t("common.actions")}
                   </th>
                 ) : null}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
+            <tbody className="divide-y divide-[#e6e8ee] text-sm text-[#3f4451] dark:divide-slate-800 dark:text-slate-200">
               {isLoading ? (
                 <tr>
                   <td
                     colSpan={columnCount}
-                    className="px-5 py-14 text-center sm:px-6"
+                    className="px-5 py-16 text-center sm:px-6"
                   >
-                    <span className="inline-flex items-center gap-2 text-sm font-medium text-slate-500">
+                    <span className="inline-flex items-center gap-2 text-sm font-medium text-[#5e6270]">
                       <LoaderCircle
-                        className="h-4 w-4 animate-spin"
+                        className="h-4 w-4 animate-spin text-primary"
                         aria-hidden="true"
                       />
                       {t("common.loading")}
@@ -244,7 +250,7 @@ export default function TableLayout<Row>({
                 <tr>
                   <td
                     colSpan={columnCount}
-                    className="px-5 py-14 text-center text-sm text-error sm:px-6"
+                    className="px-5 py-16 text-center text-sm text-error sm:px-6"
                   >
                     {errorMessage}
                   </td>
@@ -253,7 +259,7 @@ export default function TableLayout<Row>({
                 <tr>
                   <td
                     colSpan={columnCount}
-                    className="px-5 py-14 text-center text-sm text-slate-500 sm:px-6"
+                    className="px-5 py-16 text-center text-sm text-[#5e6270] sm:px-6"
                   >
                     {effectiveEmptyMessage}
                   </td>
@@ -267,7 +273,7 @@ export default function TableLayout<Row>({
                     <tr
                       key={rowKey}
                       className={joinClassNames(
-                        "group transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/60",
+                        "group transition-colors hover:bg-[#f7f8fa]/85 dark:hover:bg-slate-800/50",
                         rowDestination ? "cursor-pointer" : undefined,
                       )}
                       onClick={
@@ -294,7 +300,7 @@ export default function TableLayout<Row>({
                           className={joinClassNames(
                             "px-5 py-4 sm:px-6",
                             columnIndex === 0
-                              ? "sticky left-0 z-10 border-r border-slate-200 bg-white transition-colors group-hover:bg-slate-50 dark:border-slate-800 dark:bg-[#131b2a] dark:group-hover:bg-slate-800/80"
+                              ? "sticky left-0 z-10 border-r border-[#e6e8ee]/80 bg-white transition-colors group-hover:bg-[#f7f8fa] dark:border-slate-800 dark:bg-[#131b2a] dark:group-hover:bg-slate-800/80"
                               : undefined,
                             column.className,
                           )}
@@ -337,20 +343,26 @@ export default function TableLayout<Row>({
           </table>
         </div>
 
-        <footer className="flex flex-col gap-3 border-t border-slate-200 bg-slate-50/40 px-5 py-3.5 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex flex-wrap items-center gap-3 text-slate-500">
-            <p className="text-xs sm:text-sm">
+        {/* SYNKO Clean Table Footer (Figma 319:406) */}
+        <footer className="flex flex-col gap-3 border-t border-[#e6e8ee] bg-white px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-slate-800 dark:bg-[#131b2a]">
+          <div className="flex flex-wrap items-center gap-3 text-[#5e6270] dark:text-slate-400">
+            <p className="text-[13px]">
               {t("common.showing")}{" "}
-              <span className="font-semibold text-slate-800 tabular-nums">
+              <span className="font-semibold text-[#22252e] tabular-nums dark:text-slate-100">
                 {currentPageStart}–{currentPageEnd}
               </span>{" "}
               {t("common.of")}{" "}
-              <span className="font-semibold text-slate-800 tabular-nums">{totalCount}</span>
+              <span className="font-semibold text-[#22252e] tabular-nums dark:text-slate-100">
+                {totalCount}
+              </span>
             </p>
 
             {showPageSizeSelector && pageSizeOptions.length > 0 ? (
-              <div className="flex items-center gap-1.5 border-l border-slate-200 pl-3">
-                <label htmlFor="table-page-size" className="text-xs font-medium text-slate-500">
+              <div className="flex items-center gap-2 border-l border-[#e6e8ee] pl-3 dark:border-slate-700">
+                <label
+                  htmlFor="table-page-size"
+                  className="text-[13px] font-medium text-[#5e6270] dark:text-slate-400"
+                >
                   {t("common.perPage")}
                 </label>
                 <select
@@ -358,7 +370,7 @@ export default function TableLayout<Row>({
                   aria-label="Select number of items per page"
                   value={currentPageSize}
                   onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="rounded-full border border-[#e6e8ee] bg-white px-3 py-1 text-xs font-semibold text-[#22252e] transition hover:border-[#d5d9e2] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                 >
                   {pageSizeOptions.map((opt) => (
                     <option key={opt} value={opt}>
@@ -369,11 +381,12 @@ export default function TableLayout<Row>({
               </div>
             ) : null}
           </div>
+
           <div className="flex items-center gap-1.5">
             <IconButton
               icon={<ChevronLeft aria-hidden="true" />}
               label={t("common.previousPage")}
-              className="rounded-xl border border-slate-200 bg-white hover:border-slate-300"
+              className="rounded-full border border-[#e6e8ee] bg-white hover:border-[#d5d9e2]"
               onClick={() => changePage(currentPage - 1)}
               disabled={currentPage <= 1}
             />
@@ -389,10 +402,10 @@ export default function TableLayout<Row>({
                     key={pageNum}
                     type="button"
                     onClick={() => changePage(pageNum)}
-                    className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs font-bold tabular-nums transition ${
+                    className={`inline-flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-full px-2.5 text-xs font-semibold tabular-nums transition ${
                       isCurrent
-                        ? "bg-primary text-primary-content shadow-2xs"
-                        : "text-slate-600 hover:bg-slate-200/60 hover:text-slate-900"
+                        ? "bg-primary text-primary-content shadow-xs"
+                        : "text-[#5e6270] hover:bg-[#f7f8fa] hover:text-[#22252e] dark:text-slate-300 dark:hover:bg-slate-800"
                     }`}
                   >
                     {pageNum}
@@ -403,7 +416,7 @@ export default function TableLayout<Row>({
             <IconButton
               icon={<ChevronRight aria-hidden="true" />}
               label={t("common.nextPage")}
-              className="rounded-xl border border-slate-200 bg-white hover:border-slate-300"
+              className="rounded-full border border-[#e6e8ee] bg-white hover:border-[#d5d9e2]"
               onClick={() => changePage(currentPage + 1)}
               disabled={currentPage >= totalPages}
             />

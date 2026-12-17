@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -11,7 +11,7 @@ import {
 import Button from "~/shared/ui/button";
 import { FieldError, Input, Select } from "~/shared/ui/form";
 import RegistrationCompleteCard from "~/shared/ui/registration-complete-card";
-import { LanguageSwitcher, ThemeToggle } from "~/shared/ui";
+import { LanguageSwitcher, SynkoLogo, ThemeToggle } from "~/shared/ui";
 import { useTranslation } from "~/shared/lib/i18n";
 import { useFetcher, useNavigate } from "react-router";
 
@@ -64,7 +64,12 @@ export default function RegisterHorecaForm() {
   const hasMinLength = watchedPassword.length >= 8;
   const hasUppercase = /[A-Z]/.test(watchedPassword);
   const hasNumber = /\d/.test(watchedPassword);
-  const passwordScore = [hasMinLength, hasUppercase, hasNumber, watchedPassword.length >= 12].filter(Boolean).length;
+  const passwordScore = [
+    hasMinLength,
+    hasUppercase,
+    hasNumber,
+    watchedPassword.length >= 12,
+  ].filter(Boolean).length;
 
   useEffect(() => {
     if (fetcher.state !== "idle") {
@@ -162,59 +167,65 @@ export default function RegisterHorecaForm() {
   return (
     <main
       data-account-type="horeca"
-      className="min-h-screen bg-[#f4f7f5] px-4 py-10 text-slate-950 sm:px-6"
+      className="min-h-dvh bg-[#faf7f8] px-4 py-10 text-[#22252e] sm:px-6 dark:bg-[#0b0f17] dark:text-slate-100"
     >
-      <div className="relative mx-auto w-full max-w-3xl">
-        <div className="mb-4 flex items-center justify-between">
+      <div className="relative mx-auto w-full max-w-[880px]">
+        <div className="mb-7 flex justify-center">
+          <a href="/" className="inline-flex items-center">
+            <SynkoLogo accent="horeca" size="md" />
+          </a>
+        </div>
+
+        <div className="mb-4 flex items-center justify-between gap-3">
           <a
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:opacity-80"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#22252e] transition hover:text-primary dark:text-slate-200"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>{t("common.backToHome")}</span>
           </a>
 
           <div className="flex items-center gap-2">
-            <ThemeToggle />
+            <ThemeToggle size="sm" />
             <LanguageSwitcher />
           </div>
         </div>
 
         {!verificationStep ? (
-          <div className="rounded-4xl border border-slate-200/80 bg-white/95 p-6 shadow-2xl shadow-slate-900/10 backdrop-blur-sm sm:p-9">
-            {/* Account Type Selector for new users */}
-            <div className="mb-8 grid grid-cols-2 rounded-2xl border border-slate-200 bg-slate-100/90 p-1.5">
-              <span className="flex items-center justify-center rounded-xl bg-white py-2.5 text-sm font-bold text-primary shadow-xs">
+          <div className="rounded-[36px] border border-[#e6e8ee] bg-white p-7 shadow-[0_16px_44px_rgba(15,23,42,0.07)] sm:p-11 dark:border-slate-800 dark:bg-[#131b2a]">
+            {/* Pill Segmented Role Tabs (Figma 121:271) */}
+            <div className="mb-8 grid grid-cols-2 rounded-full border border-[#e6e8ee] bg-[#f2f3f6] p-1.5 dark:border-slate-700 dark:bg-slate-800/80">
+              <span className="flex min-h-[44px] items-center justify-center rounded-full bg-white py-2 text-sm font-semibold text-[#b83259] shadow-xs dark:bg-[#131b2a] dark:text-[#f9a8c0]">
                 {t("auth.horecaTitle")}
               </span>
               <a
                 href="/register-supplier"
-                className="flex items-center justify-center rounded-xl py-2.5 text-sm font-semibold text-slate-600 transition hover:text-slate-950"
+                className="flex min-h-[44px] items-center justify-center rounded-full py-2 text-sm font-semibold text-[#5e6270] transition hover:text-[#22252e] dark:text-slate-400 dark:hover:text-white"
               >
                 {t("auth.supplierTitle")}
               </a>
             </div>
 
             <div className="mb-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.26em] text-primary">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#b83259] dark:text-[#f9a8c0]">
                 {t("auth.horecaRegistrationEyebrow")}
               </p>
-              <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+              <h1 className="mt-3 text-[28px] font-semibold leading-9 tracking-[-0.015em] text-[#22252e] dark:text-white">
                 {t("auth.horecaRegistrationTitle")}
               </h1>
-              <p className="mt-3 text-sm leading-7 text-slate-600">
+              <p className="mt-2 text-sm leading-6 text-[#5e6270] dark:text-slate-400">
                 {t("auth.horecaRegistrationSubtitle")}
               </p>
             </div>
 
             {submitError ? (
-              <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="mb-6 rounded-2xl border border-[#fecaca] bg-[#fef3f2] px-4 py-3 text-sm text-[#b42318]">
                 {submitError}
               </div>
             ) : null}
 
             {successMessage ? (
-              <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+              <div className="mb-6 rounded-2xl border border-[#bbf7d0] bg-[#ecfdf3] px-4 py-3 text-sm text-[#15803d]">
                 {successMessage}
               </div>
             ) : null}
@@ -224,12 +235,13 @@ export default function RegisterHorecaForm() {
               onSubmit={handleSubmit(handleRegister)}
               noValidate
             >
-              <div className="grid gap-6 sm:grid-cols-2">
+              <div className="grid gap-5 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <Input
                     id="companyName"
                     type="text"
                     label={t("auth.companyName")}
+                    labelClassName="text-[#22252e] font-semibold"
                     placeholder={t("auth.companyNamePlaceholder")}
                     errorMessage={errors.companyName?.message}
                     {...register("companyName")}
@@ -242,6 +254,7 @@ export default function RegisterHorecaForm() {
                     id="email"
                     type="email"
                     label={t("auth.email")}
+                    labelClassName="text-[#22252e] font-semibold"
                     placeholder="owner@restaurant.am"
                     errorMessage={errors.email?.message}
                     {...register("email")}
@@ -254,6 +267,7 @@ export default function RegisterHorecaForm() {
                     id="mobile"
                     type="tel"
                     label={t("auth.mobile")}
+                    labelClassName="text-[#22252e] font-semibold"
                     placeholder={t("auth.mobilePlaceholder")}
                     errorMessage={errors.mobile?.message}
                     {...register("mobile")}
@@ -266,6 +280,7 @@ export default function RegisterHorecaForm() {
                     id="address"
                     type="text"
                     label={t("auth.address")}
+                    labelClassName="text-[#22252e] font-semibold"
                     placeholder={t("auth.addressPlaceholder")}
                     errorMessage={errors.address?.message}
                     {...register("address")}
@@ -278,6 +293,7 @@ export default function RegisterHorecaForm() {
                     id="taxCode"
                     type="text"
                     label={t("auth.taxCode")}
+                    labelClassName="text-[#22252e] font-semibold"
                     placeholder={t("auth.taxCodePlaceholder")}
                     errorMessage={errors.taxCode?.message}
                     {...register("taxCode")}
@@ -287,7 +303,7 @@ export default function RegisterHorecaForm() {
 
                 <div>
                   <label
-                    className="mb-2 block text-sm font-medium text-slate-900"
+                    className="mb-2 block text-sm font-semibold text-[#22252e] dark:text-slate-200"
                     htmlFor="activityType"
                   >
                     {t("auth.activityType")}
@@ -319,6 +335,7 @@ export default function RegisterHorecaForm() {
                       id="otherActivityType"
                       type="text"
                       label={t("auth.otherActivityType")}
+                      labelClassName="text-[#22252e] font-semibold"
                       placeholder={t("auth.otherActivityTypePlaceholder")}
                       errorMessage={errors.otherActivityType?.message}
                       {...register("otherActivityType")}
@@ -332,6 +349,7 @@ export default function RegisterHorecaForm() {
                     id="password"
                     type="password"
                     label={t("auth.password")}
+                    labelClassName="text-[#22252e] font-semibold"
                     placeholder={t("auth.passwordPlaceholder")}
                     errorMessage={errors.password?.message}
                     {...register("password")}
@@ -346,21 +364,21 @@ export default function RegisterHorecaForm() {
                             className={`h-1.5 flex-1 rounded-full transition-colors ${
                               bar <= passwordScore
                                 ? passwordScore >= 3
-                                  ? "bg-emerald-500"
-                                  : "bg-amber-500"
-                                : "bg-slate-200"
+                                  ? "bg-[#15803d]"
+                                  : "bg-[#f59e0b]"
+                                : "bg-[#e6e8ee]"
                             }`}
                           />
                         ))}
                       </div>
                       <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-medium">
-                        <span className={hasMinLength ? "text-emerald-700" : "text-slate-400"}>
+                        <span className={hasMinLength ? "text-[#15803d]" : "text-[#5e6270]"}>
                           ✓ {t("settings.ruleLength")}
                         </span>
-                        <span className={hasUppercase ? "text-emerald-700" : "text-slate-400"}>
+                        <span className={hasUppercase ? "text-[#15803d]" : "text-[#5e6270]"}>
                           ✓ {t("settings.ruleUpper")}
                         </span>
-                        <span className={hasNumber ? "text-emerald-700" : "text-slate-400"}>
+                        <span className={hasNumber ? "text-[#15803d]" : "text-[#5e6270]"}>
                           ✓ {t("settings.ruleNumber")}
                         </span>
                       </div>
@@ -373,6 +391,7 @@ export default function RegisterHorecaForm() {
                     id="confirmPassword"
                     type="password"
                     label={t("auth.confirmPassword")}
+                    labelClassName="text-[#22252e] font-semibold"
                     placeholder={t("auth.confirmPasswordPlaceholder")}
                     errorMessage={errors.confirmPassword?.message}
                     {...register("confirmPassword")}
@@ -381,8 +400,9 @@ export default function RegisterHorecaForm() {
                 </div>
               </div>
 
-              <Button type="submit" loading={isSubmitting}>
-                {t("auth.createHorecaAccount")}
+              <Button type="submit" size="lg" loading={isSubmitting}>
+                <span>{t("auth.createHorecaAccount")}</span>
+                {!isSubmitting ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : null}
               </Button>
             </form>
           </div>
@@ -403,9 +423,12 @@ export default function RegisterHorecaForm() {
           />
         )}
 
-        <p className="mt-5 text-center text-sm text-slate-600">
+        <p className="mt-6 text-center text-sm text-[#22252e] dark:text-slate-300">
           {t("auth.alreadyHaveAccount")}{" "}
-          <a className="font-semibold text-primary underline underline-offset-4 hover:opacity-80" href="/login">
+          <a
+            className="font-semibold text-[#22252e] underline underline-offset-4 transition hover:text-primary dark:text-white"
+            href="/login"
+          >
             {t("nav.logIn")}
           </a>
         </p>

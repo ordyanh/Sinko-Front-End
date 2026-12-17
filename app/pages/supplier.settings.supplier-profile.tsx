@@ -2,7 +2,7 @@ import { Tags, Store } from "lucide-react";
 import { useEffect, useState } from "react";
 import Button from "~/shared/ui/button";
 import Select from "~/shared/ui/form/select";
-import { DashboardPageContent } from "~/shared/ui";
+import { DashboardPageContent, SettingsTabs } from "~/shared/ui";
 import { useToast } from "~/shared/ui/toast";
 import { useTranslation } from "~/shared/lib/i18n";
 import {
@@ -112,91 +112,100 @@ export default function SupplierProfilePage() {
   }
 
   return (
-    <DashboardPageContent>
-      <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
+    <DashboardPageContent className="pb-10">
+      <form onSubmit={handleSubmit} className="space-y-6">
         <header className="space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
             {t("settings.supplierProfileTitle")}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-[28px] font-bold tracking-[-0.02em] text-[#22252e]">
             {t("settings.supplierCategories")}
           </h1>
-          <p className="max-w-xl text-sm leading-6 text-slate-600">
+          <p className="max-w-xl text-sm leading-6 text-[#5e6270]">
             {t("settings.supplierCategoriesSubtitle")}
           </p>
         </header>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <div className="flex items-start gap-4">
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <Tags className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="text-lg font-semibold text-slate-900">{t("auth.categories")}</h2>
-              <p className="mt-1 text-sm text-slate-500">
+        <SettingsTabs accountType="supplier" />
+
+        <div className="max-w-3xl space-y-6">
+          <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
+            <div className="flex items-start gap-3.5">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#eff6ff] text-primary">
+                <Tags className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-[17px] font-bold text-[#22252e]">{t("auth.categories")}</h2>
+                <p className="mt-0.5 text-[13px] text-[#5e6270]">
+                  {t("settings.categoriesSearchPrompt")}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6">
+              <label htmlFor="supplier-categories" className="mb-2 block text-[13px] font-semibold text-[#22252e]">
+                {t("auth.categories")}
+              </label>
+              <Select
+                id="supplier-categories"
+                multiple
+                creatable
+                createLabel={(value) => `${t("common.add")} “${value}”`}
+                disabled={isLoading || isSaving}
+                value={categoryIds}
+                onValueChange={handleCategoriesChange}
+              >
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </Select>
+              <p className="mt-2 text-xs text-[#5e6270]">
                 {t("settings.categoriesSearchPrompt")}
               </p>
             </div>
-          </div>
+          </section>
 
-          <div className="mt-6">
-            <label htmlFor="supplier-categories" className="mb-2 block text-sm font-medium text-slate-900">
-              {t("auth.categories")}
-            </label>
-            <Select
-              id="supplier-categories"
-              multiple
-              creatable
-              createLabel={(value) => `${t("common.add")} “${value}”`}
-              disabled={isLoading || isSaving}
-              value={categoryIds}
-              onValueChange={handleCategoriesChange}
-            >
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </Select>
-            <p className="mt-2 text-sm text-slate-500">
-              {t("settings.categoriesSearchPrompt")}
-            </p>
-          </div>
-        </section>
-
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <div className="flex items-start gap-4">
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <Store className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="text-lg font-semibold text-slate-900">{t("settings.supplierDescription")}</h2>
-              <p className="mt-1 text-sm text-slate-500">
-                {t("settings.supplierDescriptionSubtitle")}
-              </p>
+          <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
+            <div className="flex items-start gap-3.5">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#eff6ff] text-primary">
+                <Store className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-[17px] font-bold text-[#22252e]">{t("settings.supplierDescription")}</h2>
+                <p className="mt-0.5 text-[13px] text-[#5e6270]">
+                  {t("settings.supplierDescriptionSubtitle")}
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="mt-6">
-            <label htmlFor="supplier-description" className="mb-2 block text-sm font-medium text-slate-900">
-              {t("products.description")}
-            </label>
-            <textarea
-              id="supplier-description"
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              disabled={isLoading || isSaving}
-              rows={6}
-              placeholder={t("settings.supplierDescriptionSubtitle")}
-              className="block w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 transition hover:border-slate-300 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-slate-100"
-            />
-          </div>
-        </section>
+            <div className="mt-6">
+              <label htmlFor="supplier-description" className="mb-2 block text-[13px] font-semibold text-[#22252e]">
+                {t("products.description")}
+              </label>
+              <textarea
+                id="supplier-description"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                disabled={isLoading || isSaving}
+                rows={5}
+                placeholder={t("settings.supplierDescriptionSubtitle")}
+                className="block w-full resize-y rounded-[12px] border border-[#e3e6ec] bg-white px-4 py-3 text-sm text-[#22252e] placeholder:text-[#8a8f9e] transition hover:border-[#cfd5e2] focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-[#f7f8fa]"
+              />
+            </div>
+          </section>
 
-        {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
-        <Button type="submit" className="w-auto!" loading={isSaving} disabled={isLoading}>
-          {t("settings.saveSupplierProfile")}
-        </Button>
+          {error ? (
+            <p role="alert" className="rounded-[14px] border border-[#fecaca] bg-[#fef2f2] px-4 py-2.5 text-sm font-medium text-[#dc2626]">
+              {error}
+            </p>
+          ) : null}
+
+          <Button type="submit" className="w-auto!" loading={isSaving} disabled={isLoading}>
+            {t("settings.saveSupplierProfile")}
+          </Button>
+        </div>
       </form>
     </DashboardPageContent>
   );

@@ -37,7 +37,6 @@ export default function Pagination({
   const handlePageSizeChange = (newSize: number) => {
     if (!onPageSizeChange) return;
     onPageSizeChange(newSize);
-    // Adjust current page if it would now be out of bounds
     const newTotalPages = Math.max(1, Math.ceil(totalCount / newSize));
     if (currentPage > newTotalPages) {
       onPageChange(newTotalPages);
@@ -68,26 +67,26 @@ export default function Pagination({
   return (
     <nav
       aria-label="Pagination Navigation"
-      className={`flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 ${className}`}
+      className={`flex flex-col gap-3 rounded-[20px] border border-[#e6e8ee] bg-white px-5 py-3.5 shadow-[0_6px_18px_rgba(15,23,42,0.04)] sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-slate-800 dark:bg-[#131b2a] ${className}`}
     >
-      <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500">
+      <div className="flex flex-wrap items-center gap-3 text-[13px] text-[#5e6270] dark:text-slate-400">
         <p>
           {t("common.showing", "Showing")}{" "}
-          <span className="font-semibold text-slate-800 tabular-nums">
+          <span className="font-semibold text-[#22252e] tabular-nums dark:text-white">
             {startItem}-{endItem}
           </span>{" "}
           {t("common.of", "of")}{" "}
-          <span className="font-semibold text-slate-800 tabular-nums">
+          <span className="font-semibold text-[#22252e] tabular-nums dark:text-white">
             {totalCount}
           </span>{" "}
           {itemName ?? t("cart.items", "items")}
         </p>
 
         {onPageSizeChange && pageSizeOptions.length > 0 ? (
-          <div className="flex items-center gap-1.5 border-l border-slate-200 pl-3">
+          <div className="flex items-center gap-2 border-l border-[#e6e8ee] pl-3 dark:border-slate-700">
             <label
               htmlFor="pagination-page-size"
-              className="text-xs font-medium text-slate-500"
+              className="text-xs font-medium text-[#5e6270] dark:text-slate-400"
             >
               {t("common.perPage", "Per page:")}
             </label>
@@ -96,7 +95,7 @@ export default function Pagination({
               aria-label={t("common.perPage", "Select number of items per page")}
               value={safePageSize}
               onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="rounded-full border border-[#e6e8ee] bg-[#f7f8fa] px-3 py-1 text-xs font-semibold text-[#22252e] transition hover:border-[#d5d9e2] focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -108,13 +107,13 @@ export default function Pagination({
         ) : null}
       </div>
 
-      <div className="flex items-center justify-between gap-1 sm:justify-end">
+      <div className="flex items-center justify-between gap-1.5 sm:justify-end">
         <button
           type="button"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1}
           aria-label={t("common.previousPage", "Previous page")}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#e6e8ee] bg-white text-[#5e6270] transition hover:bg-[#f7f8fa] hover:text-[#22252e] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -126,7 +125,7 @@ export default function Pagination({
                 return (
                   <span
                     key={`ellipsis-${idx}`}
-                    className="grid h-8 w-6 place-items-center text-xs font-semibold text-slate-400 select-none"
+                    className="grid h-9 w-7 place-items-center text-xs font-semibold text-[#5e6270] select-none"
                   >
                     …
                   </span>
@@ -139,10 +138,10 @@ export default function Pagination({
                   type="button"
                   onClick={() => onPageChange(item)}
                   aria-current={isSelected ? "page" : undefined}
-                  className={`grid h-8 min-w-8 place-items-center rounded-lg px-2 text-xs font-semibold tabular-nums transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
+                  className={`grid h-9 min-w-9 cursor-pointer place-items-center rounded-full px-2.5 text-xs font-semibold tabular-nums transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
                     isSelected
-                      ? "bg-primary text-primary-content shadow-sm"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "bg-primary text-primary-content shadow-xs"
+                      : "border border-transparent text-[#3f4451] hover:border-[#e6e8ee] hover:bg-[#f7f8fa] hover:text-[#22252e] dark:text-slate-300 dark:hover:bg-slate-800"
                   }`}
                 >
                   {item}
@@ -151,7 +150,7 @@ export default function Pagination({
             })}
           </div>
         ) : (
-          <span className="min-w-20 text-center text-xs font-semibold uppercase tracking-widest text-slate-500 tabular-nums">
+          <span className="min-w-20 text-center text-xs font-semibold uppercase tracking-widest text-[#5e6270] tabular-nums">
             {currentPage} / {totalPages}
           </span>
         )}
@@ -161,7 +160,7 @@ export default function Pagination({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
           aria-label={t("common.nextPage", "Next page")}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#e6e8ee] bg-white text-[#5e6270] transition hover:bg-[#f7f8fa] hover:text-[#22252e] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>

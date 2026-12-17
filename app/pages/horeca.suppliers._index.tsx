@@ -1,6 +1,7 @@
-import { ArrowRight, Layers3, MapPin, Search, Store, X } from "lucide-react";
+import { ArrowRight, Filter, MapPin, Package, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useOutletContext } from "react-router";
+import type { MarketplaceProduct } from "~/entities/product";
 import { getMarketplaceSuppliers } from "~/shared/api";
 import { DashboardPageContent, Pagination } from "~/shared/ui";
 import { useTranslation } from "~/shared/lib/i18n";
@@ -14,6 +15,37 @@ type DirectorySupplier = {
   description: string;
 };
 
+const supplierCardThemes = [
+  {
+    gradient: "from-[#ebf2ee] via-[#f7fbf9] to-white",
+    accentText: "text-[#15803d]",
+    iconBg: "bg-[#15803d] text-white",
+    pillBg: "bg-[#ebf2ee] text-[#15803d]",
+    countBg: "bg-[#dce9e1] text-[#15803d]",
+  },
+  {
+    gradient: "from-[#f4f0ec] via-[#fbf9f7] to-white",
+    accentText: "text-[#92400e]",
+    iconBg: "bg-[#9a5b13] text-white",
+    pillBg: "bg-[#f4f0ec] text-[#92400e]",
+    countBg: "bg-[#ebe3da] text-[#92400e]",
+  },
+  {
+    gradient: "from-[#f2ecfc] via-[#faf8fe] to-white",
+    accentText: "text-[#6d28d9]",
+    iconBg: "bg-[#7c3aed] text-white",
+    pillBg: "bg-[#f2ecfc] text-[#6d28d9]",
+    countBg: "bg-[#e9ddfb] text-[#6d28d9]",
+  },
+  {
+    gradient: "from-[#eaf4f7] via-[#f6fbfc] to-white",
+    accentText: "text-[#0e7490]",
+    iconBg: "bg-[#0e7490] text-white",
+    pillBg: "bg-[#eaf4f7] text-[#0e7490]",
+    countBg: "bg-[#d6edf2] text-[#0e7490]",
+  },
+];
+
 function getSupplierInitials(companyName: string) {
   const initials = companyName
     .split(/\s+/)
@@ -25,63 +57,95 @@ function getSupplierInitials(companyName: string) {
   return initials || "S";
 }
 
-function SupplierCard({ supplier }: { supplier: DirectorySupplier }) {
+function SupplierCard({
+  supplier,
+  themeIndex,
+  supplierProducts,
+}: {
+  supplier: DirectorySupplier;
+  themeIndex: number;
+  supplierProducts: MarketplaceProduct[];
+}) {
   const { t } = useTranslation();
+  const theme = supplierCardThemes[themeIndex % supplierCardThemes.length];
+  const previewProducts = supplierProducts.slice(0, 4);
+  const extraCount = Math.max(0, supplierProducts.length - 4);
+
   return (
     <Link
       to={`/horeca/suppliers/${supplier.id}`}
-      className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className={`group flex h-full flex-col overflow-hidden rounded-[22px] border border-[#e6e8ee]/90 bg-gradient-to-b ${theme.gradient} p-5 shadow-[0_1px_2px_rgba(15,23,41,0.04),0_8px_24px_rgba(15,23,41,0.06)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(15,23,41,0.09)]`}
     >
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-3">
         <div
-          className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-sm font-extrabold tracking-tight text-primary"
+          className={`grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-xs font-extrabold tracking-tight shadow-xs ${theme.iconBg}`}
           role="img"
           aria-label={`${supplier.name} logo`}
         >
           {supplier.initials}
         </div>
-        <div className="min-w-0 pt-0.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-lg font-bold tracking-tight text-slate-950">
-              {supplier.name}
-            </h2>
-            <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
-              ✓ {t("suppliers.verified")}
-            </span>
-          </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>{supplier.serviceArea}</span>
-            </span>
-            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-600">
-              08:00–14:00
-            </span>
-          </div>
+        <div className="min-w-0 flex-1">
+          <h2 className={`truncate text-[15px] font-bold tracking-tight ${theme.accentText}`}>
+            {supplier.name}
+          </h2>
+          <p className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-xs text-[#5e6270]">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
+            <span className="truncate">{supplier.serviceArea}</span>
+          </p>
         </div>
       </div>
 
-      <p className="mt-5 text-sm leading-6 text-slate-600">
+      <p className="mt-3 line-clamp-2 text-[12.5px] leading-5 text-[#5e6270]">
         {supplier.description}
       </p>
 
-      <div className="mt-5 border-t border-slate-100 pt-4">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
-          <Layers3 className="h-4 w-4 text-primary" aria-hidden="true" />
+      <div className="mt-4">
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#5e6270]">
           {t("auth.categories")}
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {supplier.categories.map((category) => (
+        </p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {supplier.categories.slice(0, 5).map((category) => (
             <span
               key={category}
-              className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600"
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${theme.pillBg}`}
             >
               {category}
             </span>
           ))}
         </div>
-        <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition group-hover:gap-2">
-          {t("suppliers.viewCatalog")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </div>
+
+      <div className="mt-4 grid grid-cols-5 gap-2">
+        {Array.from({ length: 4 }, (_, idx) => {
+          const product = previewProducts[idx];
+          return (
+            <div
+              key={product?.id ?? `thumb-${idx}`}
+              className="flex aspect-square items-center justify-center overflow-hidden rounded-[12px] border border-[#eef0f5] bg-white p-1"
+            >
+              {product?.image ? (
+                <img
+                  src={product.image}
+                  alt={product.title}
+                  className="h-full w-full rounded-[8px] object-contain"
+                />
+              ) : (
+                <Package className="h-4 w-4 text-[#c6cbd6]" aria-hidden="true" />
+              )}
+            </div>
+          );
+        })}
+        <div
+          className={`flex aspect-square items-center justify-center rounded-[12px] text-xs font-extrabold tabular-nums ${theme.countBg}`}
+        >
+          +{extraCount > 0 ? extraCount : Math.max(supplierProducts.length, 4)}
+        </div>
+      </div>
+
+      <div className="mt-auto pt-4">
+        <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-3.5 text-xs font-semibold text-[#22252e] shadow-[0_2px_6px_rgba(15,23,42,0.04)] transition group-hover:border-primary/40 group-hover:text-primary">
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          {t("suppliers.viewCatalog")}
         </span>
       </div>
     </Link>
@@ -90,13 +154,15 @@ function SupplierCard({ supplier }: { supplier: DirectorySupplier }) {
 
 export default function HorecaSuppliersPage() {
   const { t } = useTranslation();
+  const outletContext = useOutletContext<{ catalogProducts?: MarketplaceProduct[] } | undefined>();
+  const catalogProducts = outletContext?.catalogProducts ?? [];
   const [suppliers, setSuppliers] = useState<DirectorySupplier[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(9);
 
   useEffect(() => {
     let isCurrent = true;
@@ -114,9 +180,7 @@ export default function HorecaSuppliersPage() {
                 ? s.productCategories
                 : ["Produce", "General"],
             serviceArea: s.serviceArea || s.address || "Yerevan",
-            description:
-              s.description ||
-              `${s.companyName} — Synko.`,
+            description: s.description || `${s.companyName} — Synko.`,
           }));
           setSuppliers(mapped);
           setLoadError(null);
@@ -152,9 +216,7 @@ export default function HorecaSuppliersPage() {
     return suppliers.filter((supplier) => {
       const matchesCategory =
         selectedCategory === "All" ||
-        supplier.categories.some(
-          (c) => c.toLowerCase() === selectedCategory.toLowerCase(),
-        );
+        supplier.categories.some((c) => c.toLowerCase() === selectedCategory.toLowerCase());
 
       if (!matchesCategory) return false;
       if (!q) return true;
@@ -182,143 +244,155 @@ export default function HorecaSuppliersPage() {
   }, [filteredSuppliers, page, pageSize]);
 
   return (
-    <DashboardPageContent>
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-        <header className="flex flex-col justify-between gap-5 border-b border-slate-100 pb-6 sm:flex-row sm:items-end">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
-              <Store className="h-4 w-4" aria-hidden="true" />
+    <DashboardPageContent className="space-y-6 pb-12">
+      {/* Rose Blush Suppliers Banner */}
+      <section className="relative overflow-hidden rounded-[24px] border border-[#f9dce5] bg-gradient-to-br from-[#fff1f5] via-[#fdf5f8] to-[#fbf9fa] px-6 py-7 shadow-[0_8px_24px_rgba(15,23,42,0.04)] sm:px-8 sm:py-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-[#fcd4de]/45 blur-3xl"
+        />
+
+        <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
+          <div className="max-w-xl flex-1">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
               {t("nav.suppliers")}
-            </div>
-            <h1 className="mt-3 text-3xl font-bold tracking-[-0.045em] text-slate-950 sm:text-4xl">
+            </p>
+            <h1 className="mt-2 text-[28px] font-bold leading-tight tracking-[-0.025em] text-[#22252e] sm:text-[32px]">
               {t("suppliers.title")}
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+            <p className="mt-1.5 text-sm leading-6 text-[#5e6270]">
               {t("suppliers.subtitle")}
             </p>
-          </div>
-          <p className="shrink-0 text-sm font-semibold text-slate-500">
-            {isLoading ? (
-              t("common.loading")
-            ) : searchQuery.trim() || selectedCategory !== "All" ? (
-              <>
-                <span className="font-bold text-slate-950 tabular-nums">{filteredSuppliers.length}</span> /{" "}
-                <span className="font-bold text-slate-950 tabular-nums">{suppliers.length}</span> {t("nav.suppliers")}
-              </>
-            ) : (
-              <>
-                <span className="font-bold text-slate-950 tabular-nums">{suppliers.length}</span> {t("nav.suppliers")}
-              </>
-            )}
-          </p>
-        </header>
 
-        {/* Search & Filter Toolbar */}
-        {!isLoading && suppliers.length > 0 && (
-          <div className="mt-6 space-y-4">
-            <div className="relative max-w-md">
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                <Search className="h-4 w-4" aria-hidden="true" />
-              </div>
+            <div className="relative mt-5 max-w-md">
+              <Search
+                className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a8f9e]"
+                aria-hidden="true"
+              />
               <input
-                type="text"
+                type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t("suppliers.searchPlaceholder")}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 py-2.5 pl-10 pr-10 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="h-11 w-full rounded-full border border-[#e6e8ee] bg-white pl-11 pr-10 text-sm text-[#22252e] shadow-[0_4px_14px_rgba(15,23,42,0.04)] placeholder:text-[#8a8f9e] transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
                 aria-label={t("nav.suppliers")}
               />
-              {searchQuery && (
+              {searchQuery ? (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8a8f9e] hover:text-[#22252e]"
                   aria-label="Clear search query"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
-              )}
+              ) : null}
             </div>
+          </div>
 
-            {/* Quick category filter tags */}
-            {allCategories.length > 1 && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="mr-1 text-xs font-semibold text-slate-500">{t("common.filter")}:</span>
-                {allCategories.map((category) => {
-                  const isSelected = selectedCategory === category;
-                  return (
-                    <button
-                      key={category}
-                      type="button"
-                      onClick={() => setSelectedCategory(category)}
-                      className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                        isSelected
-                          ? "bg-primary text-white shadow-sm"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                      }`}
-                    >
-                      {category === "All" ? t("common.all") : category}
-                    </button>
-                  );
-                })}
-              </div>
+          <p className="shrink-0 text-sm font-medium text-[#5e6270]">
+            {isLoading ? (
+              t("common.loading")
+            ) : (
+              <>
+                <span className="text-lg font-extrabold text-[#22252e] tabular-nums">
+                  {filteredSuppliers.length}
+                </span>{" "}
+                {t("nav.suppliers")}
+              </>
             )}
-          </div>
-        )}
-
-        {loadError ? (
-          <p className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            {loadError}
           </p>
-        ) : isLoading ? (
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label={t("common.loading")}>
-            {Array.from({ length: 3 }, (_, index) => (
-              <div key={index} className="h-64 animate-pulse rounded-2xl bg-slate-100" />
-            ))}
-          </div>
-        ) : filteredSuppliers.length > 0 ? (
-          <>
-            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {pagedSuppliers.map((supplier) => (
-                <SupplierCard key={supplier.id} supplier={supplier} />
-              ))}
-            </div>
-            <div className="mt-6">
-              <Pagination
-                page={page}
-                pageSize={pageSize}
-                totalCount={filteredSuppliers.length}
-                onPageChange={setPage}
-                onPageSizeChange={setPageSize}
-                pageSizeOptions={[5, 10, 25, 50, 100]}
-                itemName={t("nav.suppliers")}
-              />
-            </div>
-          </>
-        ) : suppliers.length > 0 ? (
-          <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-12 text-center">
-            <Search className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
-            <p className="mt-3 text-sm font-semibold text-slate-900">
-              {t("common.noResults")}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery("");
-                setSelectedCategory("All");
-              }}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-              {t("common.reset")}
-            </button>
-          </div>
-        ) : (
-          <p className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
-            {t("common.noResults")}
-          </p>
-        )}
+        </div>
       </section>
+
+      {/* Category Filter Pill Row */}
+      {!isLoading && allCategories.length > 1 ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5e6270]">
+            <Filter className="h-3.5 w-3.5 text-[#b83259]" aria-hidden="true" />
+            {t("products.category")}:
+          </span>
+          {allCategories.map((category) => {
+            const isSelected = selectedCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setSelectedCategory(category)}
+                className={`h-8 rounded-full border px-3.5 text-xs font-semibold transition ${
+                  isSelected
+                    ? "border-primary bg-primary text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.22)]"
+                    : "border-[#e6e8ee] bg-white text-[#3f4451] hover:border-[#fbd0dd] hover:bg-[#fff3f6]"
+                }`}
+              >
+                {category === "All" ? t("common.all") : category}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {/* Suppliers Grid */}
+      {loadError ? (
+        <p className="rounded-[20px] border border-[#fecaca] bg-[#fef2f2] px-5 py-4 text-sm text-[#dc2626]">
+          {loadError}
+        </p>
+      ) : isLoading ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label={t("common.loading")}>
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} className="h-72 animate-pulse rounded-[22px] bg-white" />
+          ))}
+        </div>
+      ) : filteredSuppliers.length > 0 ? (
+        <>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {pagedSuppliers.map((supplier, idx) => {
+              const supplierProds = catalogProducts.filter(
+                (p) =>
+                  p.supplierId === supplier.id ||
+                  p.supplier.toLowerCase() === supplier.name.toLowerCase(),
+              );
+              return (
+                <SupplierCard
+                  key={supplier.id}
+                  supplier={supplier}
+                  themeIndex={idx}
+                  supplierProducts={supplierProds}
+                />
+              );
+            })}
+          </div>
+          <Pagination
+            page={page}
+            pageSize={pageSize}
+            totalCount={filteredSuppliers.length}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[9, 18, 36]}
+            itemName={t("nav.suppliers")}
+          />
+        </>
+      ) : suppliers.length > 0 ? (
+        <div className="rounded-[24px] border border-dashed border-[#d6dae4] bg-white px-6 py-12 text-center">
+          <Search className="mx-auto h-8 w-8 text-[#8a8f9e]" aria-hidden="true" />
+          <p className="mt-3 text-sm font-bold text-[#22252e]">{t("common.noResults")}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery("");
+              setSelectedCategory("All");
+            }}
+            className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-4 text-xs font-semibold text-[#22252e] transition hover:bg-[#f7f8fa]"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("common.reset")}
+          </button>
+        </div>
+      ) : (
+        <p className="rounded-[24px] border border-[#e6e8ee] bg-white px-6 py-10 text-center text-sm text-[#5e6270]">
+          {t("common.noResults")}
+        </p>
+      )}
     </DashboardPageContent>
   );
 }

@@ -5,11 +5,15 @@ import { useTranslation } from "~/shared/lib/i18n";
 
 type ThemeToggleProps = {
   variant?: "button" | "dropdown";
+  size?: "sm" | "md";
+  surface?: "white" | "muted";
   className?: string;
 };
 
 export default function ThemeToggle({
   variant = "button",
+  size = "md",
+  surface = "white",
   className = "",
 }: ThemeToggleProps) {
   const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme();
@@ -17,7 +21,6 @@ export default function ThemeToggle({
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -39,12 +42,19 @@ export default function ThemeToggle({
   const isDark = resolvedTheme === "dark";
 
   if (variant === "button") {
+    const dim = size === "sm" ? "h-10 w-10" : "h-12 w-12";
+    const iconDim = size === "sm" ? "h-4 w-4" : "h-[18px] w-[18px]";
+    const surfaceStyle =
+      surface === "muted"
+        ? "border-transparent bg-[#f2f3f6] text-[#22252e] hover:bg-[#e6e8ee] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        : "border-[#e6e8ee] bg-white text-[#22252e] shadow-[0_6px_18px_rgba(15,23,42,0.04)] hover:border-primary/35 hover:text-primary dark:border-slate-800 dark:bg-[#131b2a] dark:text-slate-200 dark:hover:border-slate-700 dark:hover:text-amber-400";
+
     return (
       <button
         id="theme-toggle-button"
         type="button"
         onClick={toggleTheme}
-        className={`group relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-amber-400 ${className}`}
+        className={`group relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${dim} ${surfaceStyle} ${className}`}
         aria-label={t("common.toggleTheme", "Toggle theme")}
         title={
           isDark
@@ -53,18 +63,18 @@ export default function ThemeToggle({
         }
       >
         <Sun
-          className={`h-5 w-5 transition-transform duration-300 ${
+          className={`${iconDim} transition-transform duration-300 ${
             isDark
               ? "rotate-0 scale-100 text-amber-400"
-              : "-rotate-90 scale-0 opacity-0 absolute"
+              : "absolute -rotate-90 scale-0 opacity-0"
           }`}
           aria-hidden="true"
         />
         <Moon
-          className={`h-5 w-5 transition-transform duration-300 ${
+          className={`${iconDim} transition-transform duration-300 ${
             isDark
-              ? "rotate-90 scale-0 opacity-0 absolute"
-              : "rotate-0 scale-100 text-slate-600 group-hover:text-primary"
+              ? "absolute rotate-90 scale-0 opacity-0"
+              : "rotate-0 scale-100 text-[#22252e] group-hover:text-primary"
           }`}
           aria-hidden="true"
         />
@@ -78,8 +88,7 @@ export default function ThemeToggle({
     { value: "system", label: t("common.themeSystem", "System"), icon: Laptop },
   ];
 
-  const CurrentIcon =
-    theme === "system" ? Laptop : isDark ? Moon : Sun;
+  const CurrentIcon = theme === "system" ? Laptop : isDark ? Moon : Sun;
 
   return (
     <div ref={dropdownRef} className={`relative inline-block text-left ${className}`}>
@@ -87,12 +96,12 @@ export default function ThemeToggle({
         id="theme-dropdown-button"
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs backdrop-blur-xs transition hover:bg-slate-50 hover:text-slate-950 focus:outline-hidden focus:ring-2 focus:ring-primary/20 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
+        className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-xs font-semibold text-[#22252e] shadow-[0_6px_18px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/20 dark:border-slate-800 dark:bg-[#131b2a] dark:text-slate-200 dark:hover:bg-slate-800"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={t("common.theme", "Theme")}
       >
-        <CurrentIcon className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+        <CurrentIcon className="h-4 w-4 text-[#5e6270] dark:text-slate-400" aria-hidden="true" />
         <span className="capitalize">
           {theme === "system"
             ? t("common.themeSystem", "System")
@@ -106,7 +115,7 @@ export default function ThemeToggle({
         <div
           role="listbox"
           aria-label={t("common.theme", "Theme")}
-          className="absolute right-0 z-50 mt-2 min-w-36 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-lg backdrop-blur-xs transition dark:border-slate-800 dark:bg-slate-900"
+          className="absolute right-0 z-50 mt-2 min-w-40 overflow-hidden rounded-2xl border border-[#e6e8ee] bg-white p-1.5 shadow-[0_16px_40px_rgba(15,23,42,0.14)] dark:border-slate-800 dark:bg-[#131b2a]"
         >
           {options.map((option) => {
             const isSelected = theme === option.value;
@@ -121,10 +130,10 @@ export default function ThemeToggle({
                   setTheme(option.value);
                   setIsOpen(false);
                 }}
-                className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                className={`flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition ${
                   isSelected
-                    ? "bg-primary/10 font-bold text-primary dark:bg-primary/20"
-                    : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                    ? "bg-primary/10 font-semibold text-primary dark:bg-primary/20"
+                    : "text-[#3f4451] hover:bg-[#f7f8fa] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                 }`}
               >
                 <span className="flex items-center gap-2">

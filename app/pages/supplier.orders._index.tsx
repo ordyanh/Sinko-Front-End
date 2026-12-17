@@ -1,4 +1,4 @@
-import { ClipboardList, X } from "lucide-react";
+import { Check, ClipboardList, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation, getLocalizedOrderStatus } from "~/shared/lib/i18n";
@@ -23,15 +23,28 @@ type SupplierOrderRow = {
   customerName: string;
 };
 
+/** Exact SYNKO Figma Order Status Badge tokens (319:406) */
 const orderStatusClasses: Record<CustomerOrderStatus, string> = {
-  New: "bg-amber-50 text-amber-700",
-  Rejected: "bg-rose-50 text-rose-700",
-  "Waiting for restaurant confirmation": "bg-sky-50 text-sky-700",
-  Confirmed: "bg-violet-50 text-violet-700",
-  Preparing: "bg-indigo-50 text-indigo-700",
-  Shipped: "bg-cyan-50 text-cyan-700",
-  Delivered: "bg-emerald-50 text-emerald-700",
-  Cancelled: "bg-red-50 text-red-700",
+  New: "bg-[#fffbeb] text-[#b45309]",
+  Rejected: "bg-[#fef3f2] text-[#b42318]",
+  "Waiting for restaurant confirmation": "bg-[#f2f4f8] text-[#3f4451]",
+  Confirmed: "bg-[#eff6ff] text-[#1d4ed8]",
+  Preparing: "bg-[#f5f3ff] text-[#6d28d9]",
+  Shipped: "bg-[#ecfeff] text-[#0e7490]",
+  Delivered: "bg-[#ecfdf3] text-[#15803d]",
+  Cancelled: "bg-[#fef3f2] text-[#b42318]",
+};
+
+/** Exact SYNKO Figma Status Filter Chip dot colors (319:460) */
+const statusDotColors: Record<CustomerOrderStatus, string> = {
+  New: "bg-[#d97706]",
+  Rejected: "bg-[#be123c]",
+  "Waiting for restaurant confirmation": "bg-[#64748b]",
+  Confirmed: "bg-[#2563eb]",
+  Preparing: "bg-[#7c3aed]",
+  Shipped: "bg-[#0891b2]",
+  Delivered: "bg-[#16a34a]",
+  Cancelled: "bg-[#ef4444]",
 };
 
 function getSupplierOrderStatusFilters(t: (k: string, f?: string) => string) {
@@ -40,15 +53,12 @@ function getSupplierOrderStatusFilters(t: (k: string, f?: string) => string) {
   );
 }
 
-const orderOverviewValues = [
-  "new",
-  "in-progress",
-  "closed",
-] as const;
-
+const orderOverviewValues = ["new", "in-progress", "closed"] as const;
 type OrderOverview = (typeof orderOverviewValues)[number];
 
-function getOrderOverviewFilters(t: (k: string, f?: string) => string): Array<{ value: OrderOverview; label: string }> {
+function getOrderOverviewFilters(
+  t: (k: string, f?: string) => string,
+): Array<{ value: OrderOverview; label: string }> {
   return [
     { value: "new", label: t("orders.newOrdersGroup", "New orders") },
     { value: "in-progress", label: t("orders.inProgressOrdersGroup", "Orders in progress") },
@@ -82,10 +92,8 @@ function formatCurrency(amount: number) {
 export default function SupplierOrdersPage() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [searchValue, setSearchValue] = useState("");
-  const [selectedFilters, setSelectedFilters] = useState<SearchFilterValue[]>(
-    [],
-  );
+  const [searchValue, setSearchValue] = useState(searchParams.get("search") ?? "");
+  const [selectedFilters, setSelectedFilters] = useState<SearchFilterValue[]>([]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const customerId = searchParams.get("customerId");
@@ -96,6 +104,14 @@ export default function SupplierOrdersPage() {
   const [allOrders, setAllOrders] = useState<SupplierOrderRow[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(true);
 
+  useEffect(() => {
+    const q = searchParams.get("search");
+    if (q !== null) {
+      setSearchValue(q);
+      setPage(1);
+    }
+  }, [searchParams]);
+
   const columns: TableColumn<SupplierOrderRow>[] = useMemo(
     () => [
       {
@@ -103,8 +119,10 @@ export default function SupplierOrdersPage() {
         header: t("orders.orderId"),
         cell: (order) => (
           <div>
-            <span className="font-semibold text-slate-900">{order.orderNum || order.id}</span>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <span className="font-semibold text-[#22252e] dark:text-white">
+              {order.orderNum || order.id}
+            </span>
+            <p className="mt-0.5 text-xs text-[#5e6270] dark:text-slate-400">
               {order.date && !isNaN(new Date(order.date).getTime())
                 ? new Date(order.date).toLocaleDateString("en-US", {
                     year: "numeric",
@@ -119,33 +137,40 @@ export default function SupplierOrdersPage() {
       {
         id: "customer",
         header: t("orders.customer"),
-        cell: (order) => order.customerName,
+        cell: (order) => (
+          <span className="font-medium text-[#3f4451] dark:text-slate-200">
+            {order.customerName}
+          </span>
+        ),
       },
       {
         id: "items",
         header: t("orders.items"),
-        cell: (order) => order.itemCount,
+        cell: (order) => (
+          <span className="tabular-nums text-[#3f4451] dark:text-slate-300">
+            {order.itemCount}
+          </span>
+        ),
       },
       {
         id: "status",
         header: t("orders.status"),
         cell: (order) => (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${orderStatusClasses[order.status]}`}
-            >
-              {order.status === "New" || order.status === "Rejected" ? (
-                <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-              ) : null}
-              {getLocalizedOrderStatus(order.status, t)}
-            </span>
-          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${orderStatusClasses[order.status]}`}
+          >
+            {getLocalizedOrderStatus(order.status, t)}
+          </span>
         ),
       },
       {
         id: "total",
         header: t("orders.total"),
-        cell: (order) => formatCurrency(order.total),
+        cell: (order) => (
+          <span className="font-semibold text-[#22252e] tabular-nums dark:text-white">
+            {formatCurrency(order.total)}
+          </span>
+        ),
       },
     ],
     [t],
@@ -159,16 +184,24 @@ export default function SupplierOrdersPage() {
       if (!user || user.role !== "supplier") return;
       const orders = await getOrdersForSupplier(user.id);
       if (!isCurrent) return;
-      setAllOrders(orders.map((order) => ({
-        id: order.id,
-        orderNum: order.orderNum || order.orderNumber || order.id,
-        date: order.placedAt,
-        status: order.status,
-        itemCount: order.lines.reduce((count, line) => count + line.offeredQuantity, 0),
-        total: order.lines.reduce((sum, line) => sum + line.offeredPrice * line.offeredQuantity, 0),
-        customerId: order.horecaAccountId,
-        customerName: order.horecaName,
-      })));
+      setAllOrders(
+        orders.map((order) => ({
+          id: order.id,
+          orderNum: order.orderNum || order.orderNumber || order.id,
+          date: order.placedAt,
+          status: order.status,
+          itemCount: order.lines.reduce(
+            (count, line) => count + line.offeredQuantity,
+            0,
+          ),
+          total: order.lines.reduce(
+            (sum, line) => sum + line.offeredPrice * line.offeredQuantity,
+            0,
+          ),
+          customerId: order.horecaAccountId,
+          customerName: order.horecaName,
+        })),
+      );
     })().finally(() => {
       if (isCurrent) setIsLoadingOrders(false);
     });
@@ -199,6 +232,7 @@ export default function SupplierOrdersPage() {
     ? allOrders.filter((order) => order.customerId === customerId)
     : allOrders;
   const customerName = customerFilteredOrders[0]?.customerName;
+
   const supplierOrderSearchFilters: SearchFilterDefinition[] = useMemo(
     () => [
       {
@@ -230,21 +264,19 @@ export default function SupplierOrdersPage() {
       .includes(normalizedSearchValue);
     const matchesFilters = selectedFilters.every((filter) => {
       if (filter.filterId === "overview") {
-        const matchesOverview = statusesByOverview[filter.value as OrderOverview]
-          ?.includes(order.status) ?? false;
-
+        const matchesOverview =
+          statusesByOverview[filter.value as OrderOverview]?.includes(order.status) ??
+          false;
         return filter.operator === "is" ? matchesOverview : !matchesOverview;
       }
-
       const orderValue =
         filter.filterId === "status" ? order.status : order.customerName;
       const doesMatch = orderValue === filter.value;
-
       return filter.operator === "is" ? doesMatch : !doesMatch;
     });
-
     return matchesSearch && matchesFilters;
   });
+
   const visibleOrders = filteredOrders.slice(
     (page - 1) * pageSize,
     page * pageSize,
@@ -266,7 +298,6 @@ export default function SupplierOrdersPage() {
       } else {
         params.delete("overview");
       }
-
       return params;
     });
     setPage(1);
@@ -284,44 +315,16 @@ export default function SupplierOrdersPage() {
     selectedFilters.find((f) => f.filterId === "status" && f.operator === "is")?.value ??
     (selectedOverview ? `group:${selectedOverview}` : "All");
 
-  const quickStatusTabs = useMemo(() => {
-    const countBy = (statuses: CustomerOrderStatus[]) =>
-      customerFilteredOrders.filter((o) => statuses.includes(o.status)).length;
-    return [
-      { id: "All", label: t("common.all", "All"), count: customerFilteredOrders.length },
-      {
-        id: "New",
-        label: getLocalizedOrderStatus("New", t),
-        count: countBy(["New"]),
-        highlight: true,
-      },
-      {
-        id: "Waiting for restaurant confirmation",
-        label: getLocalizedOrderStatus("Waiting for restaurant confirmation", t),
-        count: countBy(["Waiting for restaurant confirmation"]),
-      },
-      {
-        id: "Confirmed",
-        label: getLocalizedOrderStatus("Confirmed", t),
-        count: countBy(["Confirmed"]),
-      },
-      {
-        id: "Preparing",
-        label: getLocalizedOrderStatus("Preparing", t),
-        count: countBy(["Preparing"]),
-      },
-      {
-        id: "Shipped",
-        label: getLocalizedOrderStatus("Shipped", t),
-        count: countBy(["Shipped"]),
-      },
-      {
-        id: "Delivered",
-        label: getLocalizedOrderStatus("Delivered", t),
-        count: countBy(["Delivered"]),
-      },
-    ];
-  }, [customerFilteredOrders, t]);
+  const statusChipList: CustomerOrderStatus[] = [
+    "New",
+    "Rejected",
+    "Waiting for restaurant confirmation",
+    "Confirmed",
+    "Preparing",
+    "Shipped",
+    "Delivered",
+    "Cancelled",
+  ];
 
   function selectQuickStatusTab(tabId: string) {
     setSearchParams((params) => {
@@ -352,57 +355,81 @@ export default function SupplierOrdersPage() {
         title={t("orders.title")}
         icon={<ClipboardList className="h-5 w-5" aria-hidden="true" />}
         additionalContent={
-          <div className="space-y-3">
-            {customerId ? (
-              <div
-                role="status"
-                className="flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-slate-700"
-              >
-                <span>
-                  {t("orders.filteredByCustomer", "Filtered by customer:")}{" "}
-                  <span className="font-semibold text-slate-900">
-                    {customerName ?? customerId}
-                  </span>
+          customerId ? (
+            <div
+              role="status"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-[#c7dbfd] bg-[#eff6ff] px-4 py-3 text-sm text-[#1d4ed8]"
+            >
+              <span>
+                {t("orders.filteredByCustomer", "Filtered by customer:")}{" "}
+                <span className="font-semibold">
+                  {customerName ?? customerId}
                 </span>
-                <button
-                  type="button"
-                  onClick={clearCustomerFilter}
-                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-200/60"
-                  aria-label={t("orders.clearCustomerFilter", "Clear customer filter")}
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-            ) : null}
+              </span>
+              <button
+                type="button"
+                onClick={clearCustomerFilter}
+                className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition hover:bg-[#dbeafe]"
+                aria-label={t("orders.clearCustomerFilter", "Clear customer filter")}
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : undefined
+        }
+        filterBar={
+          /* Exact Figma 319:460 Status Chips Row */
+          <div className="flex items-center gap-3 overflow-x-auto pb-0.5">
+            <button
+              type="button"
+              onClick={() => selectQuickStatusTab("All")}
+              className="inline-flex h-[38px] shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-sm font-medium text-[#22252e] transition hover:bg-[#f7f8fa] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t("orders.allFilters", "All filters")}</span>
+            </button>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-              {quickStatusTabs.map((tab) => {
-                const isActive = activeStatusFilter === tab.id;
+            <span
+              className="h-6 w-px shrink-0 bg-[#e6e8ee] dark:bg-slate-700"
+              aria-hidden="true"
+            />
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => selectQuickStatusTab("All")}
+                className={`inline-flex h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition ${
+                  activeStatusFilter === "All"
+                    ? "border-[#2563eb] bg-[#2563eb] text-white shadow-2xs"
+                    : "border-[#e6e8ee] bg-white text-[#22252e] hover:bg-[#f7f8fa] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                }`}
+              >
+                {activeStatusFilter === "All" ? (
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : null}
+                <span>{t("common.all", "All")}</span>
+              </button>
+
+              {statusChipList.map((status) => {
+                const isActive = activeStatusFilter === status;
                 return (
                   <button
-                    key={tab.id}
+                    key={status}
                     type="button"
-                    onClick={() => selectQuickStatusTab(tab.id)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    onClick={() => selectQuickStatusTab(status)}
+                    className={`inline-flex h-[38px] shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition ${
                       isActive
-                        ? "border-primary bg-primary text-primary-content shadow-2xs"
-                        : tab.highlight && tab.count > 0
-                          ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
-                          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                        ? "border-[#2563eb] bg-[#2563eb] text-white shadow-2xs"
+                        : "border-[#e6e8ee] bg-white text-[#22252e] hover:border-[#d5d9e2] hover:bg-[#f7f8fa] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     }`}
                   >
-                    <span>{tab.label}</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums ${
-                        isActive
-                          ? "bg-white/20 text-primary-content"
-                          : tab.highlight && tab.count > 0
-                            ? "bg-amber-200 text-amber-950"
-                            : "bg-slate-100 text-slate-600"
+                      className={`h-2 w-2 shrink-0 rounded-full ${
+                        isActive ? "bg-white" : statusDotColors[status]
                       }`}
-                    >
-                      {tab.count}
-                    </span>
+                      aria-hidden="true"
+                    />
+                    <span>{getLocalizedOrderStatus(status, t)}</span>
                   </button>
                 );
               })}
@@ -425,7 +452,11 @@ export default function SupplierOrdersPage() {
         onPageSizeChange={setPageSize}
         pageSizeOptions={[5, 10, 25, 50, 100]}
         totalCount={filteredOrders.length}
-        emptyMessage={isLoadingOrders ? t("orders.loadingOrders", "Loading orders…") : t("orders.noOrdersMatch", "No orders match your search.")}
+        emptyMessage={
+          isLoadingOrders
+            ? t("orders.loadingOrders", "Loading orders…")
+            : t("orders.noOrdersMatch", "No orders match your search.")
+        }
       />
     </DashboardTableContent>
   );

@@ -32,15 +32,17 @@ function getStoredTheme(): Theme {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(() => getStoredTheme());
-  const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() =>
-    getSystemTheme(),
-  );
+  // Match SSR initial render ("light") so client hydration never mismatches.
+  // The pre-hydration script in root.tsx already applies the stored theme class
+  // to <html> before first paint, and the mount effect below syncs React state.
+  const [theme, setThemeState] = useState<Theme>("system");
+  const [systemTheme, setSystemTheme] = useState<ResolvedTheme>("light");
+  const [hasHydrated, setHasHydrated] = useState(false);
 
   const resolvedTheme: ResolvedTheme =
     theme === "system" ? systemTheme : theme;
 
-  // Listen to OS system preference changes
+  // Hydrate persisted preference & listen to OS system preference changes
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -49,14 +51,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setSystemTheme(e.matches ? "dark" : "light");
     };
 
+    setThemeState(getStoredTheme());
     setSystemTheme(media.matches ? "dark" : "light");
+    setHasHydrated(true);
     media.addEventListener("change", handler);
     return () => media.removeEventListener("change", handler);
   }, []);
 
-  // Synchronize <html> root class & attributes whenever resolvedTheme changes
+  // Synchronize <html> root class & attributes after hydration whenever resolvedTheme changes
   useEffect(() => {
-    if (typeof document === "undefined") return;
+    if (!hasHydrated || typeof document === "undefined") return;
 
     const root = document.documentElement;
     const isDark = resolvedTheme === "dark";
@@ -64,7 +68,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.classList.toggle("dark", isDark);
     root.setAttribute("data-theme", isDark ? "dark" : "light");
     root.style.colorScheme = isDark ? "dark" : "light";
-  }, [resolvedTheme]);
+  }, [hasHydrated, resolvedTheme]);
 
   const setTheme = useCallback((newTheme: Theme) => {
     setThemeState(newTheme);

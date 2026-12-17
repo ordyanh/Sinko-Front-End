@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, PencilLine } from "lucide-react";
 import { useForm, type SubmitHandler } from "react-hook-form";
@@ -9,7 +8,7 @@ import Button from "~/shared/ui/button";
 import { Input } from "~/shared/ui/form";
 import Modal from "~/shared/ui/modal";
 import { useToast } from "~/shared/ui/toast";
-import { DashboardPageContent, ArmeniaMapPicker, AddressAutocomplete, type Coordinates } from "~/shared/ui";
+import { DashboardPageContent, ArmeniaMapPicker, AddressAutocomplete, SettingsTabs, type Coordinates } from "~/shared/ui";
 import { getCompanyInfo, updateCompany } from "~/shared/api";
 import { useTranslation } from "~/shared/lib/i18n";
 
@@ -115,42 +114,33 @@ export default function SupplierCompanyInformationPage() {
   };
 
   return (
-    <DashboardPageContent>
+    <DashboardPageContent className="pb-10">
       <div className="space-y-6">
-        <nav className="flex flex-wrap gap-2 border-b border-slate-200 pb-3" aria-label={t("settings.title")}>
-          <Link to="/supplier/settings/company-information" className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-content shadow-xs">
-            {t("settings.companyInfoTitle")}
-          </Link>
-          <Link to="/supplier/settings/account" className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
-            {t("settings.account")}
-          </Link>
-          <Link to="/supplier/settings/notifications" className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
-            {t("settings.notifications")}
-          </Link>
-        </nav>
         <header className="space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
             {t("settings.account")}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-[28px] font-bold tracking-[-0.02em] text-[#22252e]">
             {t("settings.companyInfoTitle")}
           </h1>
-          <p className="max-w-xl text-sm leading-6 text-slate-600">
+          <p className="max-w-xl text-sm leading-6 text-[#5e6270]">
             {t("settings.companyInfoSubtitle")}
           </p>
         </header>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+        <SettingsTabs accountType="supplier" />
+
+        <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex items-start gap-4">
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <div className="flex items-start gap-3.5">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#eff6ff] text-primary">
                 <Building2 className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+                <h2 className="text-[17px] font-bold tracking-tight text-[#22252e]">
                   {t("settings.supplierProfileTitle")}
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-0.5 text-[13px] text-[#5e6270]">
                   {t("settings.supplierProfileSubtitle")}
                 </p>
               </div>
@@ -166,7 +156,7 @@ export default function SupplierCompanyInformationPage() {
             </Button>
           </div>
 
-          <dl className="mt-7 grid gap-x-8 divide-y divide-slate-100 sm:grid-cols-2 sm:divide-y-0">
+          <dl className="mt-7 grid gap-x-10 sm:grid-cols-2">
             <CompanyInfoDetail label={t("auth.companyName")} value={companyInfo.companyName} />
             <CompanyInfoDetail label={t("auth.mobile")} value={companyInfo.phoneNumber} />
             <CompanyInfoDetail label={t("auth.address")} value={companyInfo.companyAddress} />
@@ -208,7 +198,7 @@ export default function SupplierCompanyInformationPage() {
               {...register("phoneNumber")}
             />
 
-            <div className="sm:col-span-2 space-y-2">
+            <div className="space-y-2 sm:col-span-2">
               <AddressAutocomplete
                 id="companyAddress"
                 label={t("auth.address")}
@@ -270,17 +260,17 @@ export default function SupplierCompanyInformationPage() {
             />
           </div>
 
-          <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-5">
+          <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#eef0f5] pt-5">
             <Button
               type="button"
-              variant="ghost"
-              className="w-full sm:w-32"
+              variant="secondary"
+              className="w-full sm:w-auto"
               onClick={closeEditModal}
               disabled={isSubmitting}
             >
               {t("common.cancel")}
             </Button>
-            <Button type="submit" className="w-full sm:w-40" loading={isSubmitting}>
+            <Button type="submit" className="w-full sm:w-auto" loading={isSubmitting}>
               {t("common.save")}
             </Button>
           </div>
@@ -297,11 +287,13 @@ type CompanyInfoDetailProps = {
 
 function CompanyInfoDetail({ label, value }: CompanyInfoDetailProps) {
   return (
-    <div className="py-4 first:pt-0 last:pb-0 sm:[&:nth-last-child(-n+2)]:pb-0 sm:[&:nth-child(n+3)]:border-t sm:[&:nth-child(n+3)]:border-slate-100 sm:[&:nth-child(n+3)]:pt-5">
-      <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+    <div className="border-b border-[#eef0f5] py-4 last:border-b-0 sm:[&:nth-last-child(-n+2)]:border-b-0">
+      <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#5e6270]">
         {label}
       </dt>
-      <dd className="mt-2 text-sm font-semibold leading-6 text-slate-900">{value}</dd>
+      <dd className={`mt-1.5 text-sm font-semibold leading-6 ${value ? "text-[#22252e]" : "text-[#8a8f9e]"}`}>
+        {value || "—"}
+      </dd>
     </div>
   );
 }

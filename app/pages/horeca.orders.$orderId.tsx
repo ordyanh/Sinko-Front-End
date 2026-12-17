@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   CalendarDays,
+  CheckCheck,
   CircleCheck,
   ClipboardList,
   Gift,
@@ -14,7 +15,6 @@ import {
   UserRound,
   X,
   XCircle,
-  CheckCheck,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
@@ -40,7 +40,6 @@ import {
   getShortLineCount,
   offerToneClasses,
   horecaOrderStatusClasses,
-  horecaOrderStatusLabels,
   isOfferEditable,
   type HorecaOrder,
   type HorecaOrderLine,
@@ -58,16 +57,21 @@ import { DashboardPageContent, DashboardPageHeader } from "~/shared/ui";
 import { Input } from "~/shared/ui/form";
 import { useToast } from "~/shared/ui/toast";
 
+const fulfilmentBarColors = [
+  "bg-[#7c3aed]",
+  "bg-[#e85d86]",
+  "bg-[#0891b2]",
+  "bg-[#15803d]",
+];
+
 function SectionLabel({ children }: { children: string }) {
   return (
-    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
+    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5e6270]">
       {children}
     </p>
   );
 }
 
-// Dearer than requested is bad news for the restaurant, cheaper is good — unless
-// the saving only comes from a line the supplier could not fill.
 function DeltaText({
   delta,
   shortLineCount,
@@ -103,21 +107,21 @@ function StatusBanner({
 
   if (isOfferEditable(order.status)) {
     return (
-      <div className="mt-6 rounded-2xl border border-primary/25 bg-primary/5 px-5 py-4">
-        <p className="font-semibold text-slate-900">
+      <div className="mt-6 rounded-[20px] border border-[#fbd0dd] bg-[#fff3f6] px-5 py-4">
+        <p className="font-bold text-[#22252e]">
           {isEditing
             ? t("orders.sendingChangesBack")
             : t("orders.offerReceived", `Offer received ${order.offerReceivedAt ? formatOrderDateTime(order.offerReceivedAt) : ""}`, {
                 date: order.offerReceivedAt ? formatOrderDateTime(order.offerReceivedAt) : "",
               })}
         </p>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-[#5e6270]">
           {isEditing
             ? t("orders.adjustQuantitiesSubtitle")
             : t("orders.acceptToMoveOrderSubtitle")}
         </p>
         {supplierNote && !isEditing ? (
-          <p className="mt-3 border-l-2 border-primary/30 pl-3 text-sm italic text-slate-600">
+          <p className="mt-3 border-l-2 border-primary/40 pl-3 text-sm italic text-[#3f4451]">
             “{supplierNote}” — {order.supplierContactName}
           </p>
         ) : null}
@@ -136,7 +140,7 @@ function StatusBanner({
   };
 
   return (
-    <div className="mt-6 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600 shadow-sm">
+    <div className="mt-6 rounded-[20px] border border-[#e6e8ee] bg-white px-5 py-4 text-sm text-[#5e6270] shadow-[0_6px_18px_rgba(15,23,42,0.04)]">
       {message[order.status]}
     </div>
   );
@@ -150,19 +154,23 @@ function FulfilmentProgress({ status, t }: { status: HorecaOrderStatus; t: (k: s
   if (currentStep < 0) return null;
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
       <SectionLabel>{t("orders.deliveryProgress")}</SectionLabel>
-      <ol className="mt-4 grid grid-cols-4 gap-1" aria-label={t("orders.deliveryProgress")}>
+      <ol className="mt-5 grid grid-cols-4 gap-2" aria-label={t("orders.deliveryProgress")}>
         {fulfilmentSteps.map((step, index) => {
           const isComplete = index <= currentStep;
 
           return (
             <li key={step} className="min-w-0">
               <div
-                className={`h-1.5 rounded-full ${isComplete ? "bg-primary" : "bg-slate-100"}`}
+                className={`h-1.5 rounded-full transition-colors ${
+                  isComplete ? fulfilmentBarColors[index] ?? "bg-primary" : "bg-[#e6e8ee]"
+                }`}
               />
               <p
-                className={`mt-2 text-xs font-semibold ${isComplete ? "text-slate-800" : "text-slate-400"}`}
+                className={`mt-2.5 truncate text-xs font-semibold ${
+                  isComplete ? "text-[#22252e]" : "text-[#8a8f9e]"
+                }`}
               >
                 {getLocalizedOrderStatus(step, t)}
               </p>
@@ -185,9 +193,7 @@ export default function HorecaOrderDetailsPage() {
   const [isActionLoading, setIsActionLoading] = useState(false);
   const [isLoadingOrder, setIsLoadingOrder] = useState(true);
 
-  const [status, setStatus] = useState<HorecaOrderStatus>(
-    "New",
-  );
+  const [status, setStatus] = useState<HorecaOrderStatus>("New");
   const [lines, setLines] = useState<HorecaOrderLine[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [messageToSupplier, setMessageToSupplier] = useState("");
@@ -201,7 +207,6 @@ export default function HorecaOrderDetailsPage() {
       let storedOrder = await getOrderForHoreca(user.id, orderId);
       if (!isCurrent || !storedOrder) return;
 
-      // Enrich missing supplier contact details
       const missingSupplierContacts =
         !storedOrder.supplierPhone ||
         storedOrder.supplierPhone === "—" ||
@@ -220,7 +225,7 @@ export default function HorecaOrderDetailsPage() {
             suppInfo = (allSuppliers || []).find(
               (s: any) =>
                 (suppId && String(s.id).toLowerCase() === String(suppId).toLowerCase()) ||
-                (s.companyName && String(s.companyName).toLowerCase() === String(storedOrder?.supplierName || "").toLowerCase())
+                (s.companyName && String(s.companyName).toLowerCase() === String(storedOrder?.supplierName || "").toLowerCase()),
             );
           }
 
@@ -238,11 +243,10 @@ export default function HorecaOrderDetailsPage() {
             };
           }
         } catch {
-          // ignore enrichment error
+          // ignore
         }
       }
 
-      // Enrich delivery address if missing or "[No Address]"
       if (!storedOrder.deliveryAddress || storedOrder.deliveryAddress === "[No Address]") {
         try {
           const addresses = await getDeliveryAddressesForCurrentHoreca();
@@ -279,7 +283,7 @@ export default function HorecaOrderDetailsPage() {
   if (isLoadingOrder) {
     return (
       <DashboardPageContent>
-        <section className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm font-medium text-slate-500 shadow-sm">
+        <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-10 text-center text-sm font-medium text-[#5e6270] shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
           {t("orders.loadingOrders")}
         </section>
       </DashboardPageContent>
@@ -289,16 +293,12 @@ export default function HorecaOrderDetailsPage() {
   if (!order) {
     return (
       <DashboardPageContent>
-        <section className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <h1 className="text-lg font-semibold text-slate-900">
-            {t("orders.orderUnavailable")}
-          </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            {t("orders.orderUnavailableDesc")}
-          </p>
+        <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-10 text-center shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+          <h1 className="text-lg font-bold text-[#22252e]">{t("orders.orderUnavailable")}</h1>
+          <p className="mt-2 text-sm text-[#5e6270]">{t("orders.orderUnavailableDesc")}</p>
           <Link
             to="/horeca/orders"
-            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95"
+            className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-content transition hover:brightness-95"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {t("orders.backToOrders")}
@@ -308,8 +308,6 @@ export default function HorecaOrderDetailsPage() {
     );
   }
 
-  // Narrowed once the missing-order guard above has run, so the handlers below
-  // can read the order without re-checking it.
   const activeOrder = order;
   const canRespond = isOfferEditable(status);
   const hasOffer = order.offerReceivedAt !== null;
@@ -318,8 +316,6 @@ export default function HorecaOrderDetailsPage() {
   const totalDelta = offeredTotal - requestedTotal;
   const shortLineCount = getShortLineCount(lines);
   const history = order.history;
-  // Orders written before delivery snapshots existed remain readable, while
-  // every new order renders the immutable destination captured at checkout.
   const deliveryAddress = order.deliveryAddressSnapshot ?? {
     addressId: "legacy-address",
     fullAddress: order.deliveryAddress,
@@ -336,7 +332,6 @@ export default function HorecaOrderDetailsPage() {
       currentLines.map((line) => {
         if (line.id !== lineId) return line;
         if (field === "comment") return { ...line, comment: value };
-
         return { ...line, [field]: Math.max(0, Number(value) || 0) };
       }),
     );
@@ -377,7 +372,10 @@ export default function HorecaOrderDetailsPage() {
 
       showToast({
         title: t("orders.offerAcceptedTitle"),
-        description: t("orders.offerAcceptedDesc", undefined, { supplier: activeOrder.supplierName, orderNum: activeOrder.orderNumber || activeOrder.orderNum || activeOrder.id }),
+        description: t("orders.offerAcceptedDesc", undefined, {
+          supplier: activeOrder.supplierName,
+          orderNum: activeOrder.orderNumber || activeOrder.orderNum || activeOrder.id,
+        }),
         variant: "success",
       });
     } catch (error) {
@@ -575,17 +573,17 @@ export default function HorecaOrderDetailsPage() {
   }
 
   return (
-    <DashboardPageContent className="pb-10">
-      <DashboardPageHeader className="mb-3">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <DashboardPageContent className="pb-12">
+      <DashboardPageHeader className="mb-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Link
             to="/horeca/orders"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-900"
+            className="inline-flex items-center gap-2 text-[13px] font-medium text-[#5e6270] transition hover:text-[#22252e]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t("orders.backToOrders")}
           </Link>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             {canRespond ? (
               isEditing ? (
                 <>
@@ -593,7 +591,7 @@ export default function HorecaOrderDetailsPage() {
                     type="button"
                     disabled={isActionLoading}
                     onClick={cancelEditing}
-                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-[13px] font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa] disabled:opacity-50"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                     {t("common.cancel")}
@@ -602,9 +600,9 @@ export default function HorecaOrderDetailsPage() {
                     type="button"
                     disabled={isActionLoading}
                     onClick={handleSendChanges}
-                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:opacity-50"
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95 disabled:opacity-50"
                   >
-                    <Send className="h-4 w-4" aria-hidden="true" />
+                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
                     {isActionLoading ? t("orders.sendingChanges") : t("orders.sendChangesToSupplier")}
                   </button>
                 </>
@@ -614,16 +612,16 @@ export default function HorecaOrderDetailsPage() {
                     type="button"
                     disabled={isActionLoading}
                     onClick={() => setIsEditing(true)}
-                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-[13px] font-semibold text-[#22252e] transition hover:bg-[#f7f8fa] disabled:opacity-50"
                   >
-                    <Pencil className="h-4 w-4" aria-hidden="true" />
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                     {t("orders.requestChanges")}
                   </button>
                   <button
                     type="button"
                     disabled={isActionLoading}
                     onClick={handleAcceptOffer}
-                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:opacity-50"
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95 disabled:opacity-50"
                   >
                     <CircleCheck className="h-4 w-4" aria-hidden="true" />
                     {isActionLoading ? t("orders.acceptingOffer") : t("orders.acceptOffer")}
@@ -638,7 +636,7 @@ export default function HorecaOrderDetailsPage() {
                 disabled={isActionLoading || isPurchasingEmployee}
                 title={isPurchasingEmployee ? "Purchasing employees cannot approve organization orders." : undefined}
                 onClick={handleApproveOrder}
-                className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <CheckCheck className="h-4 w-4" aria-hidden="true" />
                 {isActionLoading ? t("orders.approvingOrder") : t("orders.approveOrder")}
@@ -651,7 +649,7 @@ export default function HorecaOrderDetailsPage() {
                 disabled={isActionLoading || isPurchasingEmployee}
                 title={isPurchasingEmployee ? "Purchasing employees cannot cancel organization orders." : undefined}
                 onClick={handleCancelOrder}
-                className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-[#fecaca] bg-white px-4 text-[13px] font-semibold text-[#dc2626] transition hover:bg-[#fef2f2] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <XCircle className="h-4 w-4" aria-hidden="true" />
                 {t("orders.cancelOrder")}
@@ -663,9 +661,9 @@ export default function HorecaOrderDetailsPage() {
                 type="button"
                 disabled={isActionLoading}
                 onClick={handleRepeatOrder}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-[13px] font-semibold text-[#22252e] transition hover:bg-[#f7f8fa] disabled:opacity-50"
               >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 {t("orders.repeatOrder")}
               </button>
             ) : null}
@@ -674,22 +672,22 @@ export default function HorecaOrderDetailsPage() {
       </DashboardPageHeader>
 
       <header>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <div className="flex flex-wrap items-center gap-3.5">
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#fff3f6] text-primary">
             <ClipboardList className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-[26px] font-bold tracking-[-0.02em] text-[#22252e]">
                 {t("orders.title")} {order.orderNumber || order.orderNum || order.id}
               </h1>
               <span
-                className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${horecaOrderStatusClasses[status]}`}
+                className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${horecaOrderStatusClasses[status]}`}
               >
                 {getLocalizedOrderStatus(status, t)}
               </span>
             </div>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-0.5 text-[13.5px] text-[#5e6270]">
               {order.supplierName} · {t("orders.placedAtDate")} {formatOrderDate(order.placedAt)}
             </p>
           </div>
@@ -698,13 +696,13 @@ export default function HorecaOrderDetailsPage() {
 
       <StatusBanner order={{ ...order, status }} isEditing={isEditing} t={t} />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
-          <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+          <section className="min-w-0 overflow-hidden rounded-[24px] border border-[#e6e8ee] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eef0f5] px-6 py-5">
               <div>
                 <SectionLabel>{t("orders.orderItems")}</SectionLabel>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-[13.5px] text-[#5e6270]">
                   {isEditing
                     ? t("orders.setQuantitiesAndPrices")
                     : hasOffer
@@ -712,74 +710,76 @@ export default function HorecaOrderDetailsPage() {
                       : t("orders.whatYouAskedForPricesConfirmed")}
                 </p>
               </div>
-              <p className="text-lg font-semibold text-slate-900 tabular-nums">
+              <p className="text-[20px] font-bold tracking-tight text-[#22252e] tabular-nums">
                 {formatAmd(offeredTotal)}
               </p>
             </div>
 
             <div className="min-w-0 max-w-full overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
-                <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                <thead className="bg-[#f7f8fa] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5e6270]">
                   <tr>
-                    <th className="sticky left-0 z-10 min-w-56 whitespace-nowrap border-b border-r border-slate-200 bg-slate-50 px-5 py-3.5 sm:px-6">
+                    <th className="sticky left-0 z-10 min-w-56 whitespace-nowrap border-b border-r border-[#eef0f5] bg-[#f7f8fa] px-6 py-3.5">
                       {t("common.product")}
                     </th>
-                    <th className="min-w-32 whitespace-nowrap border-b border-slate-200 px-4 py-3.5">
+                    <th className="min-w-32 whitespace-nowrap border-b border-[#eef0f5] px-4 py-3.5">
                       {t("orders.youRequested")}
                     </th>
                     {hasOffer ? (
-                      <th className="min-w-48 whitespace-nowrap border-b border-slate-200 px-4 py-3.5">
+                      <th className="min-w-48 whitespace-nowrap border-b border-[#eef0f5] px-4 py-3.5">
                         {isEditing ? t("orders.yourCounter") : t("orders.supplierOffer")}
                       </th>
                     ) : null}
-                    <th className="whitespace-nowrap border-b border-slate-200 px-4 py-3.5">
+                    <th className="whitespace-nowrap border-b border-[#eef0f5] px-4 py-3.5">
                       {t("common.comment")}
                     </th>
-                    <th className="min-w-32 whitespace-nowrap border-b border-slate-200 px-6 py-3.5 text-right">
+                    <th className="min-w-32 whitespace-nowrap border-b border-[#eef0f5] px-6 py-3.5 text-right">
                       {t("common.amount")}
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#eef0f5]">
                   {lines.map((line) => {
-                    const requestedAmount =
-                      line.requestedPrice * line.requestedQuantity;
+                    const requestedAmount = line.requestedPrice * line.requestedQuantity;
                     const offeredAmount = line.offeredPrice * line.offeredQuantity;
 
                     return (
-                      <tr key={line.id}>
-                        <td className="sticky left-0 z-10 border-r border-slate-200 bg-white px-5 py-4 sm:px-6">
-                          <div className="flex min-w-44 items-center gap-3">
+                      <tr key={line.id} className="transition hover:bg-[#fafbfe]">
+                        <td className="sticky left-0 z-10 border-r border-[#eef0f5] bg-white px-6 py-4">
+                          <div className="flex min-w-44 items-center gap-3.5">
                             {line.image ? (
                               <img
                                 src={line.image}
                                 alt=""
-                                className="h-10 w-10 shrink-0 rounded-lg object-cover ring-1 ring-slate-200"
+                                className="h-11 w-11 shrink-0 rounded-[12px] object-cover ring-1 ring-[#e6e8ee]"
                               />
                             ) : (
-                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400 ring-1 ring-slate-200">
-                                <Package className="h-5 w-5 text-slate-400" aria-hidden="true" />
+                              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#f7f8fa] text-[#8a8f9e] ring-1 ring-[#e6e8ee]">
+                                <Package className="h-5 w-5" aria-hidden="true" />
                               </div>
                             )}
                             <div className="min-w-0">
-                              <p className="truncate font-semibold text-slate-800">
-                                {line.name}
-                              </p>
+                              <p className="truncate font-semibold text-[#22252e]">{line.name}</p>
                               {line.isPromotionGift ? (
-                                <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-violet-700"><Gift className="h-3 w-3" aria-hidden="true" />{t("orders.freeGift")}{line.promotionTitle ? ` · ${line.promotionTitle}` : ""}</p>
+                                <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#fff3f6] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#b83259]">
+                                  <Gift className="h-3 w-3" aria-hidden="true" />
+                                  {t("orders.freeGift")}
+                                  {line.promotionTitle ? ` · ${line.promotionTitle}` : ""}
+                                </p>
                               ) : null}
-                              <p className="mt-0.5 text-xs text-slate-500">
-                                {line.unit}
-                              </p>
-                              <p className="mt-0.5 text-xs text-slate-400">
-                                {t("products.minOrder")}: {line.minimumOrderQuantity} {line.minimumOrderQuantity === 1 ? t("common.unit") : t("common.units")}
+                              <p className="mt-0.5 text-xs text-[#5e6270]">{line.unit}</p>
+                              <p className="mt-0.5 text-xs text-[#8a8f9e]">
+                                {t("products.minOrder")}: {line.minimumOrderQuantity}{" "}
+                                {line.minimumOrderQuantity === 1 ? t("common.unit") : t("common.units")}
                               </p>
                             </div>
                           </div>
                         </td>
 
-                        <td className="px-4 py-4 text-slate-500 tabular-nums">
-                          {line.isPromotionGift ? `${line.requestedQuantity} free × 0 դրամ` : `${line.requestedQuantity} × ${formatAmd(line.requestedPrice)}`}
+                        <td className="px-4 py-4 text-[#5e6270] tabular-nums">
+                          {line.isPromotionGift
+                            ? `${line.requestedQuantity} free × 0 դրամ`
+                            : `${line.requestedQuantity} × ${formatAmd(line.requestedPrice)}`}
                         </td>
 
                         {hasOffer ? (
@@ -791,59 +791,45 @@ export default function HorecaOrderDetailsPage() {
                                   value={line.offeredQuantity}
                                   type="number"
                                   min="0"
-                                  onChange={(event) =>
-                                    updateLine(
-                                      line.id,
-                                      "offeredQuantity",
-                                      event.target.value,
-                                    )
-                                  }
+                                  onChange={(event) => updateLine(line.id, "offeredQuantity", event.target.value)}
                                   size="sm"
                                   className="h-9 w-16 px-2"
                                 />
-                                <span className="text-slate-400">×</span>
+                                <span className="text-[#8a8f9e]">×</span>
                                 <Input
                                   aria-label={`Price for ${line.name}`}
                                   value={line.offeredPrice}
                                   type="number"
                                   min="0"
                                   step="100"
-                                  onChange={(event) =>
-                                    updateLine(
-                                      line.id,
-                                      "offeredPrice",
-                                      event.target.value,
-                                    )
-                                  }
+                                  onChange={(event) => updateLine(line.id, "offeredPrice", event.target.value)}
                                   size="sm"
                                   className="h-9 w-24 px-2"
                                 />
                               </div>
                             ) : (
                               <div>
-                                <p className="flex flex-wrap items-center gap-1.5 font-medium text-slate-800 tabular-nums">
-                                  {(line.offeredQuantity !== line.requestedQuantity || line.offeredPrice !== line.requestedPrice) ? (
-                                    <span className="text-xs text-slate-400 line-through">
+                                <p className="flex flex-wrap items-center gap-1.5 font-medium text-[#22252e] tabular-nums">
+                                  {line.offeredQuantity !== line.requestedQuantity ||
+                                  line.offeredPrice !== line.requestedPrice ? (
+                                    <span className="text-xs text-[#8a8f9e] line-through">
                                       {line.requestedQuantity} × {formatAmd(line.requestedPrice)} →
                                     </span>
                                   ) : null}
                                   <span
                                     className={
-                                      line.offeredQuantity !== line.requestedQuantity || line.offeredPrice !== line.requestedPrice
-                                        ? "rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 font-semibold text-amber-900"
+                                      line.offeredQuantity !== line.requestedQuantity ||
+                                      line.offeredPrice !== line.requestedPrice
+                                        ? "rounded-full border border-[#fde68a] bg-[#fffbeb] px-2 py-0.5 text-xs font-semibold text-[#92400e]"
                                         : ""
                                     }
                                   >
-                                  {line.offeredQuantity} ×{" "}
-                                    {formatAmd(line.offeredPrice)}
+                                    {line.offeredQuantity} × {formatAmd(line.offeredPrice)}
                                   </span>
                                 </p>
-                                {line.offeredQuantity !==
-                                line.requestedQuantity ? (
-                                  <p className="mt-0.5 text-xs font-medium text-rose-600">
-                                    {line.requestedQuantity -
-                                      line.offeredQuantity}{" "}
-                                    {t("orders.shortOfRequest")}
+                                {line.offeredQuantity !== line.requestedQuantity ? (
+                                  <p className="mt-0.5 text-xs font-medium text-[#b83259]">
+                                    {line.requestedQuantity - line.offeredQuantity} {t("orders.shortOfRequest")}
                                   </p>
                                 ) : null}
                               </div>
@@ -856,32 +842,22 @@ export default function HorecaOrderDetailsPage() {
                             <Input
                               aria-label={`Comment for ${line.name}`}
                               value={line.comment}
-                              onChange={(event) =>
-                                updateLine(line.id, "comment", event.target.value)
-                              }
+                              onChange={(event) => updateLine(line.id, "comment", event.target.value)}
                               placeholder={t("orders.addNote")}
                               size="sm"
-                              className="h-9 px-2"
+                              className="h-9 px-2.5"
                             />
                           ) : (
-                            <span className="text-slate-500">
-                              {line.comment || "—"}
-                            </span>
+                            <span className="text-[#5e6270]">{line.comment || "—"}</span>
                           )}
                         </td>
 
                         <td className="px-6 py-4 text-right">
-                          <p className="font-semibold text-slate-800 tabular-nums">
-                            {formatAmd(offeredAmount)}
-                          </p>
+                          <p className="font-semibold text-[#22252e] tabular-nums">{formatAmd(offeredAmount)}</p>
                           {hasOffer ? (
                             <DeltaText
                               delta={offeredAmount - requestedAmount}
-                              shortLineCount={
-                                line.offeredQuantity < line.requestedQuantity
-                                  ? 1
-                                  : 0
-                              }
+                              shortLineCount={line.offeredQuantity < line.requestedQuantity ? 1 : 0}
                               className="mt-0.5 block text-xs"
                             />
                           ) : null}
@@ -894,34 +870,25 @@ export default function HorecaOrderDetailsPage() {
             </div>
 
             {hasOffer ? (
-              <div className="flex justify-end border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:px-6">
+              <div className="flex justify-end border-t border-[#eef0f5] bg-[#f7f8fa] px-6 py-4">
                 <dl className="w-full max-w-xs space-y-2 text-sm">
                   <div className="flex items-baseline justify-between gap-6">
-                    <dt className="text-slate-500">{t("orders.youRequested")}</dt>
-                    <dd className="tabular-nums text-slate-600">
-                      {formatAmd(requestedTotal)}
-                    </dd>
+                    <dt className="text-[#5e6270]">{t("orders.youRequested")}</dt>
+                    <dd className="text-[#3f4451] tabular-nums">{formatAmd(requestedTotal)}</dd>
                   </div>
                   <div className="flex items-baseline justify-between gap-6">
-                    <dt className="text-slate-500">
+                    <dt className="text-[#5e6270]">
                       {isEditing ? t("orders.yourCounter") : t("orders.supplierOffer")}
                     </dt>
-                    <dd className="font-semibold tabular-nums text-slate-900">
-                      {formatAmd(offeredTotal)}
-                    </dd>
+                    <dd className="font-bold text-[#22252e] tabular-nums">{formatAmd(offeredTotal)}</dd>
                   </div>
-                  <div className="flex items-baseline justify-between gap-6 border-t border-slate-200 pt-2">
-                    <dt className="text-slate-500">{t("orders.difference")}</dt>
+                  <div className="flex items-baseline justify-between gap-6 border-t border-[#e6e8ee] pt-2">
+                    <dt className="text-[#5e6270]">{t("orders.difference")}</dt>
                     <dd>
                       {totalDelta === 0 ? (
-                        <span className="tabular-nums text-slate-500">
-                          {t("orders.noChange")}
-                        </span>
+                        <span className="text-[#5e6270] tabular-nums">{t("orders.noChange")}</span>
                       ) : (
-                        <DeltaText
-                          delta={totalDelta}
-                          shortLineCount={shortLineCount}
-                        />
+                        <DeltaText delta={totalDelta} shortLineCount={shortLineCount} />
                       )}
                     </dd>
                   </div>
@@ -931,9 +898,9 @@ export default function HorecaOrderDetailsPage() {
           </section>
 
           {isEditing ? (
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
               <SectionLabel>{t("orders.messageToSupplier")}</SectionLabel>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-[#5e6270]">
                 {t("orders.messageToSupplierSubtitle", undefined, { name: order.supplierContactName })}
               </p>
               <textarea
@@ -941,7 +908,7 @@ export default function HorecaOrderDetailsPage() {
                 onChange={(event) => setMessageToSupplier(event.target.value)}
                 rows={3}
                 placeholder={t("orders.messageToSupplierPlaceholder")}
-                className="mt-4 block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 transition-[border-color,box-shadow] duration-200 placeholder:text-slate-400 focus:outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
+                className="mt-4 block w-full rounded-[12px] border border-[#e3e6ec] bg-white px-4 py-3 text-sm text-[#22252e] placeholder:text-[#8a8f9e] transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
               />
             </section>
           ) : null}
@@ -950,95 +917,70 @@ export default function HorecaOrderDetailsPage() {
         </div>
 
         <aside className="space-y-6">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
             <SectionLabel>{t("orders.supplier")}</SectionLabel>
-            <p className="mt-3 font-semibold text-slate-900">
-              {order.supplierName}
-            </p>
-            <div className="mt-4 space-y-3 text-sm text-slate-600">
+            <p className="mt-3 text-[15px] font-bold text-[#22252e]">{order.supplierName}</p>
+            <div className="mt-4 space-y-3 text-[13.5px] text-[#5e6270]">
               {order.supplierContactName && order.supplierContactName !== order.supplierName ? (
-                <p className="flex items-center gap-2">
-                  <UserRound
-                    className="h-4 w-4 shrink-0 text-slate-400"
-                    aria-hidden="true"
-                  />
+                <p className="flex items-center gap-2.5">
+                  <UserRound className="h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                   <span>{order.supplierContactName}</span>
                 </p>
               ) : null}
               {order.supplierPhone && order.supplierPhone !== "—" ? (
-                <p className="flex items-center gap-2">
-                  <Phone
-                    className="h-4 w-4 shrink-0 text-slate-400"
-                    aria-hidden="true"
-                  />
+                <p className="flex items-center gap-2.5">
+                  <Phone className="h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                   <a
                     href={`tel:${String(order.supplierPhone).replace(/\s+/g, "")}`}
-                    className="transition hover:text-primary"
+                    className="font-semibold text-primary hover:underline"
                   >
                     {order.supplierPhone}
                   </a>
                 </p>
               ) : null}
               {order.supplierEmail && order.supplierEmail !== "—" ? (
-                <p className="flex items-center gap-2 break-all">
-                  <Mail
-                    className="h-4 w-4 shrink-0 text-slate-400"
-                    aria-hidden="true"
-                  />
-                  <a
-                    href={`mailto:${order.supplierEmail}`}
-                    className="transition hover:text-primary"
-                  >
+                <p className="flex items-center gap-2.5 break-all">
+                  <Mail className="h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
+                  <a href={`mailto:${order.supplierEmail}`} className="transition hover:text-primary">
                     {order.supplierEmail}
                   </a>
                 </p>
               ) : null}
               {order.supplierAddress && order.supplierAddress !== "—" ? (
-                <p className="flex items-start gap-2">
-                  <MapPin
-                    className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
-                    aria-hidden="true"
-                  />
+                <p className="flex items-start gap-2.5">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                   <span>{order.supplierAddress}</span>
                 </p>
               ) : null}
               {!order.supplierPhone && !order.supplierEmail && !order.supplierAddress ? (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#8a8f9e]">
                   {t("common.noContactDetails", "No contact details available.")}
                 </p>
               ) : null}
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
             <SectionLabel>{t("orders.delivery")}</SectionLabel>
-            <div className="mt-3 space-y-3 text-sm text-slate-600">
-              <p className="flex gap-2">
-                <CalendarDays
-                  className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
-                  aria-hidden="true"
-                />
+            <div className="mt-4 space-y-3.5 text-[13.5px] text-[#5e6270]">
+              <p className="flex gap-2.5">
+                <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                 <span>
-                  <span className="block font-semibold text-slate-900">
+                  <span className="block font-semibold text-[#22252e]">
                     {formatOrderDate(order.deliveryDate)}
                   </span>
-                  <span className="text-xs text-slate-500">
-                    {t("orders.requestedDeliveryDate")}
-                  </span>
+                  <span className="text-xs text-[#5e6270]">{t("orders.requestedDeliveryDate")}</span>
                 </span>
               </p>
-              <p className="flex gap-2">
-                <MapPin
-                  className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
-                  aria-hidden="true"
-                />
+              <p className="flex gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                 <span>
                   {deliveryAddress.label ? (
-                    <span className="block font-semibold text-slate-900">{deliveryAddress.label}</span>
+                    <span className="block font-semibold text-[#22252e]">{deliveryAddress.label}</span>
                   ) : null}
                   <span className="block">{deliveryAddress.fullAddress}</span>
-                  {(deliveryAddress.contactPerson || deliveryAddress.contactPhone) ? (
-                    <span className="mt-1 block text-xs text-slate-500">
+                  {deliveryAddress.contactPerson || deliveryAddress.contactPhone ? (
+                    <span className="mt-1 block text-xs text-[#5e6270]">
                       {t("common.contact")}: {[deliveryAddress.contactPerson, deliveryAddress.contactPhone].filter(Boolean).join(" · ")}
                     </span>
                   ) : null}
@@ -1047,30 +989,22 @@ export default function HorecaOrderDetailsPage() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
             <SectionLabel>{t("orders.activity")}</SectionLabel>
             <ol className="mt-4 space-y-4">
               {history.map((event) => (
                 <li key={event.id} className="flex gap-3">
                   <span
                     className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                      event.actor === "restaurant"
-                        ? "bg-primary"
-                        : "bg-slate-300"
+                      event.actor === "restaurant" ? "bg-primary" : "bg-[#c6cbd6]"
                     }`}
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-800">
-                      {event.label}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {formatOrderDateTime(event.date)}
-                    </p>
+                    <p className="text-sm font-semibold text-[#22252e]">{event.label}</p>
+                    <p className="mt-0.5 text-xs text-[#5e6270]">{formatOrderDateTime(event.date)}</p>
                     {event.note ? (
-                      <p className="mt-1.5 text-xs text-slate-600">
-                        {event.note}
-                      </p>
+                      <p className="mt-1.5 text-xs text-[#3f4451]">{event.note}</p>
                     ) : null}
                   </div>
                 </li>

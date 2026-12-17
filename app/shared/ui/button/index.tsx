@@ -3,7 +3,7 @@ import { Button as HeadlessButton } from "@headlessui/react";
 import { LoaderCircle } from "lucide-react";
 
 export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "ghost";
+  variant?: "primary" | "secondary" | "ghost" | "navy" | "danger";
   size?: "sm" | "md" | "lg";
   className?: string;
   loading?: boolean;
@@ -13,12 +13,14 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary: "btn-primary",
   secondary: "btn-secondary",
   ghost: "btn-ghost",
+  navy: "btn-navy",
+  danger: "btn-danger",
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps["size"]>, string> = {
-  sm: "h-9 px-3.5 text-xs font-semibold rounded-xl",
-  md: "h-11 px-5 text-sm font-semibold rounded-xl",
-  lg: "h-12 px-7 text-base font-semibold rounded-xl",
+  sm: "min-h-9 px-4 py-2 text-[13px] font-semibold rounded-full",
+  md: "min-h-11 px-5 py-2.5 text-sm font-semibold rounded-full",
+  lg: "min-h-[52px] px-7 py-3 text-[15px] font-semibold rounded-full",
 };
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -41,13 +43,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref as React.Ref<HTMLButtonElement>}
         disabled={isDisabled}
         aria-busy={loading}
-        className={`inline-flex w-full items-center justify-center gap-2 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${variantClasses[variant]} ${sizeClasses[size]} ${className} ${isDisabled ? "cursor-not-allowed opacity-65" : ""}`}
+        className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${variantClasses[variant]} ${sizeClasses[size]} ${className} ${isDisabled ? "cursor-not-allowed opacity-60" : ""}`}
         {...props}
       >
         {loading ? (
           <>
             <LoaderCircle
-              className="mr-2 h-4 w-4 animate-spin"
+              className="h-4 w-4 animate-spin"
               aria-hidden="true"
             />
             <span>{children ?? "Loading..."}</span>

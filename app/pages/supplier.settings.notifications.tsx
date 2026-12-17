@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useLocation } from "react-router";
 import { Bell } from "lucide-react";
 import { SwitchField } from "~/shared/ui/form";
 import { useToast } from "~/shared/ui/toast";
-import { DashboardPageContent } from "~/shared/ui";
+import { DashboardPageContent, SettingsTabs } from "~/shared/ui";
 import { getNotificationSettings, updateNotificationSettings } from "~/shared/api";
 import { useTranslation } from "~/shared/lib/i18n";
 
@@ -20,7 +20,6 @@ type NotificationSetting = {
   description: string;
 };
 
-// Mock data standing in for the supplier notification preferences until the API is wired up.
 const initialNotifications: Record<NotificationKey, boolean> = {
   newOrderReceived: true,
   priceRequestReceived: true,
@@ -32,7 +31,7 @@ const initialNotifications: Record<NotificationKey, boolean> = {
 export default function SupplierNotificationsPage() {
   const { t } = useTranslation();
   const location = useLocation();
-  const baseSettingsPath = location.pathname.startsWith("/horeca") ? "/horeca/settings" : "/supplier/settings";
+  const accountType = location.pathname.startsWith("/horeca") ? "horeca" : "supplier";
   const { showToast } = useToast();
   const [notifications, setNotifications] = useState(initialNotifications);
   const [submittingKey, setSubmittingKey] = useState<NotificationKey | null>(
@@ -116,47 +115,38 @@ export default function SupplierNotificationsPage() {
   }
 
   return (
-    <DashboardPageContent>
+    <DashboardPageContent className="pb-10">
       <div className="space-y-6">
-        <nav className="flex flex-wrap gap-2 border-b border-slate-200 pb-3" aria-label={t("settings.title")}>
-          <Link to={`${baseSettingsPath}/company-information`} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
-            {t("settings.companyInfoTitle")}
-          </Link>
-          <Link to={`${baseSettingsPath}/account`} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
-            {t("settings.account")}
-          </Link>
-          <Link to={`${baseSettingsPath}/notifications`} className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-content shadow-xs">
-            {t("settings.notifications")}
-          </Link>
-        </nav>
         <header className="space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
             {t("settings.notifications")}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-[28px] font-bold tracking-[-0.02em] text-[#22252e]">
             {t("settings.notificationsTitle")}
           </h1>
-          <p className="max-w-xl text-sm leading-6 text-slate-600">
+          <p className="max-w-xl text-sm leading-6 text-[#5e6270]">
             {t("settings.notificationsSubtitle")}
           </p>
         </header>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-          <div className="flex items-start gap-4">
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <SettingsTabs accountType={accountType} />
+
+        <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
+          <div className="flex items-start gap-3.5">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-primary/10 text-primary">
               <Bell className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+              <h2 className="text-[17px] font-bold tracking-tight text-[#22252e]">
                 {t("settings.alertsAndUpdates")}
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-0.5 text-[13px] text-[#5e6270]">
                 {t("settings.alertsSubtitle")}
               </p>
             </div>
           </div>
 
-          <div className="mt-6 divide-y divide-slate-100">
+          <div className="mt-6 divide-y divide-[#eef0f5]">
             {notificationSettings.map((setting) => (
               <SwitchField
                 key={setting.key}

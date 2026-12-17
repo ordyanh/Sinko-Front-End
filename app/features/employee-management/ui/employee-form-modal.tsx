@@ -117,7 +117,7 @@ export default function EmployeeFormModal({
           {isSupplier ? (
             <div>
               <label
-                className="mb-2 block text-sm font-medium text-slate-900"
+                className="mb-2 block text-[13px] font-semibold text-[#22252e]"
                 htmlFor="role"
               >
                 {t("employees.role", "Role")}
@@ -149,7 +149,7 @@ export default function EmployeeFormModal({
           {isSupplier ? (
             <div>
               <label
-                className="mb-2 block text-sm font-medium text-slate-900"
+                className="mb-2 block text-[13px] font-semibold text-[#22252e]"
                 htmlFor="location"
               >
                 {t("employees.location", "Region")}
@@ -182,16 +182,16 @@ export default function EmployeeFormModal({
           ) : null}
         </div>
 
-        <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-5">
+        <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#eef0f5] pt-5">
           <Button
             type="button"
-            variant="ghost"
-            className="w-full sm:w-32"
+            variant="secondary"
+            className="w-full sm:w-auto"
             onClick={onClose}
           >
             {t("common.cancel", "Cancel")}
           </Button>
-          <Button type="submit" className="w-full sm:w-40">
+          <Button type="submit" className="w-full sm:w-auto">
             {isEditing ? t("common.saveChanges", "Save changes") : t("employees.addEmployee", "Add employee")}
           </Button>
         </div>

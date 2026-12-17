@@ -36,8 +36,6 @@ type Promotion = {
   products: PromotionProduct[] | null;
 };
 
-const mockPromotions: Promotion[] = [];
-
 function promotionFromStored(promotion: StoredSupplierPromotion): Promotion {
   return {
     id: promotion.id,
@@ -46,9 +44,6 @@ function promotionFromStored(promotion: StoredSupplierPromotion): Promotion {
     type: promotion.type,
     startDate: promotion.startDate,
     endDate: promotion.endDate ?? "—",
-    // This column reflects the supplier's saved switch. Dates determine
-    // buyer eligibility separately, so an active promotion never looks like
-    // an unsaved draft just because its validity window needs attention.
     status: promotion.status === "Active" ? "Active" : "Draft",
     products: promotion.productIds.map((productId, index) => ({
       productId: Number(productId.replace(/\D/g, "")) || index + 1,
@@ -63,11 +58,19 @@ function promotionFromStored(promotion: StoredSupplierPromotion): Promotion {
 }
 
 const statusClasses: Record<PromotionStatus, string> = {
-  Draft: "bg-slate-100 text-slate-700",
-  Scheduled: "bg-sky-50 text-sky-700",
-  Active: "bg-emerald-50 text-emerald-700",
-  Expired: "bg-amber-50 text-amber-700",
-  Disabled: "bg-red-50 text-red-700",
+  Draft: "border-[#e6e8ee] bg-[#f7f8fa] text-[#5e6270]",
+  Scheduled: "border-[#bae6fd] bg-[#f0f9ff] text-[#0369a1]",
+  Active: "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]",
+  Expired: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
+  Disabled: "border-[#fecaca] bg-[#fef2f2] text-[#dc2626]",
+};
+
+const statusDotColors: Record<string, string> = {
+  Active: "bg-[#15803d]",
+  Draft: "bg-[#6b7280]",
+  Scheduled: "bg-[#0284c7]",
+  Expired: "bg-[#d97706]",
+  Disabled: "bg-[#dc2626]",
 };
 
 function formatDate(date: string, t: (k: string) => string) {
@@ -142,10 +145,10 @@ export default function SupplierPromotionsPage() {
       header: t("common.name"),
       cell: (promotion) => (
         <div className="min-w-48">
-          <p className="font-semibold text-slate-900">
+          <p className="font-semibold text-[#22252e]">
             {promotion.name ?? t("promotions.untitledPromotion")}
           </p>
-          <p className="mt-0.5 text-xs text-slate-500">{promotion.id}</p>
+          <p className="mt-0.5 text-xs text-[#5e6270]">{promotion.id}</p>
         </div>
       ),
     },
@@ -154,15 +157,14 @@ export default function SupplierPromotionsPage() {
       header: t("promotions.promotionType"),
       cell: (promotion) => (
         <span
-          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
             promotion.type === "BuyXGetY"
-              ? "bg-violet-50 text-violet-700"
+              ? "border-[#ddd6fe] bg-[#f5f3ff] text-[#6d28d9]"
               : promotion.type === "Percentage"
-                ? "bg-rose-50 text-rose-700"
-                : "bg-sky-50 text-sky-700"
+                ? "border-[#fbd0dd] bg-[#fff3f6] text-[#b83259]"
+                : "border-[#c7dbfd] bg-[#eff6ff] text-[#1d4ed8]"
           }`}
         >
-          {promotion.type === "BuyXGetY" ? "🎁 " : promotion.type === "Percentage" ? "🏷 " : "💰 "}
           {getPromotionTypeLabel(promotion.type)}
         </span>
       ),
@@ -172,7 +174,7 @@ export default function SupplierPromotionsPage() {
       header: t("products.description"),
       className: "min-w-72 max-w-96",
       cell: (promotion) => (
-        <p className="line-clamp-2 text-slate-600">{promotion.description ?? "—"}</p>
+        <p className="line-clamp-2 text-[#5e6270]">{promotion.description ?? "—"}</p>
       ),
     },
     {
@@ -198,8 +200,12 @@ export default function SupplierPromotionsPage() {
       header: t("common.status"),
       cell: (promotion) => (
         <span
-          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses[promotion.status]}`}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${statusClasses[promotion.status]}`}
         >
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${statusDotColors[promotion.status] ?? "bg-[#6b7280]"}`}
+            aria-hidden="true"
+          />
           {getPromotionStatusLabel(promotion.status)}
         </span>
       ),
@@ -226,7 +232,6 @@ export default function SupplierPromotionsPage() {
       if (!isCurrent) return;
 
       const saved = savedPromotions.map(promotionFromStored);
-      // Deduplicate by ID and normalized name
       const uniquePromos: Promotion[] = [];
       const seenIds = new Set<string>();
       const seenNames = new Set<string>();
@@ -248,6 +253,7 @@ export default function SupplierPromotionsPage() {
       isCurrent = false;
     };
   }, []);
+
   const normalizedSearchValue = searchValue.trim().toLowerCase();
   const filteredPromotions = promotions.filter((promotion) => {
     const matchesSearch = [
@@ -292,6 +298,63 @@ export default function SupplierPromotionsPage() {
     navigate(`/supplier/promotions/new?type=${selectedPromotionType}`);
   }
 
+  const activeStatus =
+    selectedFilters.find((f) => f.filterId === "status" && f.operator === "is")?.value ?? "All";
+
+  const statusFilterBar = (
+    <div className="flex flex-wrap items-center gap-2">
+      {(["All", "Active", "Draft"] as const).map((statusTab) => {
+        const isActive = activeStatus === statusTab;
+        const count =
+          statusTab === "All"
+            ? promotions.length
+            : promotions.filter((p) => p.status === statusTab).length;
+        return (
+          <button
+            key={statusTab}
+            type="button"
+            onClick={() => {
+              setSelectedFilters((current) => {
+                const withoutStatus = current.filter((f) => f.filterId !== "status");
+                if (statusTab === "All") return withoutStatus;
+                return [
+                  ...withoutStatus,
+                  {
+                    id: `quick-promo-status-${statusTab}`,
+                    filterId: "status",
+                    operator: "is",
+                    value: statusTab,
+                  },
+                ];
+              });
+              setPage(1);
+            }}
+            className={`inline-flex h-8 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold transition ${
+              isActive
+                ? "border-primary bg-primary text-primary-content shadow-[0_6px_16px_rgba(37,99,235,0.22)]"
+                : "border-[#e6e8ee] bg-white text-[#3f4451] hover:border-[#cfd5e2] hover:bg-[#f7f8fa]"
+            }`}
+          >
+            {statusTab !== "All" ? (
+              <span
+                className={`h-2 w-2 rounded-full ${isActive ? "bg-white" : statusDotColors[statusTab]}`}
+                aria-hidden="true"
+              />
+            ) : null}
+            <span>{statusTab === "All" ? t("common.all") : getPromotionStatusLabel(statusTab)}</span>
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                isActive ? "bg-white/20 text-primary-content" : "bg-[#f2f4f8] text-[#5e6270]"
+              }`}
+            >
+              {count}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <DashboardTableContent>
       <TableLayout
@@ -304,62 +367,14 @@ export default function SupplierPromotionsPage() {
               setSelectedPromotionType(null);
               setIsTypeModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {t("promotions.createPromotion")}
           </button>
         }
+        filterBar={statusFilterBar}
         searchValue={searchValue}
-        additionalContent={
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-            {(["All", "Active", "Draft"] as const).map((statusTab) => {
-              const activeStatus =
-                selectedFilters.find((f) => f.filterId === "status" && f.operator === "is")?.value ?? "All";
-              const isActive = activeStatus === statusTab;
-              const count =
-                statusTab === "All"
-                  ? promotions.length
-                  : promotions.filter((p) => p.status === statusTab).length;
-              return (
-                <button
-                  key={statusTab}
-                  type="button"
-                  onClick={() => {
-                    setSelectedFilters((current) => {
-                      const withoutStatus = current.filter((f) => f.filterId !== "status");
-                      if (statusTab === "All") return withoutStatus;
-                      return [
-                        ...withoutStatus,
-                        {
-                          id: `quick-promo-status-${statusTab}`,
-                          filterId: "status",
-                          operator: "is",
-                          value: statusTab,
-                        },
-                      ];
-                    });
-                    setPage(1);
-                  }}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                    isActive
-                      ? "border-primary bg-primary text-primary-content shadow-2xs"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
-                >
-                  <span>{statusTab === "All" ? t("common.all") : getPromotionStatusLabel(statusTab)}</span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums ${
-                      isActive ? "bg-white/20 text-primary-content" : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        }
         onSearchChange={handleSearchChange}
         searchPlaceholder={t("common.search")}
         searchFilters={promotionSearchFilters}
@@ -385,26 +400,26 @@ export default function SupplierPromotionsPage() {
         onClose={() => setIsTypeModalOpen(false)}
         size="sm"
       >
-        <div className="space-y-5">
+        <div className="space-y-4">
           <button
             type="button"
             onClick={() => setSelectedPromotionType("discount")}
-            className={`w-full rounded-2xl border p-5 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 ${
+            className={`w-full rounded-[20px] border p-5 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 ${
               selectedPromotionType === "discount"
-                ? "border-primary bg-primary/5 ring-1 ring-primary"
-                : "border-slate-200 bg-white hover:border-primary/40 hover:bg-slate-50"
+                ? "border-primary bg-[#eff6ff] ring-1 ring-primary"
+                : "border-[#e6e8ee] bg-white hover:border-primary/40 hover:bg-[#f7f8fa]"
             }`}
             aria-pressed={selectedPromotionType === "discount"}
           >
             <span className="flex items-start gap-4">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#eff6ff] text-primary">
                 <BadgePercent className="h-5 w-5" aria-hidden="true" />
               </span>
               <span>
-                <span className="block font-semibold text-slate-900">
+                <span className="block font-bold text-[#22252e]">
                   {t("promotions.productDiscount")}
                 </span>
-                <span className="mt-1 block text-sm leading-6 text-slate-600">
+                <span className="mt-1 block text-sm leading-6 text-[#5e6270]">
                   {t("promotions.productDiscountDesc")}
                 </span>
               </span>
@@ -414,33 +429,33 @@ export default function SupplierPromotionsPage() {
           <button
             type="button"
             onClick={() => setSelectedPromotionType("buy-x-get-y")}
-            className={`w-full rounded-2xl border p-5 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 ${
+            className={`w-full rounded-[20px] border p-5 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 ${
               selectedPromotionType === "buy-x-get-y"
-                ? "border-primary bg-primary/5 ring-1 ring-primary"
-                : "border-slate-200 bg-white hover:border-primary/40 hover:bg-slate-50"
+                ? "border-primary bg-[#eff6ff] ring-1 ring-primary"
+                : "border-[#e6e8ee] bg-white hover:border-primary/40 hover:bg-[#f7f8fa]"
             }`}
             aria-pressed={selectedPromotionType === "buy-x-get-y"}
           >
             <span className="flex items-start gap-4">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#f5f3ff] text-[#6d28d9]">
                 <Gift className="h-5 w-5" aria-hidden="true" />
               </span>
               <span>
-                <span className="block font-semibold text-slate-900">
+                <span className="block font-bold text-[#22252e]">
                   {t("promotions.buyXGetY")}
                 </span>
-                <span className="mt-1 block text-sm leading-6 text-slate-600">
+                <span className="mt-1 block text-sm leading-6 text-[#5e6270]">
                   {t("promotions.buyXGetYDesc")}
                 </span>
               </span>
             </span>
           </button>
 
-          <div className="flex flex-col-reverse gap-2 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-2.5 border-t border-[#eef0f5] pt-5 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={() => setIsTypeModalOpen(false)}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="h-10 rounded-full border border-[#e6e8ee] bg-white px-5 text-sm font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
             >
               {t("common.cancel")}
             </button>
@@ -448,7 +463,7 @@ export default function SupplierPromotionsPage() {
               type="button"
               onClick={startPromotion}
               disabled={!selectedPromotionType}
-              className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t("common.next")}
             </button>

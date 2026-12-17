@@ -37,37 +37,37 @@ export default function Modal({
     <Dialog open={isOpen} onClose={onClose} className="relative z-50">
       <DialogBackdrop
         transition
-        className="fixed inset-0 bg-slate-950/45 backdrop-blur-[2px] transition duration-200 data-closed:opacity-0"
+        className="fixed inset-0 bg-[#212633]/35 backdrop-blur-[4px] transition duration-200 data-closed:opacity-0"
       />
 
       <div className="fixed inset-0 overflow-y-auto">
         <div className="flex min-h-full items-end justify-center p-0 sm:items-center sm:p-6">
           <DialogPanel
             transition
-            className={`relative flex w-full flex-col overflow-hidden border border-slate-200 bg-white shadow-2xl shadow-slate-900/15 transition duration-200 data-closed:translate-y-6 data-closed:opacity-0 sm:max-h-[min(92vh,56rem)] sm:rounded-[1.75rem] sm:data-closed:translate-y-0 sm:data-closed:scale-95 ${sizeClasses[size]} rounded-t-[1.75rem]`}
+            className={`relative flex w-full flex-col overflow-hidden border border-[#e6e8ee] bg-white shadow-[0_24px_60px_rgba(15,23,42,0.22)] transition duration-200 data-closed:translate-y-6 data-closed:opacity-0 sm:max-h-[min(92vh,56rem)] sm:rounded-[24px] sm:data-closed:translate-y-0 sm:data-closed:scale-95 dark:border-slate-800 dark:bg-[#131b2a] ${sizeClasses[size]} rounded-t-[24px]`}
           >
             <button
               type="button"
               onClick={onClose}
-              className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:text-slate-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
+              className="absolute right-5 top-5 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#e6e8ee] bg-white text-[#5e6270] transition hover:border-[#d5d9e2] hover:bg-[#f7f8fa] hover:text-[#22252e] focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
               aria-label="Close dialog"
             >
               <X size={18} aria-hidden="true" />
             </button>
 
-            <div className="border-b border-slate-200/80 bg-slate-50/80 px-5 pb-5 pt-6 sm:px-7 sm:pb-6 sm:pt-7">
-              <DialogTitle className="pr-12 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+            <div className="border-b border-[#e6e8ee] bg-[#f7f8fa] px-6 pb-5 pt-6 sm:px-7 sm:pb-5 sm:pt-6 dark:border-slate-800 dark:bg-slate-900/60">
+              <DialogTitle className="pr-12 text-xl font-semibold tracking-[-0.015em] text-[#22252e] sm:text-2xl dark:text-white">
                 {title}
               </DialogTitle>
 
               {description ? (
-                <Description className="mt-2 max-w-2xl pr-12 text-sm leading-6 text-slate-600 sm:text-[0.95rem]">
+                <Description className="mt-1.5 max-w-2xl pr-12 text-sm leading-6 text-[#5e6270] dark:text-slate-400">
                   {description}
                 </Description>
               ) : null}
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+            <div className="flex-1 overflow-y-auto px-6 py-5 sm:px-7 sm:py-6">
               {children}
             </div>
           </DialogPanel>

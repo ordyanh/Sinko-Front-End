@@ -56,25 +56,25 @@ export default function NotificationDrawer({
 
   return (
     <Dialog open={open} onClose={onClose} className="relative z-50">
-      <DialogBackdrop className="fixed inset-0 bg-slate-950/35 backdrop-blur-[2px] transition duration-200 data-closed:opacity-0" />
+      <DialogBackdrop className="fixed inset-0 bg-[#212633]/35 backdrop-blur-[4px] transition duration-200 data-closed:opacity-0" />
       <div className="fixed inset-0 flex justify-end">
-        <DialogPanel className="flex h-full w-full max-w-md flex-col bg-[#fffefa] shadow-2xl transition duration-300 data-closed:translate-x-full sm:w-[28rem]">
-          <div className="flex items-start justify-between border-b border-slate-200 px-5 py-5 sm:px-6">
+        <DialogPanel className="flex h-full w-full max-w-[440px] flex-col bg-white shadow-[0_24px_60px_rgba(15,23,42,0.22)] transition duration-300 data-closed:translate-x-full dark:bg-[#131b2a]">
+          <div className="flex items-start justify-between border-b border-[#e6e8ee] bg-[#f7f8fa] px-6 py-5 dark:border-slate-800 dark:bg-slate-900/60">
             <div>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
-                <Bell className="h-4 w-4" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                <Bell className="h-3.5 w-3.5" aria-hidden="true" />
                 {t("notifications.updates", "Updates")}
                 {isConnected ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#ecfdf3] px-2 py-0.5 text-[10px] font-semibold text-[#15803d]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#16a34a] animate-pulse" />
                     {t("notifications.live", "Live")}
                   </span>
                 ) : null}
               </div>
-              <DialogTitle className="mt-1 text-xl font-bold tracking-tight text-slate-950">
+              <DialogTitle className="mt-1 text-xl font-semibold tracking-[-0.015em] text-[#22252e] dark:text-white">
                 {t("notifications.title", "Notifications")}
               </DialogTitle>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-0.5 text-sm text-[#5e6270] dark:text-slate-400">
                 {unreadCount > 0
                   ? `${unreadCount} ${unreadCount === 1 ? t("notifications.newUpdate", "new update") : t("notifications.newUpdates", "new updates")}`
                   : t("notifications.allCaughtUp", "You’re all caught up")}
@@ -86,7 +86,7 @@ export default function NotificationDrawer({
                 <button
                   type="button"
                   onClick={onMarkAllRead}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-3.5 text-xs font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa] hover:text-[#22252e] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   title={t("notifications.markAllRead", "Mark all as read")}
                 >
                   <CheckCheck className="h-4 w-4 text-primary" />
@@ -97,7 +97,7 @@ export default function NotificationDrawer({
               <button
                 type="button"
                 onClick={() => onClose(false)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#e6e8ee] bg-white text-[#5e6270] transition hover:bg-[#f7f8fa] hover:text-[#22252e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                 aria-label={t("notifications.close", "Close notifications")}
               >
                 <X className="h-5 w-5" aria-hidden="true" />

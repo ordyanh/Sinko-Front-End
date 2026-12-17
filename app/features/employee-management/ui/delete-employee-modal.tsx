@@ -31,20 +31,21 @@ export default function DeleteEmployeeModal({
       onClose={onClose}
     >
       <div className="flex flex-col gap-5">
-        <p className="rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-800">
+        <p className="rounded-[16px] border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm text-[#991b1b]">
           {t("employees.cannotBeUndone", "This action cannot be undone.")}
         </p>
-        <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-5">
-          <Button type="button" variant="ghost" className="w-full sm:w-32" onClick={onClose}>
+        <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#eef0f5] pt-5">
+          <Button type="button" variant="secondary" className="w-full sm:w-auto" onClick={onClose}>
             {t("common.cancel", "Cancel")}
           </Button>
-          <button
+          <Button
             type="button"
-            className="w-full rounded-md bg-red-600 px-6 py-3 text-base font-medium text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-200 sm:w-32"
+            variant="danger"
+            className="w-full sm:w-auto"
             onClick={onConfirm}
           >
             {t("common.delete", "Delete")}
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

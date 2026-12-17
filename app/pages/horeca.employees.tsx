@@ -63,17 +63,13 @@ export default function HorecaEmployeesPage() {
   const [employees, setEmployees] = useState<HorecaEmployee[]>([]);
   const [accountId, setAccountId] = useState<string>();
   const [searchValue, setSearchValue] = useState("");
-  const [selectedFilters, setSelectedFilters] = useState<SearchFilterValue[]>(
-    [],
-  );
+  const [selectedFilters, setSelectedFilters] = useState<SearchFilterValue[]>([]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [isEmployeeModalOpen, setIsEmployeeModalOpen] = useState(false);
   const [employeeToEdit, setEmployeeToEdit] = useState<HorecaEmployee>();
-  const [employeeOnVacation, setEmployeeOnVacation] =
-    useState<HorecaEmployee | null>(null);
-  const [employeeToDelete, setEmployeeToDelete] =
-    useState<HorecaEmployee | null>(null);
+  const [employeeOnVacation, setEmployeeOnVacation] = useState<HorecaEmployee | null>(null);
+  const [employeeToDelete, setEmployeeToDelete] = useState<HorecaEmployee | null>(null);
 
   const columns: TableColumn<HorecaEmployee>[] = useMemo(
     () => [
@@ -82,8 +78,8 @@ export default function HorecaEmployeesPage() {
         header: t("employees.fullName"),
         cell: (employee) => (
           <div>
-            <p className="font-semibold text-slate-900">{employee.name}</p>
-            <p className="mt-0.5 text-xs text-slate-500">{employee.email}</p>
+            <p className="font-semibold text-[#22252e]">{employee.name}</p>
+            <p className="mt-0.5 text-xs text-[#5e6270]">{employee.email}</p>
           </div>
         ),
       },
@@ -91,7 +87,7 @@ export default function HorecaEmployeesPage() {
         id: "role",
         header: t("employees.role"),
         cell: (employee) => (
-          <span className="inline-flex rounded-full border border-orange-200/80 bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-800">
+          <span className="inline-flex rounded-full border border-[#fbd0dd] bg-[#fff3f6] px-3 py-1 text-xs font-semibold text-[#b83259]">
             {employee.role}
           </span>
         ),
@@ -101,15 +97,21 @@ export default function HorecaEmployeesPage() {
         header: t("employees.status"),
         cell: (employee) => (
           <span
-            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
               employee.status === "Active"
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-amber-50 text-amber-700"
+                ? "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]"
+                : "border-[#fde68a] bg-[#fffbeb] text-[#b45309]"
             }`}
           >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                employee.status === "Active" ? "bg-[#15803d]" : "bg-[#d97706]"
+              }`}
+              aria-hidden="true"
+            />
             {employee.status === "Active"
               ? t("employees.active")
-              : `🌴 ${t("employees.onVacation")}${employee.vacationEndDate ? ` (${employee.vacationEndDate})` : ""}`}
+              : `${t("employees.onVacation")}${employee.vacationEndDate ? ` (${employee.vacationEndDate})` : ""}`}
           </span>
         ),
       },
@@ -140,6 +142,7 @@ export default function HorecaEmployeesPage() {
       isActive = false;
     };
   }, []);
+
   const normalizedSearchValue = searchValue.trim().toLowerCase();
   const filteredEmployees = employees.filter((employee) => {
     const matchesSearch = [
@@ -165,10 +168,7 @@ export default function HorecaEmployeesPage() {
 
     return matchesSearch && matchesFilters;
   });
-  const visibleEmployees = filteredEmployees.slice(
-    (page - 1) * pageSize,
-    page * pageSize,
-  );
+  const visibleEmployees = filteredEmployees.slice((page - 1) * pageSize, page * pageSize);
 
   function handleSearchChange(value: string) {
     setSearchValue(value);
@@ -269,7 +269,7 @@ export default function HorecaEmployeesPage() {
           <button
             type="button"
             onClick={() => setIsEmployeeModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {t("employees.addEmployee")}

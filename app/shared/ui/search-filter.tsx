@@ -198,9 +198,9 @@ export default function SearchFilter({
   return (
     <div ref={rootRef} className={joinClassNames("relative", className)}>
       <div
-        className="synko-search-filter-bar flex min-h-11 flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/75 px-2 py-1.5 text-slate-500 shadow-inner shadow-slate-950/[0.015] transition duration-150 focus-within:border-primary/50 focus-within:bg-white focus-within:ring-4 focus-within:ring-primary/10 dark:border-slate-300 dark:bg-[#f1f5f9] dark:text-slate-600 dark:focus-within:bg-[#f8fafc]"
+        className="synko-search-filter-bar flex min-h-[46px] flex-wrap items-center gap-2 rounded-full border border-[#e6e8ee] bg-[#f7f8fa] px-4 py-1.5 text-[#5e6270] transition duration-150 focus-within:border-primary/45 focus-within:bg-white focus-within:ring-4 focus-within:ring-primary/10 dark:border-slate-700 dark:bg-[#0f172a] dark:text-slate-300 dark:focus-within:bg-[#131b2a]"
       >
-        <Search className="ml-1 h-4 w-4 shrink-0" aria-hidden="true" />
+        <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
 
         {filters.length > 0 ? (
           <button
@@ -210,7 +210,7 @@ export default function SearchFilter({
               setIsDateFilterOpen(false);
               setIsOpen((current) => !current);
             }}
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-transparent text-slate-500 transition hover:border-slate-200 hover:bg-white hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:border-slate-600 dark:hover:bg-slate-800"
+            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent text-[#5e6270] transition hover:border-[#e6e8ee] hover:bg-white hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:border-slate-600 dark:hover:bg-slate-800"
             aria-label={t("common.addFilter")}
             aria-expanded={isOpen}
           >
@@ -227,10 +227,10 @@ export default function SearchFilter({
               setIsDateFilterOpen((current) => !current);
             }}
             className={joinClassNames(
-              "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+              "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
               selectedDateFilterValue
-                ? "border-primary/20 bg-primary/10 text-primary"
-                : "border-transparent text-slate-500 hover:border-slate-200 hover:bg-white hover:text-primary dark:hover:border-slate-600 dark:hover:bg-slate-800",
+                ? "border-primary/25 bg-primary/10 text-primary"
+                : "border-transparent text-[#5e6270] hover:border-[#e6e8ee] hover:bg-white hover:text-primary dark:hover:border-slate-600 dark:hover:bg-slate-800",
             )}
             aria-label={`Filter by ${dateFilterLabel.toLowerCase()}`}
             aria-expanded={isDateFilterOpen}
@@ -257,7 +257,7 @@ export default function SearchFilter({
           return (
             <span
               key={filter.id}
-              className="inline-flex max-w-full items-center gap-1 rounded-lg border border-primary/15 bg-primary/10 py-1 pl-2 pr-1 text-xs font-semibold text-primary"
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 py-1 pl-3 pr-1.5 text-xs font-semibold text-primary"
             >
               <span className="truncate">{definition.label}</span>
               <span className="font-medium text-primary/70">
@@ -270,7 +270,7 @@ export default function SearchFilter({
                   event.stopPropagation();
                   removeFilter(filter.id);
                 }}
-                className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-primary/70 transition hover:bg-primary/15 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-primary/70 transition hover:bg-primary/15 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 aria-label={`Remove ${definition.label} filter`}
               >
                 <X className="h-3 w-3" aria-hidden="true" />
@@ -413,7 +413,7 @@ export default function SearchFilter({
               type="date"
               value={selectedDateFilterValue}
               onChange={(event) => changeDateFilter(event.target.value)}
-              className="mt-3 block w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-primary/50 focus:bg-white focus:ring-4 focus:ring-primary/10 dark:border-slate-300 dark:bg-[#f1f5f9] dark:text-slate-900 dark:focus:bg-[#f8fafc]"
+              className="mt-3 block w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-primary/50 focus:bg-white focus:ring-4 focus:ring-primary/10 dark:border-slate-700 dark:bg-[#0f172a] dark:text-slate-100 dark:focus:bg-[#131b2a]"
             />
           </label>
           <div className="mt-4 flex justify-end gap-2">

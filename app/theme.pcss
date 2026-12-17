@@ -1,59 +1,286 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --color-base-100: oklch(98% 0.02 240);
-  --color-base-200: oklch(95% 0.03 240);
-  --color-base-300: oklch(92% 0.04 240);
-  --color-base-content: oklch(20% 0.05 240);
+  --color-base-100: #ffffff;
+  --color-base-200: #f7f7fa;
+  --color-base-300: #e6e8ee;
+  --color-base-content: #22252e;
 
-  --color-primary: oklch(55% 0.3 240);
-  --color-primary-content: oklch(98% 0.01 240);
-  --color-secondary: oklch(70% 0.25 200);
-  --color-secondary-content: oklch(98% 0.01 200);
-  --color-accent: oklch(65% 0.25 160);
-  --color-accent-content: oklch(98% 0.01 160);
-  --color-neutral: oklch(50% 0.05 240);
-  --color-neutral-content: oklch(98% 0.01 240);
-  --color-info: oklch(70% 0.2 220);
-  --color-info-content: oklch(98% 0.01 220);
-  --color-success: oklch(65% 0.25 140);
-  --color-success-content: oklch(98% 0.01 140);
-  --color-warning: oklch(80% 0.25 80);
-  --color-warning-content: oklch(20% 0.05 80);
-  --color-error: oklch(65% 0.3 30);
-  --color-error-content: oklch(98% 0.01 30);
+  --color-primary: #2563eb;
+  --color-primary-content: #ffffff;
+  --color-secondary: #5e6270;
+  --color-secondary-content: #ffffff;
+  --color-accent: #e85d86;
+  --color-accent-content: #ffffff;
+  --color-neutral: #22252e;
+  --color-neutral-content: #ffffff;
+  --color-info: #2563eb;
+  --color-info-content: #ffffff;
+  --color-success: #15803d;
+  --color-success-content: #ffffff;
+  --color-warning: #b45309;
+  --color-warning-content: #ffffff;
+  --color-error: #d92d20;
+  --color-error-content: #ffffff;
 
-  --radius-selector: 1rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.5rem;
+  --radius-selector: 999px;
+  --radius-field: 0.75rem;
+  --radius-box: 1.5rem;
+}
+
+:root {
+  /* Tier 1: SYNKO Figma Primitives */
+  --synko-navy-900: #22252e;
+  --synko-neutral-700: #3f4451;
+  --synko-neutral-600: #5e6270;
+  --synko-neutral-200: #e6e8ee;
+  --synko-neutral-150: #e3e6ec;
+  --synko-neutral-50: #f7f8fa;
+  --synko-canvas-light: #f7f7fa;
+  --synko-home-bg-light: #f2f3f6;
+  --synko-surface-light: #ffffff;
+  --synko-surface-soft-light: #f5f7fa;
+  --synko-surface-2-light: #eef1f6;
+  --synko-card-dark: #1d2230;
+  --synko-card-dark-2: #171b26;
+
+  /* Role Primitives */
+  --synko-blue-600: #2563eb;
+  --synko-blue-700: #1d4ed8;
+  --synko-blue-200: #c7dbfd;
+  --synko-blue-100: #dbeafe;
+  --synko-blue-50: #eff6ff;
+  --synko-blue-25: #eef4ff;
+
+  --synko-rose-500: #e85d86;
+  --synko-rose-550: #d94c77;
+  --synko-rose-600: #cc3f69;
+  --synko-rose-700: #b83259;
+  --synko-rose-200: #fbd0dd;
+  --synko-rose-100: #fde4eb;
+  --synko-rose-50: #fff3f6;
+  --synko-rose-25: #fff7f9;
+
+  /* Tier 2: Semantic Tokens (light defaults) */
+  --synko-ink: #22252e;
+  --synko-ink-secondary: #3f4451;
+  --synko-muted: #5e6270;
+  --synko-canvas: #f7f7fa;
+  --synko-surface: #ffffff;
+  --synko-surface-soft: #f5f7fa;
+  --synko-border: #e6e8ee;
+  --synko-border-strong: #d5d9e2;
+
+  /* Role Accent Semantic Defaults (Brand Blue) */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-text: #1d4ed8;
+  --color-primary-tint: #eff6ff;
+  --color-primary-tint-strong: #dbeafe;
+  --color-primary-border: #c7dbfd;
+  --color-primary-content: #ffffff;
+
+  /* Tier 3: Elevation Shadows from Figma EffectStyles */
+  --synko-shadow-card: 0 8px 24px 0 rgba(15, 23, 42, 0.05);
+  --synko-shadow-raised: 0 14px 30px 0 rgba(15, 23, 42, 0.08);
+  --synko-shadow-popover: 0 16px 40px 0 rgba(15, 23, 42, 0.14);
+  --synko-shadow-modal: 0 24px 60px 0 rgba(15, 23, 42, 0.22);
+  --synko-shadow-glass: 0 6px 18px 0 rgba(15, 23, 42, 0.04);
+
+  /* Browser UI theming */
+  --synko-scrollbar-track: #f2f3f6;
+  --synko-scrollbar-thumb: #c4c9d6;
+  color-scheme: light dark;
+  accent-color: var(--color-primary);
+  scrollbar-color: var(--synko-scrollbar-thumb) var(--synko-scrollbar-track);
+  font-family: "Inter", "Noto Sans Armenian", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-base-100: #131b2a;
+  --color-base-200: #0b0f17;
+  --color-base-300: #1e293b;
+  --color-base-content: #f8fafc;
+
+  --synko-ink: #f8fafc;
+  --synko-ink-secondary: #e2e8f0;
+  --synko-muted: #94a3b8;
+  --synko-canvas: #0b0f17;
+  --synko-surface: #131b2a;
+  --synko-surface-soft: #182234;
+  --synko-border: #1e293b;
+  --synko-border-strong: #334155;
+  --synko-shadow-card: 0 8px 24px 0 rgba(0, 0, 0, 0.28);
+  --synko-shadow-raised: 0 14px 30px 0 rgba(0, 0, 0, 0.36);
+  --synko-shadow-popover: 0 16px 40px 0 rgba(0, 0, 0, 0.48);
+  --synko-shadow-modal: 0 24px 60px 0 rgba(0, 0, 0, 0.6);
+  --synko-shadow-glass: 0 6px 18px 0 rgba(0, 0, 0, 0.25);
+  --synko-scrollbar-track: #0b0f17;
+  --synko-scrollbar-thumb: #334155;
+}
+
+/* Role Theme: HoReCa (SYNKO Rose / Magenta) */
+[data-account-type="horeca"] {
+  --color-primary: #e85d86;
+  --color-primary-hover: #d94c77;
+  --color-primary-text: #b83259;
+  --color-primary-tint: #fff3f6;
+  --color-primary-tint-strong: #fde4eb;
+  --color-primary-border: #fbd0dd;
+  --color-primary-content: #ffffff;
+}
+
+/* Role Theme: Supplier (SYNKO Brand Blue) */
+[data-account-type="supplier"] {
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-text: #1d4ed8;
+  --color-primary-tint: #eff6ff;
+  --color-primary-tint-strong: #dbeafe;
+  --color-primary-border: #c7dbfd;
+  --color-primary-content: #ffffff;
+}
+
+.dark [data-account-type="horeca"],
+[data-theme="dark"] [data-account-type="horeca"] {
+  --color-primary: #e85d86;
+  --color-primary-hover: #f07398;
+  --color-primary-text: #f9a8c0;
+  --color-primary-tint: rgba(232, 93, 134, 0.14);
+  --color-primary-tint-strong: rgba(232, 93, 134, 0.24);
+  --color-primary-border: rgba(232, 93, 134, 0.32);
+  --color-primary-content: #ffffff;
+}
+
+.dark [data-account-type="supplier"],
+[data-theme="dark"] [data-account-type="supplier"] {
+  --color-primary: #3b82f6;
+  --color-primary-hover: #60a5fa;
+  --color-primary-text: #93c5fd;
+  --color-primary-tint: rgba(59, 130, 246, 0.16);
+  --color-primary-tint-strong: rgba(59, 130, 246, 0.26);
+  --color-primary-border: rgba(59, 130, 246, 0.34);
+  --color-primary-content: #ffffff;
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--synko-scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--synko-scrollbar-thumb);
+    border-radius: 999px;
+  }
+}
+
+@utility synko-card {
+  background-color: var(--synko-surface);
+  border: 1px solid var(--synko-border);
+  border-radius: 1.5rem;
+  box-shadow: var(--synko-shadow-card);
+}
+
+@utility synko-panel {
+  background-color: var(--synko-surface);
+  border: 1px solid var(--synko-border);
+  border-radius: 2rem;
+  box-shadow: var(--synko-shadow-card);
+}
+
+@utility synko-pill {
+  background-color: var(--synko-surface);
+  border: 1px solid var(--synko-border);
+  border-radius: 999px;
+  box-shadow: var(--synko-shadow-glass);
+}
+
+@utility synko-icon-tile {
+  background-color: var(--color-primary-tint);
+  border: 1px solid var(--color-primary-border);
+  color: var(--color-primary);
+  border-radius: 0.75rem;
 }
 
 @utility btn-primary {
   background-color: var(--color-primary);
   color: var(--color-primary-content);
-  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+  border: 1px solid transparent;
+  box-shadow: 0 2px 6px 0 rgba(15, 23, 42, 0.08);
 
-  &:hover {
-    filter: brightness(0.96);
+  &:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
     transform: translateY(-0.5px);
   }
 
-  &:active {
+  &:active:not(:disabled) {
     transform: translateY(0);
   }
 }
 
 @utility btn-secondary {
-  background-color: #ffffff;
+  background-color: var(--synko-surface);
   border-width: 1px;
   border-style: solid;
-  border-color: #e2e8f0;
-  color: #0f172a;
+  border-color: var(--synko-border);
+  color: var(--synko-ink);
   box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
 
-  &:hover {
-    background-color: #f8fafc;
-    border-color: #cbd5e1;
+  &:hover:not(:disabled) {
+    background-color: var(--synko-surface-soft);
+    border-color: var(--synko-border-strong);
+  }
+}
+
+@utility btn-navy {
+  background-color: #22252e;
+  color: #ffffff;
+  border: 1px solid transparent;
+  box-shadow: 0 4px 12px 0 rgba(15, 23, 42, 0.14);
+
+  &:hover:not(:disabled) {
+    background-color: #161922;
+    transform: translateY(-0.5px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+}
+
+.dark .btn-navy,
+[data-theme="dark"] .btn-navy {
+  background-color: #f8fafc;
+  color: #111521;
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.35);
+}
+
+.dark .btn-navy:hover:not(:disabled),
+[data-theme="dark"] .btn-navy:hover:not(:disabled) {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+@utility btn-danger {
+  background-color: #ffffff;
+  border: 1px solid #fecdd3;
+  color: #b42318;
+
+  &:hover:not(:disabled) {
+    background-color: #fef3f2;
+    border-color: #fda4af;
   }
 }
 
@@ -62,68 +289,148 @@
   border-width: 1px;
   border-style: solid;
   border-color: transparent;
-  color: var(--color-base-content);
+  color: var(--synko-ink);
 
-  &:hover {
+  &:hover:not(:disabled) {
     background-color: rgba(148, 163, 184, 0.12);
   }
 }
 
-:root {
-  color-scheme: light;
-  font-family: Manrope, "Noto Sans Armenian", ui-sans-serif, system-ui, sans-serif;
-}
-
-.dark, [data-theme="dark"] {
-  color-scheme: dark;
-  --color-base-100: oklch(22% 0.02 240);
-  --color-base-200: oklch(17% 0.02 240);
-  --color-base-300: oklch(28% 0.03 240);
-  --color-base-content: oklch(96% 0.01 240);
-}
-
-[data-account-type="horeca"] {
-  --color-primary: #ea580c;
-  --color-primary-content: #ffffff;
-}
-
-[data-account-type="supplier"] {
-  --color-primary: #0284c7;
-  --color-primary-content: #ffffff;
-}
-
-.dark [data-account-type="horeca"],
-[data-theme="dark"] [data-account-type="horeca"] {
-  --color-primary: #f97316;
-  --color-primary-content: #ffffff;
-}
-
-.dark [data-account-type="supplier"],
-[data-theme="dark"] [data-account-type="supplier"] {
-  --color-primary: #0ea5e9;
-  --color-primary-content: #ffffff;
-}
-
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--synko-canvas);
+  color: var(--synko-ink);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
 }
 
 .dark body,
 [data-theme="dark"] body {
   background-color: #0b0f17;
-  color: #f1f5f9;
+  color: #f8fafc;
+}
+
+/* SYNKO light neutral surface mappings & dark mode equivalents */
+.dark .bg-\[\#f7f7fa\],
+.dark .bg-\[\#f7f8fa\],
+.dark .bg-\[\#f2f3f6\],
+.dark .bg-\[\#faf7f8\],
+.dark .bg-\[\#f5f8fd\],
+[data-theme="dark"] .bg-\[\#f7f7fa\],
+[data-theme="dark"] .bg-\[\#f7f8fa\],
+[data-theme="dark"] .bg-\[\#f2f3f6\],
+[data-theme="dark"] .bg-\[\#faf7f8\],
+[data-theme="dark"] .bg-\[\#f5f8fd\] {
+  background-color: #0b0f17 !important;
+}
+
+.dark .bg-\[\#f5f7fa\],
+.dark .bg-\[\#eef1f6\],
+.dark .bg-\[\#f2f4f8\],
+[data-theme="dark"] .bg-\[\#f5f7fa\],
+[data-theme="dark"] .bg-\[\#eef1f6\],
+[data-theme="dark"] .bg-\[\#f2f4f8\] {
+  background-color: #182234 !important;
+}
+
+.dark .border-\[\#e6e8ee\],
+.dark .border-\[\#e3e6ec\],
+.dark .border-\[\#e3ebfa\],
+.dark .border-\[\#f9dce5\],
+[data-theme="dark"] .border-\[\#e6e8ee\],
+[data-theme="dark"] .border-\[\#e3e6ec\],
+[data-theme="dark"] .border-\[\#e3ebfa\],
+[data-theme="dark"] .border-\[\#f9dce5\] {
+  border-color: #1e293b !important;
+}
+
+.dark .text-\[\#22252e\],
+[data-theme="dark"] .text-\[\#22252e\] {
+  color: #f8fafc !important;
+}
+
+.dark .text-\[\#3f4451\],
+[data-theme="dark"] .text-\[\#3f4451\] {
+  color: #e2e8f0 !important;
+}
+
+.dark .text-\[\#5e6270\],
+[data-theme="dark"] .text-\[\#5e6270\] {
+  color: #94a3b8 !important;
+}
+
+.dark .bg-\[\#fff3f6\],
+[data-theme="dark"] .bg-\[\#fff3f6\] {
+  background-color: rgba(232, 93, 134, 0.16) !important;
+}
+
+.dark .bg-\[\#eff6ff\],
+[data-theme="dark"] .bg-\[\#eff6ff\] {
+  background-color: rgba(59, 130, 246, 0.16) !important;
+}
+
+.dark .bg-\[\#ecfdf3\],
+[data-theme="dark"] .bg-\[\#ecfdf3\] {
+  background-color: rgba(21, 128, 61, 0.2) !important;
+}
+
+.dark .bg-\[\#fef3f2\],
+[data-theme="dark"] .bg-\[\#fef3f2\] {
+  background-color: rgba(217, 45, 32, 0.18) !important;
+}
+
+.dark .bg-\[\#fffbeb\],
+[data-theme="dark"] .bg-\[\#fffbeb\] {
+  background-color: rgba(217, 119, 6, 0.18) !important;
+}
+
+.dark .bg-\[\#f5f3ff\],
+[data-theme="dark"] .bg-\[\#f5f3ff\] {
+  background-color: rgba(124, 58, 237, 0.18) !important;
+}
+
+.dark .text-\[\#b83259\],
+[data-theme="dark"] .text-\[\#b83259\] {
+  color: #f9a8c0 !important;
+}
+
+.dark .text-\[\#1d4ed8\],
+[data-theme="dark"] .text-\[\#1d4ed8\] {
+  color: #93c5fd !important;
+}
+
+.dark .text-\[\#15803d\],
+[data-theme="dark"] .text-\[\#15803d\] {
+  color: #86efac !important;
+}
+
+.dark .text-\[\#b42318\],
+[data-theme="dark"] .text-\[\#b42318\] {
+  color: #fca5a5 !important;
+}
+
+.dark .text-\[\#b45309\],
+[data-theme="dark"] .text-\[\#b45309\] {
+  color: #fcd34d !important;
+}
+
+.dark .text-\[\#6d28d9\],
+[data-theme="dark"] .text-\[\#6d28d9\] {
+  color: #c4b5fd !important;
 }
 
 /* Clean neutral surface overrides for legacy warm/sage backgrounds in light mode */
 :root:not(.dark):not([data-theme="dark"]) .bg-\[\#f3f6f4\] {
-  background-color: #f8fafc;
+  background-color: #f7f7fa;
 }
 
 :root:not(.dark):not([data-theme="dark"]) .bg-\[\#f3f6f4\]\/95 {
-  background-color: rgba(248, 250, 252, 0.95);
+  background-color: rgba(247, 247, 250, 0.95);
 }
 
 :root:not(.dark):not([data-theme="dark"]) .bg-\[\#fffefa\],
@@ -133,7 +440,18 @@ body {
 
 :root:not(.dark):not([data-theme="dark"]) .bg-\[\#f5f8f2\],
 :root:not(.dark):not([data-theme="dark"]) .bg-\[\#fbfcfa\] {
-  background-color: #f8fafc;
+  background-color: #f7f8fa;
+}
+
+@media (forced-colors: active) {
+  .synko-card,
+  .synko-panel,
+  .synko-pill,
+  .btn-primary,
+  .btn-secondary,
+  .btn-navy {
+    border: 1px solid ButtonBorder;
+  }
 }
 
 /* ==========================================================================
@@ -582,9 +900,8 @@ body {
 
 /* ==========================================================================
    Form Controls & Input Fields in Dark Mode
-   In dark mode, all input fields, textareas, and selects (including inside
-   modals/popups) use a light slightly-grayish white background (#f1f5f9)
-   with dark text (#0f172a), as well as when selecting text with the mouse.
+   Native dark-surface styling matching SYNKO dark cards (#0f172a inputs on
+   #131b2a surfaces, crisp #f8fafc text, #334155 borders, dark color-scheme).
    ========================================================================== */
 .dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not(.bg-transparent),
 .dark textarea,
@@ -594,12 +911,12 @@ body {
 [data-theme="dark"] textarea,
 [data-theme="dark"] select,
 [data-theme="dark"] .synko-select-trigger {
-  background-color: #f1f5f9 !important;
-  color: #0f172a !important;
-  caret-color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-  color-scheme: light !important;
-  -webkit-text-fill-color: #0f172a !important;
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  caret-color: #f8fafc !important;
+  border-color: #334155 !important;
+  color-scheme: dark !important;
+  -webkit-text-fill-color: #f8fafc !important;
 }
 
 .dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not(.bg-transparent):hover:not(:disabled),
@@ -610,10 +927,10 @@ body {
 [data-theme="dark"] textarea:hover:not(:disabled),
 [data-theme="dark"] select:hover:not(:disabled),
 [data-theme="dark"] .synko-select-trigger:hover:not(:disabled) {
-  background-color: #f1f5f9 !important;
-  color: #0f172a !important;
-  border-color: #94a3b8 !important;
-  -webkit-text-fill-color: #0f172a !important;
+  background-color: #131f35 !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+  -webkit-text-fill-color: #f8fafc !important;
 }
 
 .dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not(.bg-transparent):focus,
@@ -626,10 +943,10 @@ body {
 [data-theme="dark"] select:focus,
 [data-theme="dark"] .synko-select-trigger:focus,
 [data-theme="dark"] .synko-select-trigger[data-headlessui-state*="open"] {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
   border-color: var(--color-primary) !important;
-  -webkit-text-fill-color: #0f172a !important;
+  -webkit-text-fill-color: #f8fafc !important;
 }
 
 .dark input[aria-invalid="true"]:not(.bg-transparent),
@@ -651,21 +968,21 @@ body {
 [data-theme="dark"] textarea:disabled,
 [data-theme="dark"] select:disabled,
 [data-theme="dark"] .synko-select-trigger:disabled {
-  background-color: #e2e8f0 !important;
+  background-color: #111827 !important;
   color: #64748b !important;
-  border-color: #cbd5e1 !important;
+  border-color: #1e293b !important;
   -webkit-text-fill-color: #64748b !important;
 }
 
 .dark select option,
 [data-theme="dark"] select option {
-  background-color: #f1f5f9 !important;
-  color: #0f172a !important;
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
 }
 
 .dark .synko-select-trigger span,
 [data-theme="dark"] .synko-select-trigger span {
-  color: #0f172a !important;
+  color: #f8fafc !important;
 }
 
 .dark .synko-select-trigger .synko-select-placeholder,
@@ -675,14 +992,14 @@ body {
 
 .dark .synko-select-trigger .synko-select-chip,
 [data-theme="dark"] .synko-select-trigger .synko-select-chip {
-  background-color: #e2e8f0 !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
 }
 
 .dark .synko-select-trigger svg,
 [data-theme="dark"] .synko-select-trigger svg {
-  color: #475569 !important;
+  color: #94a3b8 !important;
 }
 
 /* Transparent inputs inside composite search bars */
@@ -690,26 +1007,26 @@ body {
 .dark .synko-map-search-bar,
 [data-theme="dark"] .synko-search-filter-bar,
 [data-theme="dark"] .synko-map-search-bar {
-  background-color: #f1f5f9 !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
 }
 
 .dark .synko-search-filter-bar:focus-within,
 .dark .synko-map-search-bar:focus-within,
 [data-theme="dark"] .synko-search-filter-bar:focus-within,
 [data-theme="dark"] .synko-map-search-bar:focus-within {
-  background-color: #f8fafc !important;
+  background-color: #131b2a !important;
   border-color: var(--color-primary) !important;
 }
 
 .dark input.bg-transparent,
 [data-theme="dark"] input.bg-transparent {
   background-color: transparent !important;
-  color: #0f172a !important;
-  caret-color: #0f172a !important;
-  color-scheme: light !important;
-  -webkit-text-fill-color: #0f172a !important;
+  color: #f8fafc !important;
+  caret-color: #f8fafc !important;
+  color-scheme: dark !important;
+  -webkit-text-fill-color: #f8fafc !important;
 }
 
 .dark input::placeholder,
@@ -732,10 +1049,10 @@ body {
 [data-theme="dark"] input:-webkit-autofill:focus,
 [data-theme="dark"] input:-webkit-autofill:active,
 [data-theme="dark"] textarea:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #f1f5f9 inset !important;
-  -webkit-text-fill-color: #0f172a !important;
-  caret-color: #0f172a !important;
-  color: #0f172a !important;
+  -webkit-box-shadow: 0 0 0 1000px #0f172a inset !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  caret-color: #f8fafc !important;
+  color: #f8fafc !important;
 }
 
 /* Mouse Text Selection (::selection) in Dark Mode */
@@ -745,9 +1062,9 @@ body {
 [data-theme="dark"] ::selection,
 [data-theme="dark"] input::selection,
 [data-theme="dark"] textarea::selection {
-  background-color: #cbd5e1 !important;
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 
 .dark ::-moz-selection,
@@ -756,25 +1073,25 @@ body {
 [data-theme="dark"] ::-moz-selection,
 [data-theme="dark"] input::-moz-selection,
 [data-theme="dark"] textarea::-moz-selection {
-  background-color: #cbd5e1 !important;
-  color: #0f172a !important;
+  background-color: #2563eb !important;
+  color: #ffffff !important;
 }
 
 /* Icons & Adornment Buttons Inside Input Fields in Dark Mode */
 .dark .synko-input-icon-btn,
 [data-theme="dark"] .synko-input-icon-btn {
-  color: #64748b !important;
+  color: #94a3b8 !important;
 }
 
 .dark .synko-input-icon-btn:hover,
 [data-theme="dark"] .synko-input-icon-btn:hover {
-  color: #0f172a !important;
-  background-color: rgba(15, 23, 42, 0.08) !important;
+  color: #f8fafc !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 .dark .relative > svg.pointer-events-none,
 [data-theme="dark"] .relative > svg.pointer-events-none {
-  color: #64748b !important;
+  color: #94a3b8 !important;
 }
 
 /* ==========================================================================

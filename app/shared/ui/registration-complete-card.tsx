@@ -99,43 +99,50 @@ export default function RegistrationCompleteCard({
   }
 
   return (
-    <div className="rounded-3xl border-2 border-primary/30 bg-white/95 p-6 shadow-2xl shadow-slate-900/10 backdrop-blur-sm sm:p-9">
-      <div className="flex items-start gap-4">
-        <div className="rounded-2xl bg-primary/10 p-3 text-primary">
-          <MailCheck className="h-6 w-6" aria-hidden="true" />
+    <div className="rounded-[36px] border border-[#e6e8ee] bg-white p-7 shadow-[0_16px_44px_rgba(15,23,42,0.08)] sm:p-11 dark:border-slate-800 dark:bg-[#131b2a]">
+      <div className="flex flex-col items-center text-center sm:items-start sm:text-left">
+        <div
+          className="inline-flex h-[76px] w-[76px] items-center justify-center rounded-full border-4"
+          style={{
+            backgroundColor: "var(--color-primary-tint)",
+            borderColor: "var(--color-primary-border)",
+            color: "var(--color-primary)",
+          }}
+        >
+          <MailCheck className="h-8 w-8" aria-hidden="true" />
         </div>
-        <div className="min-w-0 flex-1 space-y-4">
+        <div className="mt-5 w-full min-w-0 space-y-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
               {eyebrow}
             </p>
-            <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
+            <h1 className="mt-2 text-[28px] font-semibold leading-9 tracking-[-0.015em] text-[#22252e] dark:text-white">
               {title}
             </h1>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
+            <p className="mt-2 text-[15px] leading-6 text-[#5e6270] dark:text-slate-400">
               {description}
             </p>
             {registeredEmail ? (
-              <p className="mt-1.5 text-sm font-bold text-slate-900">
+              <p className="mt-2 inline-flex items-center rounded-full bg-[#f7f8fa] px-3.5 py-1.5 text-sm font-semibold text-[#22252e] dark:bg-slate-800 dark:text-white">
                 {registeredEmail}
               </p>
             ) : null}
           </div>
 
           {notice ? (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <div className="rounded-2xl border border-[#bbf7d0] bg-[#ecfdf3] px-4 py-3 text-sm text-[#15803d]">
               {notice}
             </div>
           ) : null}
 
           {error ? (
-            <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div role="alert" className="rounded-2xl border border-[#fecaca] bg-[#fef3f2] px-4 py-3 text-sm text-[#b42318]">
               {error}
             </div>
           ) : null}
 
           {successMessage ? (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+            <div className="rounded-2xl border border-[#bbf7d0] bg-[#ecfdf3] px-4 py-3 text-sm text-[#15803d]">
               {successMessage}
             </div>
           ) : null}
@@ -144,11 +151,11 @@ export default function RegistrationCompleteCard({
             <div>
               <label
                 htmlFor="otp-digit-0"
-                className="mb-2.5 block text-xs font-bold uppercase tracking-wider text-slate-600"
+                className="mb-2.5 block text-xs font-semibold uppercase tracking-[0.08em] text-[#5e6270]"
               >
                 {t("auth.verificationCode")}
               </label>
-              <div className="flex flex-wrap gap-2 sm:gap-3">
+              <div className="flex flex-wrap justify-center gap-2.5 sm:justify-start sm:gap-3">
                 {digits.map((digit, index) => (
                   <input
                     key={index}
@@ -166,7 +173,7 @@ export default function RegistrationCompleteCard({
                     onPaste={handlePaste}
                     aria-label={`${t("auth.verificationCode")} ${index + 1}`}
                     placeholder="•"
-                    className="h-13 w-11 rounded-xl border-2 border-slate-200 bg-white text-center text-lg font-extrabold text-slate-950 shadow-2xs transition focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/20 sm:h-14 sm:w-13"
+                    className="h-14 w-12 rounded-[12px] border border-[#e6e8ee] bg-white text-center text-lg font-bold text-[#22252e] transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 sm:w-14"
                   />
                 ))}
               </div>
@@ -175,6 +182,7 @@ export default function RegistrationCompleteCard({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <Button
                 type="submit"
+                size="lg"
                 loading={isSubmitting}
                 disabled={code.length < 4 && Boolean(onConfirm)}
                 className="sm:flex-1"
@@ -186,9 +194,9 @@ export default function RegistrationCompleteCard({
                 type="button"
                 disabled={cooldown > 0 || isResending}
                 onClick={handleResendClick}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-5 text-sm font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa] disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>
                   {t("auth.resendCode")}
                   {cooldown > 0 ? ` (00:${String(cooldown).padStart(2, "0")})` : ""}

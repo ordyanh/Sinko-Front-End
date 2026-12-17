@@ -52,15 +52,7 @@ export function I18nProvider({
   children: ReactNode;
   initialLanguage?: Language;
 }) {
-  const [language, setLanguageState] = useState<Language>(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem(STORAGE_KEY) as Language | null;
-      if (stored && (stored === "en" || stored === "ru" || stored === "hy")) {
-        return stored;
-      }
-    }
-    return initialLanguage;
-  });
+  const [language, setLanguageState] = useState<Language>(initialLanguage);
 
   useEffect(() => {
     if (typeof window !== "undefined") {

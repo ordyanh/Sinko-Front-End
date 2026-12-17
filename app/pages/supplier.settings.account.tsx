@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState, type ChangeEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { useMemo, useState, type ChangeEvent } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { Check, Globe, KeyRound, LogOut, X } from "lucide-react";
 import Input from "~/shared/ui/form/input";
 import Select from "~/shared/ui/form/select";
 import Button from "~/shared/ui/button";
 import { useToast } from "~/shared/ui/toast";
-import { DashboardPageContent } from "~/shared/ui";
+import { DashboardPageContent, SettingsTabs } from "~/shared/ui";
 import { signOut } from "~/shared/lib/indexed-db";
-import { changePassword, logoutUser, getCompanyInfo, updateCompanyLanguage } from "~/shared/api";
+import { changePassword, logoutUser, updateCompanyLanguage } from "~/shared/api";
 import { useTranslation, type Language } from "~/shared/lib/i18n";
 
 const languageOptions = [
@@ -16,7 +16,6 @@ const languageOptions = [
   { value: "en", label: "English (English)" },
 ];
 
-// Mock data standing in for the supplier account settings until the API is wired up.
 const initialPasswordForm = {
   currentPassword: "",
   newPassword: "",
@@ -24,16 +23,16 @@ const initialPasswordForm = {
 };
 
 const strengthColor = [
-  "bg-red-400",
-  "bg-red-400",
-  "bg-amber-400",
-  "bg-emerald-500",
+  "bg-[#ef4444]",
+  "bg-[#ef4444]",
+  "bg-[#f59e0b]",
+  "bg-[#15803d]",
 ];
 
 export default function SupplierAccountPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const baseSettingsPath = location.pathname.startsWith("/horeca") ? "/horeca/settings" : "/supplier/settings";
+  const accountType = location.pathname.startsWith("/horeca") ? "horeca" : "supplier";
   const { showToast } = useToast();
   const { language, setLanguage, t } = useTranslation();
 
@@ -62,9 +61,6 @@ export default function SupplierAccountPage() {
     ],
     [t],
   );
-
-  // We do not overwrite user's frontend language on mount since backend defaults to "en"
-  // Language is changed explicitly via handleLanguageChange
 
   const passedRules = useMemo(
     () => passwordRules.filter((rule) => rule.test(passwordForm.newPassword)),
@@ -151,41 +147,32 @@ export default function SupplierAccountPage() {
   }
 
   return (
-    <DashboardPageContent>
+    <DashboardPageContent className="pb-10">
       <div className="space-y-6">
-        <nav className="flex flex-wrap gap-2 border-b border-slate-200 pb-3" aria-label={t("settings.title")}>
-          <Link to={`${baseSettingsPath}/company-information`} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
-            {t("settings.companyInfoTitle")}
-          </Link>
-          <Link to={`${baseSettingsPath}/account`} className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-content shadow-xs">
-            {t("settings.account")}
-          </Link>
-          <Link to={`${baseSettingsPath}/notifications`} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
-            {t("settings.notifications")}
-          </Link>
-        </nav>
         <header className="space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
             {t("settings.account")}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-[28px] font-bold tracking-[-0.02em] text-[#22252e]">
             {t("settings.title")}
           </h1>
-          <p className="max-w-xl text-sm leading-6 text-slate-600">
+          <p className="max-w-xl text-sm leading-6 text-[#5e6270]">
             {t("settings.subtitle")}
           </p>
         </header>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-          <div className="flex items-start gap-4">
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <SettingsTabs accountType={accountType} />
+
+        <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
+          <div className="flex items-start gap-3.5">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-primary/10 text-primary">
               <KeyRound className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+              <h2 className="text-[17px] font-bold tracking-tight text-[#22252e]">
                 {t("settings.changePassword")}
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-0.5 text-[13px] text-[#5e6270]">
                 {t("settings.changePasswordSubtitle")}
               </p>
             </div>
@@ -213,14 +200,14 @@ export default function SupplierAccountPage() {
               />
 
               <div className="mt-3 space-y-2.5">
-                <div className="flex h-1.5 gap-1.5 overflow-hidden rounded-full bg-slate-100">
+                <div className="flex h-1.5 gap-1.5 overflow-hidden rounded-full bg-[#eef0f5]">
                   {passwordRules.map((rule, index) => (
                     <span
                       key={rule.key}
                       className={`flex-1 rounded-full transition-colors duration-300 ${
                         index <= strengthScore
                           ? strengthColor[strengthScore]
-                          : "bg-slate-100"
+                          : "bg-[#eef0f5]"
                       }`}
                     />
                   ))}
@@ -230,10 +217,10 @@ export default function SupplierAccountPage() {
                   <p
                     className={`text-xs font-semibold ${
                       strengthScore < 0
-                        ? "text-slate-400"
+                        ? "text-[#8a8f9e]"
                         : strengthScore === passwordRules.length
-                          ? "text-emerald-600"
-                          : "text-slate-500"
+                          ? "text-[#15803d]"
+                          : "text-[#5e6270]"
                     }`}
                   >
                     {strengthScore < 0
@@ -246,7 +233,7 @@ export default function SupplierAccountPage() {
                       <span
                         key={rule.key}
                         className={`inline-flex items-center gap-1 text-xs ${
-                          isMet ? "text-emerald-600" : "text-slate-400"
+                          isMet ? "text-[#15803d]" : "text-[#8a8f9e]"
                         }`}
                       >
                         {isMet ? (
@@ -282,16 +269,16 @@ export default function SupplierAccountPage() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-          <div className="flex items-start gap-4">
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
+          <div className="flex items-start gap-3.5">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-primary/10 text-primary">
               <Globe className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+              <h2 className="text-[17px] font-bold tracking-tight text-[#22252e]">
                 {t("settings.language")}
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-0.5 text-[13px] text-[#5e6270]">
                 {t("settings.languageSubtitle")}
               </p>
             </div>
@@ -308,16 +295,16 @@ export default function SupplierAccountPage() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-red-100 bg-red-50/40 p-8 shadow-sm">
-          <div className="flex items-start gap-4">
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+        <section className="rounded-[24px] border border-[#fecaca] bg-[#fef3f2] p-6 shadow-[0_8px_24px_rgba(15,23,42,0.04)] sm:p-7">
+          <div className="flex items-start gap-3.5">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#fee2e2] text-[#dc2626]">
               <LogOut className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+              <h2 className="text-[17px] font-bold tracking-tight text-[#22252e]">
                 {t("settings.logoutSection")}
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-0.5 text-[13px] text-[#5e6270]">
                 {t("settings.logoutSubtitle")}
               </p>
             </div>
@@ -325,8 +312,8 @@ export default function SupplierAccountPage() {
 
           <Button
             type="button"
-            variant="secondary"
-            className="mt-5 w-auto! border-red-200 bg-red-600 text-white hover:bg-red-700"
+            variant="danger"
+            className="mt-5 w-auto!"
             onClick={() => void handleLogout()}
           >
             {t("settings.logoutButton")}

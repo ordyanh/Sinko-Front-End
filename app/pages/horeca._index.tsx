@@ -1,26 +1,24 @@
 import {
   ArrowRight,
   BadgeCheck,
-  ClipboardList,
+  ChevronLeft,
+  ChevronRight,
   Clock3,
   MapPin,
   Package,
-  Plus,
-  RotateCcw,
-  Search,
   ShoppingBag,
+  ShoppingCart,
   Sparkles,
   Store,
-  Tag,
   Truck,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useOutletContext } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useOutletContext } from "react-router";
 import {
   formatMarketplacePrice,
+  getMarketplaceMinimumOrderLabel,
   getMarketplaceOptionLabel,
   getMarketplaceSellingOptions,
-  marketplaceProducts,
   type MarketplaceCartLine,
   type MarketplaceProduct,
   type MarketplaceSellingOption,
@@ -35,6 +33,38 @@ import { getLoggedInUser, getOrdersForHoreca, type StoredOrder } from "~/shared/
 import { DashboardPageContent } from "~/shared/ui";
 import { useTranslation } from "~/shared/lib/i18n";
 
+type SupplierCardPalette = {
+  gradient: string;
+  accentText: string;
+  iconBg: string;
+  countTileBg: string;
+  countTileText: string;
+};
+
+const supplierPalettes: SupplierCardPalette[] = [
+  {
+    gradient: "from-[#ebf2ee] via-[#f7fbf9] to-white",
+    accentText: "text-[#15803d]",
+    iconBg: "bg-[#15803d] text-white",
+    countTileBg: "bg-[#dce9e1]",
+    countTileText: "text-[#15803d]",
+  },
+  {
+    gradient: "from-[#f4f0ec] via-[#fbf9f7] to-white",
+    accentText: "text-[#92400e]",
+    iconBg: "bg-[#9a5b13] text-white",
+    countTileBg: "bg-[#ebe3da]",
+    countTileText: "text-[#92400e]",
+  },
+  {
+    gradient: "from-[#f2ecfc] via-[#faf8fe] to-white",
+    accentText: "text-[#6d28d9]",
+    iconBg: "bg-[#7c3aed] text-white",
+    countTileBg: "bg-[#e9ddfb]",
+    countTileText: "text-[#6d28d9]",
+  },
+];
+
 type RecommendedSupplier = {
   id?: string;
   name: string;
@@ -44,59 +74,100 @@ type RecommendedSupplier = {
   deliveryWindow: string;
   serviceArea: string;
   categories: string[];
-  accentClassName: string;
-  logoClassName: string;
+  paletteIndex: number;
 };
 
-function SupplierCard({ supplier }: { supplier: RecommendedSupplier }) {
+function FeaturedSupplierCard({
+  supplier,
+  supplierProducts,
+}: {
+  supplier: RecommendedSupplier;
+  supplierProducts: MarketplaceProduct[];
+}) {
   const { t } = useTranslation();
+  const palette = supplierPalettes[supplier.paletteIndex % supplierPalettes.length];
+  const previewProducts = supplierProducts.slice(0, 4);
+  const extraCount = Math.max(0, supplierProducts.length - 4);
+
   return (
     <Link
       to={supplier.id ? `/horeca/suppliers/${supplier.id}` : "/horeca/suppliers"}
-      className="group relative flex min-h-64 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+      className={`group flex flex-col overflow-hidden rounded-[22px] border border-[#e6e8ee]/90 bg-gradient-to-b ${palette.gradient} p-5 shadow-[0_1px_2px_rgba(15,23,41,0.04),0_8px_24px_rgba(15,23,41,0.06)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(15,23,41,0.09)]`}
     >
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex items-start gap-3">
         <div
-          className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xs font-extrabold tracking-tight shadow-2xs ${supplier.logoClassName}`}
+          className={`grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-xs font-extrabold tracking-tight shadow-xs ${palette.iconBg}`}
         >
           {supplier.initials}
         </div>
-        <div className="flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
-          <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          {t("suppliers.verified")}
+        <div className="min-w-0 flex-1">
+          <h3 className={`truncate text-[15px] font-bold tracking-tight ${palette.accentText}`}>
+            {supplier.name}
+          </h3>
+          <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803d]">
+            <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("suppliers.verified")}
+          </p>
         </div>
       </div>
 
-      <h3 className="mt-4 text-lg font-bold tracking-tight text-slate-950 group-hover:text-primary">
-        {supplier.name}
-      </h3>
-      <p className="mt-1.5 line-clamp-2 text-sm leading-5 text-slate-600">
+      <p className="mt-3 line-clamp-2 text-[12.5px] leading-5 text-[#5e6270]">
         {supplier.description}
       </p>
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        {supplier.categories.map((category) => (
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {supplier.categories.slice(0, 3).map((category) => (
           <span
             key={category}
-            className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600"
+            className="rounded-full border border-[#e6e8ee] bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-[#3f4451]"
           >
             {category}
           </span>
         ))}
       </div>
 
-      <div className="mt-auto border-t border-slate-100 pt-3.5">
-        <div className="flex items-center justify-between gap-3 text-xs">
-          <span className="flex min-w-0 items-center gap-1.5 truncate text-slate-500">
-            <MapPin
-              className="h-3.5 w-3.5 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <span className="truncate">{supplier.serviceArea}</span>
-          </span>
-          <span className="flex shrink-0 items-center gap-1 font-medium text-slate-700">
-            <Clock3 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-            {supplier.deliveryWindow}
-          </span>
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#5e6270]">
+        <span className="inline-flex min-w-0 items-center gap-1 truncate">
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
+          <span className="truncate">{supplier.serviceArea}</span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1">
+          <Clock3 className="h-3.5 w-3.5 text-[#8a8f9e]" aria-hidden="true" />
+          {supplier.deliveryWindow}
+        </span>
+      </div>
+
+      <div className="mt-3.5 flex items-center gap-2 rounded-[12px] bg-[#eff6ff] px-3 py-2 text-[11.5px] font-semibold text-[#2563eb]">
+        <Truck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span className="truncate">{t("dashboard.nextDeliveryTomorrow")}</span>
+      </div>
+
+      <div className="mt-auto pt-3.5">
+        <div className="grid grid-cols-5 gap-2">
+          {Array.from({ length: 4 }, (_, idx) => {
+            const product = previewProducts[idx];
+            return (
+              <div
+                key={product?.id ?? `placeholder-${idx}`}
+                className="flex aspect-square items-center justify-center overflow-hidden rounded-[12px] border border-[#eef0f5] bg-white p-1"
+              >
+                {product?.image ? (
+                  <img
+                    src={product.image}
+                    alt={product.title}
+                    className="h-full w-full rounded-[8px] object-contain"
+                  />
+                ) : (
+                  <Package className="h-4 w-4 text-[#c6cbd6]" aria-hidden="true" />
+                )}
+              </div>
+            );
+          })}
+          <div
+            className={`flex aspect-square items-center justify-center rounded-[12px] text-xs font-extrabold tabular-nums ${palette.countTileBg} ${palette.countTileText}`}
+          >
+            +{extraCount > 0 ? extraCount : Math.max(supplierProducts.length, 4)}
+          </div>
         </div>
       </div>
     </Link>
@@ -108,72 +179,76 @@ function PopularProductCard({
   inCartQty,
   onQuickAdd,
 }: {
-  product: (typeof marketplaceProducts)[number];
+  product: MarketplaceProduct;
   inCartQty: number;
   onQuickAdd?: () => void;
 }) {
+  const { t } = useTranslation();
   const firstOption = getMarketplaceSellingOptions(product)[0];
+
   return (
-    <div className="group flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-2xs transition duration-200 hover:border-primary/30 hover:shadow-sm">
+    <article className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-[#e6e8ee] bg-white shadow-[0_1px_2px_rgba(15,23,41,0.04),0_8px_24px_rgba(15,23,41,0.06)] transition duration-200 hover:-translate-y-0.5 hover:border-[#fbd0dd] hover:shadow-[0_12px_28px_rgba(15,23,41,0.09)]">
       <Link
         to={`/horeca/products/${product.id}`}
-        className="flex min-w-0 flex-1 items-center gap-3"
+        className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#f7f8fa]"
       >
         {product.image ? (
           <img
             src={product.image}
-            onError={(e) => {
-              e.currentTarget.style.display = "none";
-            }}
-            alt=""
-            className="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-slate-200/80"
+            alt={product.title}
+            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
-            <Package className="h-6 w-6 text-slate-300" aria-hidden="true" />
-          </div>
+          <Package className="h-10 w-10 text-[#c6cbd6]" aria-hidden="true" />
         )}
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold tracking-tight text-slate-900 group-hover:text-primary">
+      </Link>
+
+      <div className="flex flex-1 flex-col p-4">
+        <p className="truncate text-[11.5px] font-medium text-[#5e6270]">{product.supplier}</p>
+        <h3 className="mt-1 line-clamp-2 text-[14.5px] font-bold leading-snug tracking-tight text-[#22252e]">
+          <Link to={`/horeca/products/${product.id}`} className="transition hover:text-primary">
             {product.title}
-          </p>
-          <p className="mt-0.5 truncate text-xs text-slate-500">
-            {product.supplier}
-          </p>
-          <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-sm font-extrabold tracking-tight text-slate-950 tabular-nums">
+          </Link>
+        </h3>
+        {firstOption ? (
+          <p className="mt-0.5 text-xs text-[#5e6270]">{getMarketplaceOptionLabel(firstOption)}</p>
+        ) : null}
+
+        <div className="mt-auto pt-3.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-[16px] font-extrabold tracking-tight text-[#22252e] tabular-nums">
               {formatMarketplacePrice(product.price)}
             </span>
             {firstOption ? (
-              <span className="truncate text-[11px] text-slate-500">
-                / {getMarketplaceOptionLabel(firstOption)}
+              <span className="text-[11px] font-medium text-[#5e6270]">
+                {getMarketplaceMinimumOrderLabel(firstOption)}
               </span>
             ) : null}
           </div>
+
+          {onQuickAdd ? (
+            <button
+              type="button"
+              onClick={onQuickAdd}
+              className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-[13px] font-semibold text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.24)] transition hover:brightness-95 active:scale-[0.99]"
+            >
+              <ShoppingCart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>
+                {inCartQty > 0
+                  ? `${inCartQty} ${t("cart.inCart", "in cart")}`
+                  : t("products.addToCart")}
+              </span>
+            </button>
+          ) : null}
         </div>
-      </Link>
-      {onQuickAdd ? (
-        <button
-          type="button"
-          onClick={onQuickAdd}
-          className={`inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-bold transition ${
-            inCartQty > 0
-              ? "bg-primary/10 text-primary hover:bg-primary hover:text-primary-content"
-              : "bg-primary text-primary-content shadow-2xs hover:brightness-95"
-          }`}
-          title="Quick add to cart"
-        >
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          {inCartQty > 0 ? <span className="tabular-nums">{inCartQty}</span> : null}
-        </button>
-      ) : null}
-    </div>
+      </div>
+    </article>
   );
 }
 
 export default function HorecaDashboardPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const offersScrollerRef = useRef<HTMLDivElement>(null);
   const { promotions, catalogProducts, cartLines, setCartLineQuantity } = useOutletContext<{
     promotions: MarketplacePromotion[];
     catalogProducts?: MarketplaceProduct[];
@@ -186,26 +261,30 @@ export default function HorecaDashboardPage() {
   }>();
   const [suppliers, setSuppliers] = useState<RecommendedSupplier[]>([]);
   const [orders, setOrders] = useState<StoredOrder[]>([]);
-  const [quickSearch, setQuickSearch] = useState("");
 
   useEffect(() => {
     let isActive = true;
     getMarketplaceSuppliers()
       .then((backendSuppliers) => {
         if (!isActive || !backendSuppliers.length) return;
-        const accents = ["bg-emerald-500", "bg-amber-500", "bg-sky-500"];
-        const logos = ["bg-emerald-600 text-white", "bg-amber-600 text-white", "bg-sky-600 text-white"];
         const mapped = backendSuppliers.map((s, idx) => ({
           id: s.id,
           name: s.companyName || "Supplier",
-          initials: (s.companyName || "S").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase(),
+          initials: (s.companyName || "S")
+            .split(" ")
+            .map((w) => w[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase(),
           description: s.description || "Trusted supplier on Synko platform.",
           deliveryNote: "Next delivery slot available tomorrow",
           deliveryWindow: "08:00–14:00",
-          serviceArea: s.address || "Yerevan citywide",
-          categories: Array.isArray(s.productCategories) && s.productCategories.length > 0 ? s.productCategories.slice(0, 3) : ["Produce", "General"],
-          accentClassName: accents[idx % accents.length],
-          logoClassName: logos[idx % logos.length],
+          serviceArea: s.address || "Yerevan",
+          categories:
+            Array.isArray(s.productCategories) && s.productCategories.length > 0
+              ? s.productCategories.slice(0, 3)
+              : ["Produce", "General"],
+          paletteIndex: idx,
         }));
         setSuppliers(mapped.slice(0, 6));
       })
@@ -223,195 +302,230 @@ export default function HorecaDashboardPage() {
     };
   }, []);
 
-  const popularProducts = (catalogProducts || []).slice(0, 6);
+  const allCatalog = catalogProducts ?? [];
+  const popularProducts = allCatalog.slice(0, 4);
   const homePromotions = promotions.filter(isPromotionVisibleOnHome);
   const awaitingConfirmCount = orders.filter(
     (o) => o.status === "Waiting for restaurant confirmation",
   ).length;
-  const activeOrdersCount = orders.filter(
-    (o) =>
-      o.status === "New" ||
-      o.status === "Confirmed" ||
-      o.status === "Preparing" ||
-      o.status === "Shipped" ||
-      o.status === "Waiting for restaurant confirmation",
-  ).length;
+
+  function scrollOffers(direction: "prev" | "next") {
+    const el = offersScrollerRef.current;
+    if (!el) return;
+    const offset = direction === "next" ? 360 : -360;
+    el.scrollBy({ left: offset, behavior: "smooth" });
+  }
 
   return (
-    <DashboardPageContent className="max-w-7xl space-y-6">
-      {/* Hero + Quick Search & Action Bar */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs sm:p-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
-              <span className="h-2 w-2 rounded-full bg-primary" />
-              {t("dashboard.sourcingBoard")}
+    <DashboardPageContent className="space-y-9 pb-12">
+      {/* Outer White Hero Frame + Inner Rose Blush Banner */}
+      <section className="rounded-[28px] border border-[#e6e8ee] bg-white p-3.5 shadow-[0_12px_32px_rgba(15,23,42,0.04)]">
+        <div className="relative overflow-hidden rounded-[22px] border border-[#f9dce5] bg-gradient-to-br from-[#fff1f5] via-[#fdf5f8] to-[#fbf9fa] px-6 py-7 sm:px-9 sm:py-9">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full bg-[#fcd4de]/45 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-[#f7b2c7]/30 blur-3xl"
+          />
+
+          <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="max-w-xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
+                {t("dashboard.sourcingBoard")}
+              </p>
+              <h1 className="mt-2.5 text-[28px] font-bold leading-[1.15] tracking-[-0.025em] text-[#22252e] sm:text-[32px]">
+                {t("dashboard.kitchenStarts")}
+              </h1>
+              <p className="mt-2 text-sm leading-6 text-[#5e6270]">
+                {t("dashboard.kitchenSubtitle")}
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Link
+                  to="/horeca/products"
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-[13.5px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95"
+                >
+                  <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                  <span>{t("dashboard.browseProducts")}</span>
+                </Link>
+                <Link
+                  to="/horeca/suppliers"
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-5 text-[13.5px] font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
+                >
+                  <Store className="h-4 w-4 text-[#5e6270]" aria-hidden="true" />
+                  <span>{t("dashboard.viewAllSuppliers")}</span>
+                </Link>
+              </div>
             </div>
-            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
-              {t("dashboard.kitchenStarts")}
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              {t("dashboard.kitchenSubtitle")}
-            </p>
+
+            <div className="flex shrink-0 items-center gap-3.5 self-start rounded-[20px] border border-white/90 bg-white/85 px-5 py-4 shadow-[0_10px_28px_rgba(15,23,42,0.06)] backdrop-blur-md lg:self-center">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#fff3f6] text-primary">
+                <Sparkles className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-[13.5px] font-bold text-[#22252e]">
+                  {t("dashboard.freshLookTitle")}
+                </p>
+                <p className="mt-0.5 text-xs text-[#5e6270]">
+                  {t("dashboard.freshLookSubtitle")}
+                </p>
+              </div>
+            </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            {orders.length > 0 ? (
-              <Link
-                to={`/horeca/orders/${orders[0].id}`}
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-2xs transition hover:border-primary/40 hover:bg-slate-50"
-              >
-                <RotateCcw className="h-4 w-4 text-primary" aria-hidden="true" />
-                <span>{t("orders.repeatOrder")}</span>
-              </Link>
-            ) : null}
-            <Link
-              to="/horeca/products"
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-content shadow-xs transition hover:brightness-95"
-            >
-              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-              <span>{t("dashboard.browseProducts", "Order Products")}</span>
-            </Link>
-            <Link
-              to="/horeca/orders"
-              className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
-            >
-              <ClipboardList className="h-4 w-4 text-slate-500" aria-hidden="true" />
-              <span>{t("nav.orders", "My Orders")}</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* KPI Strip */}
-        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-6 sm:grid-cols-4">
-          <Link
-            to="/horeca/orders"
-            className="group flex items-center gap-3.5 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 transition hover:border-primary/30 hover:bg-white"
-          >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-              <Truck className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xl font-extrabold text-slate-950 tabular-nums">
-                {activeOrdersCount}
-              </p>
-              <p className="truncate text-xs font-medium text-slate-500">
-                {t("orders.inProgressOrdersGroup", "Active orders")}
-              </p>
-            </div>
-          </Link>
-
-          <Link
-            to="/horeca/orders"
-            className={`group flex items-center gap-3.5 rounded-xl border p-3.5 transition ${
-              awaitingConfirmCount > 0
-                ? "border-amber-300 bg-amber-50/80 hover:bg-amber-50"
-                : "border-slate-200/80 bg-slate-50/60 hover:border-primary/30 hover:bg-white"
-            }`}
-          >
-            <span
-              className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
-                awaitingConfirmCount > 0
-                  ? "bg-amber-500 text-white"
-                  : "bg-slate-200/70 text-slate-600"
-              }`}
-            >
-              <Clock3 className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xl font-extrabold text-slate-950 tabular-nums">
-                {awaitingConfirmCount}
-              </p>
-              <p className="truncate text-xs font-medium text-slate-600">
-                {t("orders.reviewOffers", "Offers to review")}
-              </p>
-            </div>
-          </Link>
-
-          <Link
-            to="/horeca/suppliers"
-            className="group flex items-center gap-3.5 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 transition hover:border-primary/30 hover:bg-white"
-          >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-100 text-sky-700">
-              <Store className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xl font-extrabold text-slate-950 tabular-nums">
-                {suppliers.length}
-              </p>
-              <p className="truncate text-xs font-medium text-slate-500">
-                {t("nav.suppliers", "Suppliers")}
-              </p>
-            </div>
-          </Link>
-
-          <Link
-            to="/horeca/promotions"
-            className="group flex items-center gap-3.5 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 transition hover:border-primary/30 hover:bg-white"
-          >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-700">
-              <Tag className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xl font-extrabold text-slate-950 tabular-nums">
-                {homePromotions.length}
-              </p>
-              <p className="truncate text-xs font-medium text-slate-500">
-                {t("nav.promotions", "Promotions")}
-              </p>
-            </div>
-          </Link>
         </div>
       </section>
 
       {/* Urgent Counter-Offers Banner */}
       {awaitingConfirmCount > 0 ? (
-        <section className="flex flex-col justify-between gap-4 rounded-2xl border border-amber-200 border-l-4 border-l-primary bg-amber-50/70 p-5 shadow-2xs sm:flex-row sm:items-center">
+        <section className="flex flex-col justify-between gap-4 rounded-[22px] border border-[#fbd0dd] bg-[#fff3f6] px-6 py-4 shadow-[0_6px_18px_rgba(232,93,134,0.08)] sm:flex-row sm:items-center">
           <div>
-            <p className="text-sm font-extrabold text-slate-950">
-              🔔 {awaitingConfirmCount} · {t("orders.actionRequiredCounterOffer")}
+            <p className="text-sm font-bold text-[#22252e]">
+              {awaitingConfirmCount} · {t("orders.actionRequiredCounterOffer")}
             </p>
-            <p className="mt-0.5 text-xs text-slate-600">
+            <p className="mt-0.5 text-xs text-[#5e6270]">
               {t("orders.actionRequiredCounterOfferDesc")}
             </p>
           </div>
           <Link
             to="/horeca/orders"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-content shadow-xs transition hover:brightness-95"
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-xs font-semibold text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.25)] transition hover:brightness-95"
           >
-            <span>{t("orders.reviewOffers")} ({awaitingConfirmCount})</span>
+            <span>
+              {t("orders.reviewOffers")} ({awaitingConfirmCount})
+            </span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </section>
       ) : null}
 
-      {/* Popular Products with 1-Click Add to Cart */}
-      {popularProducts.length > 0 ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs sm:p-7">
-          <div className="flex items-end justify-between gap-4">
+      {/* Section 1: Suppliers' Offers */}
+      {homePromotions.length > 0 ? (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
-                {t("dashboard.mostOrderedThisWeek")}
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
+                {t("dashboard.supplierPromotions")}
+              </p>
+              <h2 className="mt-1 text-[22px] font-bold tracking-[-0.02em] text-[#22252e]">
+                {t("dashboard.offersFromSuppliers")}
+              </h2>
+              <p className="mt-0.5 text-[13px] text-[#5e6270]">
+                {t("promotions.activePromotionsDesc")}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollOffers("prev")}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e6e8ee] bg-white text-[#5e6270] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa] hover:text-[#22252e]"
+                aria-label={t("common.previous")}
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollOffers("next")}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e6e8ee] bg-white text-[#5e6270] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa] hover:text-[#22252e]"
+                aria-label={t("common.next")}
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <Link
+                to="/horeca/promotions"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-4 text-xs font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
+              >
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                {t("dashboard.viewAllOffers")}
+              </Link>
+            </div>
+          </div>
+
+          <div
+            ref={offersScrollerRef}
+            className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2"
+          >
+            {homePromotions.map((promotion) => (
+              <div
+                key={promotion.id}
+                className="w-[310px] shrink-0 snap-start sm:w-[340px] lg:w-[360px]"
+              >
+                <PromotionCard promotion={promotion} />
               </div>
-              <h2 className="mt-1.5 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* Section 2: Featured Suppliers */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
+              {t("dashboard.handpickedForKitchen")}
+            </p>
+            <h2 className="mt-1 text-[22px] font-bold tracking-[-0.02em] text-[#22252e]">
+              {t("dashboard.recommendedSuppliers")}
+            </h2>
+            <p className="mt-0.5 text-[13px] text-[#5e6270]">
+              {t("suppliers.subtitle")}
+            </p>
+          </div>
+          <Link
+            to="/horeca/suppliers"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-4 text-xs font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
+          >
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("dashboard.viewAllSuppliers")}
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {suppliers.map((supplier) => {
+            const supplierProds = allCatalog.filter(
+              (p) =>
+                (supplier.id && p.supplierId === supplier.id) ||
+                p.supplier.toLowerCase() === supplier.name.toLowerCase(),
+            );
+            return (
+              <FeaturedSupplierCard
+                key={supplier.id ?? supplier.name}
+                supplier={supplier}
+                supplierProducts={supplierProds}
+              />
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Section 3: Popular Products */}
+      {popularProducts.length > 0 ? (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
+                {t("dashboard.mostOrderedThisWeek")}
+              </p>
+              <h2 className="mt-1 text-[22px] font-bold tracking-[-0.02em] text-[#22252e]">
                 {t("dashboard.popularProducts")}
               </h2>
             </div>
             <Link
               to="/horeca/products"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition hover:opacity-80"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-4 text-xs font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
             >
-              {t("dashboard.browseProducts")}{" "}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("dashboard.browseProducts")}
             </Link>
           </div>
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {popularProducts.map((product) => {
               const firstOption = getMarketplaceSellingOptions(product)[0];
-              const inCartQty =
-                (cartLines ?? [])
-                  .filter((l) => l.product.id === product.id)
-                  .reduce((sum, l) => sum + l.quantity, 0);
+              const inCartQty = (cartLines ?? [])
+                .filter((l) => l.product.id === product.id)
+                .reduce((sum, l) => sum + l.quantity, 0);
               return (
                 <PopularProductCard
                   key={product.id}
@@ -435,62 +549,6 @@ export default function HorecaDashboardPage() {
           </div>
         </section>
       ) : null}
-
-      {/* Active Supplier Promotions */}
-      {homePromotions.length > 0 ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs sm:p-7">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
-                <Tag className="h-3.5 w-3.5" aria-hidden="true" />
-                {t("dashboard.supplierPromotions")}
-              </div>
-              <h2 className="mt-1.5 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
-                {t("dashboard.offersFromSuppliers")}
-              </h2>
-            </div>
-            <Link
-              to="/horeca/promotions"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition hover:opacity-80"
-            >
-              {t("dashboard.viewAllOffers")}{" "}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {homePromotions.map((promotion) => (
-              <PromotionCard key={promotion.id} promotion={promotion} />
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {/* Recommended Suppliers */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs sm:p-7">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              {t("dashboard.handpickedForKitchen")}
-            </div>
-            <h2 className="mt-1.5 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
-              {t("dashboard.recommendedSuppliers")}
-            </h2>
-          </div>
-          <Link
-            to="/horeca/suppliers"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700 transition hover:border-primary hover:bg-primary hover:text-primary-content"
-          >
-            {t("dashboard.viewAllSuppliers")}{" "}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {suppliers.map((supplier) => (
-            <SupplierCard key={supplier.name} supplier={supplier} />
-          ))}
-        </div>
-      </section>
     </DashboardPageContent>
   );
 }

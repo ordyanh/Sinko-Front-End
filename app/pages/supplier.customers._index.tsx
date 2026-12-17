@@ -38,29 +38,35 @@ export default function SupplierCustomersPage() {
         header: t("orders.customer"),
         cell: (customer) => (
           <div>
-            <p className="font-semibold text-slate-900">{customer.companyName}</p>
-            <p className="mt-0.5 text-xs text-slate-500">{customer.email}</p>
+            <p className="font-semibold text-[#22252e]">{customer.companyName}</p>
+            <p className="mt-0.5 text-xs text-[#5e6270]">{customer.email}</p>
           </div>
         ),
       },
       {
         id: "activity-type",
         header: t("auth.activityType"),
-        cell: (customer) => customer.activityType,
+        cell: (customer) => (
+          <span className="inline-flex rounded-full border border-[#e6e8ee] bg-[#f7f8fa] px-2.5 py-0.5 text-xs font-semibold text-[#3f4451]">
+            {customer.activityType}
+          </span>
+        ),
       },
       {
         id: "location",
         header: t("common.address"),
-        cell: (customer) => customer.address,
+        cell: (customer) => (
+          <span className="text-[#3f4451]">{customer.address}</span>
+        ),
       },
       {
         id: "orders",
         header: t("nav.orders"),
         cell: (customer) => (
           <div>
-            <span className="font-semibold text-slate-900 tabular-nums">{customer.totalOrders}</span>
+            <span className="font-semibold text-[#22252e] tabular-nums">{customer.totalOrders}</span>
             {customer.totalRevenue && customer.totalRevenue > 0 ? (
-              <p className="mt-0.5 text-xs font-medium text-emerald-700 tabular-nums">
+              <p className="mt-0.5 text-xs font-semibold text-[#15803d] tabular-nums">
                 {new Intl.NumberFormat("hy-AM", {
                   style: "currency",
                   currency: "AMD",
@@ -76,12 +82,13 @@ export default function SupplierCustomersPage() {
         header: t("common.status"),
         cell: (customer) => (
           <span
-            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
               customer.status === "Active"
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-slate-200 text-slate-700"
+                ? "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]"
+                : "border-[#e6e8ee] bg-[#f7f8fa] text-[#5e6270]"
             }`}
           >
+            <span className={`h-1.5 w-1.5 rounded-full ${customer.status === "Active" ? "bg-[#15803d]" : "bg-[#6b7280]"}`} aria-hidden="true" />
             {customer.status === "Active" ? t("employees.active") : customer.status}
           </span>
         ),
@@ -119,7 +126,6 @@ export default function SupplierCustomersPage() {
     let isCurrent = true;
 
     void (async () => {
-      // 1. Try real backend customers API first
       try {
         const backendClients = await getMyClients();
         if (Array.isArray(backendClients) && backendClients.length > 0) {
@@ -146,7 +152,6 @@ export default function SupplierCustomersPage() {
         // fallback to local data
       }
 
-      // 2. Fallback to local storage
       const [horecaUsers, user] = await Promise.all([
         getHorecaUsers(),
         getLoggedInUser(),

@@ -47,16 +47,16 @@ export default function SwitchField({
   return (
     <div className="flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0">
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-slate-900">{title}</p>
+        <p className="text-sm font-semibold text-[#22252e] dark:text-white">{title}</p>
         {description ? (
-          <p className="mt-1 text-sm text-slate-500">{description}</p>
+          <p className="mt-1 text-sm text-[#5e6270] dark:text-slate-400">{description}</p>
         ) : null}
       </div>
       <HeadlessSwitch
         checked={checked}
         onChange={onSave}
         disabled={isSubmitting}
-        className={`group relative inline-flex shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-60 ${trackSizeClasses[size]} ${checked ? "bg-emerald-500" : "bg-slate-200"}`}
+        className={`group relative inline-flex shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#15803d]/20 disabled:cursor-not-allowed disabled:opacity-60 ${trackSizeClasses[size]} ${checked ? "bg-[#15803d]" : "bg-[#d5d9e2] dark:bg-slate-700"}`}
       >
         <span
           className={`inline-block transform rounded-full bg-white shadow transition-transform duration-200 ${thumbSizeClasses[size]} ${thumbTranslateClasses[size]} translate-x-0.5`}

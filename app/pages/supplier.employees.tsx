@@ -84,8 +84,8 @@ export default function SupplierEmployeesPage() {
         header: t("employees.fullName"),
         cell: (employee) => (
           <div>
-            <p className="font-semibold text-slate-900">{employee.name}</p>
-            <p className="mt-0.5 text-xs text-slate-500">{employee.email}</p>
+            <p className="font-semibold text-[#22252e]">{employee.name}</p>
+            <p className="mt-0.5 text-xs text-[#5e6270]">{employee.email}</p>
           </div>
         ),
       },
@@ -94,10 +94,10 @@ export default function SupplierEmployeesPage() {
         header: t("employees.role"),
         cell: (employee) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${
+            className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${
               String(employee.role).toLowerCase().includes("warehouse")
-                ? "border-indigo-200 bg-indigo-50 text-indigo-700"
-                : "border-sky-200 bg-sky-50 text-sky-700"
+                ? "border-[#ddd6fe] bg-[#f5f3ff] text-[#6d28d9]"
+                : "border-[#c7dbfd] bg-[#eff6ff] text-[#2563eb]"
             }`}
           >
             {employee.role}
@@ -110,15 +110,21 @@ export default function SupplierEmployeesPage() {
         header: t("employees.status"),
         cell: (employee) => (
           <span
-            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
               employee.status === "Active"
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-amber-50 text-amber-700"
+                ? "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]"
+                : "border-[#fde68a] bg-[#fffbeb] text-[#b45309]"
             }`}
           >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                employee.status === "Active" ? "bg-[#15803d]" : "bg-[#d97706]"
+              }`}
+              aria-hidden="true"
+            />
             {employee.status === "Active"
               ? t("employees.active")
-              : `🌴 ${t("employees.onVacation")}${employee.vacationEndDate ? ` (${employee.vacationEndDate})` : ""}`}
+              : `${t("employees.onVacation")}${employee.vacationEndDate ? ` (${employee.vacationEndDate})` : ""}`}
           </span>
         ),
       },
@@ -160,6 +166,7 @@ export default function SupplierEmployeesPage() {
       return params;
     }, { replace: true });
   }, [searchParams, setSearchParams]);
+
   const normalizedSearchValue = searchValue.trim().toLowerCase();
   const filteredEmployees = employees.filter((employee) => {
     const matchesSearch = [
@@ -286,22 +293,22 @@ export default function SupplierEmployeesPage() {
         title={t("employees.title")}
         icon={<Users className="h-5 w-5" aria-hidden="true" />}
         additionalContent={
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="flex items-center justify-between rounded-xl border border-sky-200/80 bg-sky-50/70 px-4 py-3">
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            <div className="flex items-center justify-between rounded-[20px] border border-[#c7dbfd] bg-[#eff6ff] px-5 py-4 shadow-[0_4px_14px_rgba(37,99,235,0.06)]">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-sky-800">SalesManager</p>
-                <p className="mt-0.5 text-xs text-sky-700">{t("nav.orders")} · {t("nav.promotions")} · {t("nav.customers")}</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#1d4ed8]">SalesManager</p>
+                <p className="mt-0.5 text-xs text-[#2563eb]">{t("nav.orders")} · {t("nav.promotions")} · {t("nav.customers")}</p>
               </div>
-              <span className="rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-sky-900 shadow-2xs tabular-nums">
+              <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-white px-2.5 text-xs font-extrabold text-[#1d4ed8] shadow-[0_2px_8px_rgba(15,23,42,0.06)] tabular-nums">
                 {employees.filter((e) => !String(e.role).toLowerCase().includes("warehouse")).length}
               </span>
             </div>
-            <div className="flex items-center justify-between rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-4 py-3">
+            <div className="flex items-center justify-between rounded-[20px] border border-[#ddd6fe] bg-[#f5f3ff] px-5 py-4 shadow-[0_4px_14px_rgba(109,40,217,0.06)]">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-indigo-800">WarehouseManager</p>
-                <p className="mt-0.5 text-xs text-indigo-700">Preparing → Shipped → Delivered · CSV</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6d28d9]">WarehouseManager</p>
+                <p className="mt-0.5 text-xs text-[#7c3aed]">Preparing → Shipped → Delivered · CSV</p>
               </div>
-              <span className="rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-indigo-900 shadow-2xs tabular-nums">
+              <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-white px-2.5 text-xs font-extrabold text-[#6d28d9] shadow-[0_2px_8px_rgba(15,23,42,0.06)] tabular-nums">
                 {employees.filter((e) => String(e.role).toLowerCase().includes("warehouse")).length}
               </span>
             </div>
@@ -311,7 +318,7 @@ export default function SupplierEmployeesPage() {
           <button
             type="button"
             onClick={() => setIsEmployeeModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {t("employees.addEmployee")}

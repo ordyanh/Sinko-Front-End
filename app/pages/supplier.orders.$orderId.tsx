@@ -2,7 +2,6 @@ import {
   ArrowLeft,
   Building2,
   Check,
-  ChevronRight,
   CircleAlert,
   CircleCheck,
   ClipboardList,
@@ -88,16 +87,34 @@ type OrderLine = {
 };
 
 const statusStyles: Record<OrderStatus, string> = {
-  New: "border-amber-200 bg-amber-50 text-amber-800",
-  Rejected: "border-rose-200 bg-rose-50 text-rose-700",
+  New: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
+  Rejected: "border-[#fecdd3] bg-[#fff1f2] text-[#be123c]",
   "Waiting for restaurant confirmation":
-    "border-sky-200 bg-sky-50 text-sky-700",
-  Confirmed: "border-violet-200 bg-violet-50 text-violet-700",
-  Preparing: "border-indigo-200 bg-indigo-50 text-indigo-700",
-  Shipped: "border-cyan-200 bg-cyan-50 text-cyan-700",
-  Delivered: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  Cancelled: "border-slate-200 bg-slate-100 text-slate-600",
+    "border-[#bae6fd] bg-[#f0f9ff] text-[#0369a1]",
+  Confirmed: "border-[#c7dbfd] bg-[#eff6ff] text-[#2563eb]",
+  Preparing: "border-[#ddd6fe] bg-[#f5f3ff] text-[#6d28d9]",
+  Shipped: "border-[#a5f3fc] bg-[#ecfeff] text-[#0e7490]",
+  Delivered: "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]",
+  Cancelled: "border-[#e6e8ee] bg-[#f7f8fa] text-[#5e6270]",
 };
+
+const statusDotColors: Record<OrderStatus, string> = {
+  New: "bg-[#f59e0b]",
+  Rejected: "bg-[#e11d48]",
+  "Waiting for restaurant confirmation": "bg-[#0284c7]",
+  Confirmed: "bg-[#2563eb]",
+  Preparing: "bg-[#7c3aed]",
+  Shipped: "bg-[#0891b2]",
+  Delivered: "bg-[#15803d]",
+  Cancelled: "bg-[#6b7280]",
+};
+
+const fulfillmentStepBarColors = [
+  "bg-[#7c3aed]",
+  "bg-[#2563eb]",
+  "bg-[#0891b2]",
+  "bg-[#15803d]",
+];
 
 function formatDate(date: string) {
   if (!date) return "—";
@@ -120,7 +137,7 @@ function formatCurrency(amount: number) {
 
 function SectionLabel({ children }: { children: string }) {
   return (
-    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
+    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5e6270]">
       {children}
     </p>
   );
@@ -158,27 +175,27 @@ function OrderHeaderActions({
   if (status === "New" && !isEditingOffer) {
     if (isWarehouseManager) {
       return (
-        <span className="text-xs italic text-slate-500">
+        <span className="text-xs italic text-[#5e6270]">
           {t("orders.warehouseManagerNotice")}
         </span>
       );
     }
     return (
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           disabled={isSubmitting}
           onClick={() => onEditingOfferChange(true)}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex h-10 items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-[13px] font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa] disabled:opacity-50"
         >
-          <Pencil className="h-4 w-4" aria-hidden="true" />
+          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
           {t("orders.editOffer")}
         </button>
         <button
           type="button"
           disabled={isSubmitting}
           onClick={() => onStatusChange("Confirmed")}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:opacity-50"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95 disabled:opacity-50"
         >
           <CircleCheck className="h-4 w-4" aria-hidden="true" />
           {isSubmitting ? t("orders.confirmingOrder") : t("orders.confirmOrder")}
@@ -189,12 +206,12 @@ function OrderHeaderActions({
 
   if ((status === "New" || status === "Rejected") && isEditingOffer) {
     return (
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           disabled={isSubmitting}
           onClick={() => onEditingOfferChange(false)}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex h-10 items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-[13px] font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa] disabled:opacity-50"
         >
           <XCircle className="h-4 w-4" aria-hidden="true" />
           {t("orders.cancelEditing")}
@@ -203,9 +220,9 @@ function OrderHeaderActions({
           type="button"
           disabled={isSubmitting}
           onClick={() => onStatusChange("Waiting for restaurant confirmation")}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:opacity-50"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95 disabled:opacity-50"
         >
-          <Send className="h-4 w-4" aria-hidden="true" />
+          <Send className="h-3.5 w-3.5" aria-hidden="true" />
           {isSubmitting
             ? t("orders.sendingOffer")
             : status === "Rejected"
@@ -223,9 +240,9 @@ function OrderHeaderActions({
         type="button"
         disabled={isSubmitting}
         onClick={() => onEditingOfferChange(true)}
-        className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:opacity-50"
+        className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95 disabled:opacity-50"
       >
-        <Pencil className="h-4 w-4" aria-hidden="true" />
+        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
         {t("orders.editRejectedOffer")}
       </button>
     );
@@ -238,39 +255,45 @@ function OrderHeaderActions({
       : ["Confirmed", "Preparing", "Shipped", "Delivered", "Cancelled"];
 
     return (
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
         {!isWarehouseManager ? (
           <button
             type="button"
             disabled={isSubmitting}
             onClick={() => onStatusChange("Cancelled")}
-            className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-[#fecaca] bg-white px-4 text-[13px] font-semibold text-[#dc2626] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#fef2f2] disabled:opacity-50"
           >
             <XCircle className="h-4 w-4" aria-hidden="true" />
             {t("orders.cancelOrder")}
           </button>
         ) : null}
         <div className="flex items-center gap-2">
-          <select
-            id="supplier-order-status-select"
-            aria-label={t("orders.selectStatus")}
-            value={selectedStatus}
-            disabled={isSubmitting}
-            onChange={(e) => setSelectedStatus(e.target.value as OrderStatus)}
-            className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-slate-100 disabled:opacity-50 cursor-pointer transition"
-          >
-            {availableStatuses.map((st) => (
-              <option key={st} value={st}>
-                {getLocalizedOrderStatus(st, t)}
-              </option>
-            ))}
-          </select>
+          <div className="relative inline-flex items-center">
+            <span
+              className={`pointer-events-none absolute left-3.5 h-2 w-2 rounded-full ${statusDotColors[selectedStatus]}`}
+              aria-hidden="true"
+            />
+            <select
+              id="supplier-order-status-select"
+              aria-label={t("orders.selectStatus")}
+              value={selectedStatus}
+              disabled={isSubmitting}
+              onChange={(e) => setSelectedStatus(e.target.value as OrderStatus)}
+              className="h-10 cursor-pointer rounded-full border border-[#e6e8ee] bg-white pl-8 pr-8 text-[13px] font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 disabled:bg-[#f7f8fa] disabled:opacity-50"
+            >
+              {availableStatuses.map((st) => (
+                <option key={st} value={st}>
+                  {getLocalizedOrderStatus(st, t)}
+                </option>
+              ))}
+            </select>
+          </div>
           <button
             id="supplier-order-confirm-status-button"
             type="button"
             disabled={isSubmitting || selectedStatus === status}
             onClick={() => onStatusChange(selectedStatus)}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Check className="h-4 w-4" aria-hidden="true" />
             {isSubmitting ? t("orders.advancingOrder") : t("orders.confirmStatusChange")}
@@ -418,7 +441,7 @@ export default function SupplierOrderDetailsPage() {
   if (isLoadingOrder) {
     return (
       <DashboardPageContent>
-        <section className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm font-medium text-slate-500 shadow-sm">
+        <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-10 text-center text-sm font-medium text-[#5e6270] shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
           {t("common.loading")}
         </section>
       </DashboardPageContent>
@@ -428,9 +451,15 @@ export default function SupplierOrderDetailsPage() {
   if (!order) {
     return (
       <DashboardPageContent>
-        <section className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <h1 className="text-lg font-semibold text-slate-900">{t("orders.orderUnavailable")}</h1>
-          <Link to="/supplier/orders" className="mt-5 inline-flex text-sm font-semibold text-primary">{t("orders.backToOrders")}</Link>
+        <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-10 text-center shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+          <h1 className="text-lg font-bold text-[#22252e]">{t("orders.orderUnavailable")}</h1>
+          <Link
+            to="/supplier/orders"
+            className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 py-2 text-sm font-semibold text-primary transition hover:bg-[#f7f8fa]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            {t("orders.backToOrders")}
+          </Link>
         </section>
       </DashboardPageContent>
     );
@@ -487,9 +516,6 @@ export default function SupplierOrderDetailsPage() {
     }
   }
 
-  const googleMapsEmbedUrl = mapQuery
-    ? `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=&z=16&ie=UTF8&iwloc=&output=embed`
-    : "";
   const googleMapsSearchUrl = mapQuery
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`
     : "";
@@ -506,6 +532,7 @@ export default function SupplierOrderDetailsPage() {
     (sum, line) => sum + line.price * line.quantity,
     0,
   );
+
   function updateLine(id: string, field: keyof OrderLine, value: string) {
     setLines((current) =>
       current.map((line) => {
@@ -636,7 +663,6 @@ export default function SupplierOrderDetailsPage() {
         setIsEditingOffer(false);
       }
 
-      // Broadcast real-time notification to client
       const displayOrderNum = activeOrder.orderNumber || activeOrder.orderNum || (!isGuid(activeOrder.id) ? activeOrder.id : "");
       const statusMeta: Record<string, { statusNum: number; title: string; desc: string }> = {
         "Waiting for restaurant confirmation": {
@@ -732,13 +758,13 @@ export default function SupplierOrderDetailsPage() {
 
   return (
     <DashboardPageContent className="pb-10">
-      <DashboardPageHeader className="mb-3">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <DashboardPageHeader className="mb-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Link
             to="/supplier/orders"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-900"
+            className="inline-flex items-center gap-2 text-[13px] font-medium text-[#5e6270] transition hover:text-[#22252e]"
           >
-            <ArrowLeft className="h-4 w-4" /> {t("orders.backToOrders")}
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t("orders.backToOrders")}
           </Link>
           <OrderHeaderActions
             status={status}
@@ -750,26 +776,30 @@ export default function SupplierOrderDetailsPage() {
             t={t}
           />
         </div>
-        {offerSaveError ? <p role="alert" className="mt-3 text-sm text-rose-700">{offerSaveError}</p> : null}
+        {offerSaveError ? (
+          <p role="alert" className="mt-3 rounded-[14px] border border-[#fecaca] bg-[#fef2f2] px-4 py-2.5 text-sm font-medium text-[#dc2626]">
+            {offerSaveError}
+          </p>
+        ) : null}
       </DashboardPageHeader>
 
       <header>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <div className="flex flex-wrap items-center gap-3.5">
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#eff6ff] text-primary">
             <ClipboardList className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-[26px] font-bold leading-tight tracking-[-0.02em] text-[#22252e]">
                 {t("orders.title")} {order.orderNumber || order.orderNum || (orderId ?? "ORD-9107")}
               </h1>
               <span
-                className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${statusStyles[status]}`}
+                className={`inline-flex items-center rounded-full border px-3 py-1 text-[12px] font-semibold ${statusStyles[status]}`}
               >
                 {getLocalizedOrderStatus(status, t)}
               </span>
             </div>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-0.5 text-[13.5px] text-[#5e6270]">
               {customer.companyName} · {t("orders.placedAtDate", undefined, { date: formatDate(order.placedAt) })}
             </p>
           </div>
@@ -777,11 +807,11 @@ export default function SupplierOrderDetailsPage() {
       </header>
 
       {isWaiting ? (
-        <div className="mt-6 flex items-start gap-3 rounded-2xl border border-sky-200 bg-sky-50 px-5 py-4 text-sky-900">
-          <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-sky-600" />
+        <div className="mt-6 flex items-start gap-3 rounded-[20px] border border-[#bae6fd] bg-[#f0f9ff] px-5 py-4 text-[#0c4a6e]">
+          <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-[#0284c7]" />
           <div>
-            <p className="font-semibold">{t("orders.waitingRestaurantConfirmation")}</p>
-            <p className="mt-0.5 text-sm text-sky-800">
+            <p className="text-sm font-semibold">{t("orders.waitingRestaurantConfirmation")}</p>
+            <p className="mt-0.5 text-[13px] text-[#0369a1]">
               {t("orders.waitingRestaurantConfirmationDesc")}
             </p>
           </div>
@@ -789,11 +819,11 @@ export default function SupplierOrderDetailsPage() {
       ) : null}
 
       {isNegotiating ? (
-        <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-900">
-          <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+        <div className="mt-6 flex items-start gap-3 rounded-[20px] border border-[#fde68a] bg-[#fffbeb] px-5 py-4 text-[#78350f]">
+          <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#d97706]" />
           <div>
-            <p className="font-semibold">{t("orders.actionRequiredCounterOffer")}</p>
-            <p className="mt-0.5 text-sm text-amber-800">
+            <p className="text-sm font-semibold">{t("orders.actionRequiredCounterOffer")}</p>
+            <p className="mt-0.5 text-[13px] text-[#92400e]">
               {canEditOffer
                 ? t("orders.adjustQuantitiesSubtitle")
                 : status === "Rejected"
@@ -806,55 +836,59 @@ export default function SupplierOrderDetailsPage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
-          <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
+          <section className="min-w-0 overflow-hidden rounded-[24px] border border-[#e6e8ee] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eef0f5] px-6 py-5">
               <div>
                 <SectionLabel>{t("orders.orderItems")}</SectionLabel>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-[13.5px] text-[#5e6270]">
                   {canEditOffer
                     ? t("orders.adjustQuantitiesSubtitle")
                     : t("orders.whatYouAskedForPricesConfirmed")}
                 </p>
               </div>
-              <p className="text-lg font-semibold text-slate-900">{formatCurrency(total)}</p>
+              <p className="text-[20px] font-bold tracking-tight text-[#22252e] tabular-nums">
+                {formatCurrency(total)}
+              </p>
             </div>
             <div className="min-w-0 max-w-full overflow-x-auto">
               <table className="w-full min-w-2xl border-collapse text-left text-sm">
-                <thead className="sticky top-0 z-20 bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                <thead className="sticky top-0 z-20 bg-[#f7f8fa] text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5e6270]">
                   <tr>
-                    <th className="sticky left-0 z-20 min-w-64 whitespace-nowrap border-b border-r border-slate-200 bg-slate-50 px-5 py-3.5 sm:px-6">
+                    <th className="sticky left-0 z-20 min-w-64 whitespace-nowrap border-b border-r border-[#eef0f5] bg-[#f7f8fa] px-6 py-3.5">
                       {t("common.product")}
                     </th>
-                    <th className="min-w-32 whitespace-nowrap px-4 py-3">{t("common.price")} (AMD)</th>
-                    <th className="min-w-24 whitespace-nowrap px-4 py-3">{t("common.quantity")}</th>
-                    <th className="min-w-56 whitespace-nowrap px-4 py-3">{t("common.comment")}</th>
-                    <th className="min-w-32 whitespace-nowrap px-6 py-3 text-right">{t("common.amount")}</th>
+                    <th className="min-w-32 whitespace-nowrap border-b border-[#eef0f5] px-4 py-3.5">{t("common.price")} (AMD)</th>
+                    <th className="min-w-24 whitespace-nowrap border-b border-[#eef0f5] px-4 py-3.5">{t("common.quantity")}</th>
+                    <th className="min-w-48 whitespace-nowrap border-b border-[#eef0f5] px-4 py-3.5">{t("common.comment")}</th>
+                    <th className="min-w-32 whitespace-nowrap border-b border-[#eef0f5] px-6 py-3.5 text-right">{t("common.amount")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#eef0f5]">
                   {lines.map((line) => (
-                    <tr key={line.id}>
-                      <td className="sticky left-0 z-10 border-r border-slate-200 bg-white px-5 py-4 transition-colors sm:px-6">
-                        <div className="flex min-w-52 items-center gap-3">
+                    <tr key={line.id} className="transition hover:bg-[#fafbfe]">
+                      <td className="sticky left-0 z-10 border-r border-[#eef0f5] bg-white px-6 py-4 transition-colors">
+                        <div className="flex min-w-52 items-center gap-3.5">
                           {line.image ? (
                             <img
                               src={line.image}
                               alt=""
-                              className="h-10 w-10 shrink-0 rounded-lg object-cover ring-1 ring-slate-200"
+                              className="h-11 w-11 shrink-0 rounded-[12px] object-cover ring-1 ring-[#e6e8ee]"
                             />
                           ) : (
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400 ring-1 ring-slate-200">
-                              <Package className="h-5 w-5 text-slate-400" aria-hidden="true" />
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#f7f8fa] text-[#8a8f9e] ring-1 ring-[#e6e8ee]">
+                              <Package className="h-5 w-5" aria-hidden="true" />
                             </div>
                           )}
                           <div className="min-w-0">
-                            <p className="truncate font-semibold text-slate-800">
+                            <p className="truncate font-semibold text-[#22252e]">
                               {line.name}
                             </p>
-                            <p className="mt-0.5 text-xs text-slate-500">
-                              {line.unit}
-                            </p>
-                            <p className="mt-0.5 text-xs text-slate-400">
+                            {line.unit ? (
+                              <p className="mt-0.5 text-xs text-[#5e6270]">
+                                {line.unit}
+                              </p>
+                            ) : null}
+                            <p className="mt-0.5 text-xs text-[#8a8f9e]">
                               {t("orders.minimumOrderQuantity")} {line.minimumOrderQuantity}{" "}
                               {line.minimumOrderQuantity === 1 ? t("common.unit") : t("common.units")}
                             </p>
@@ -873,10 +907,10 @@ export default function SupplierOrderDetailsPage() {
                               updateLine(line.id, "price", event.target.value)
                             }
                             size="sm"
-                            className="h-9 w-20 px-2"
+                            className="h-9 w-24 px-2.5"
                           />
                         ) : (
-                          <span className="font-medium text-slate-700">
+                          <span className="font-medium text-[#3f4451] tabular-nums">
                             {formatCurrency(line.price)}
                           </span>
                         )}
@@ -896,15 +930,15 @@ export default function SupplierOrderDetailsPage() {
                               )
                             }
                             size="sm"
-                            className="h-9 w-16 px-2"
+                            className="h-9 w-20 px-2.5"
                           />
                         ) : (
-                          <span className="font-medium text-slate-700">
+                          <span className="font-medium text-[#3f4451] tabular-nums">
                             {line.quantity}
                           </span>
                         )}
                       </td>
-                      <td className="min-w-56 px-4 py-4">
+                      <td className="min-w-48 px-4 py-4">
                         {canEditOffer ? (
                           <Input
                             aria-label={`Comment for ${line.name}`}
@@ -914,15 +948,15 @@ export default function SupplierOrderDetailsPage() {
                             }
                             placeholder={t("orders.addNote")}
                             size="sm"
-                            className="h-9 px-2"
+                            className="h-9 px-2.5"
                           />
                         ) : (
-                          <span className="text-slate-500">
+                          <span className="text-[#5e6270]">
                             {line.comment || "—"}
                           </span>
                         )}
                       </td>
-                      <td className="min-w-32 px-6 py-4 text-right font-semibold text-slate-800">
+                      <td className="min-w-32 px-6 py-4 text-right font-semibold text-[#22252e] tabular-nums">
                         {formatCurrency(line.price * line.quantity)}
                       </td>
                     </tr>
@@ -933,20 +967,20 @@ export default function SupplierOrderDetailsPage() {
           </section>
 
           {canEditOffer ? (
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
               <SectionLabel>{t("orders.pricingPreference")}</SectionLabel>
               <label className="mt-4 flex cursor-pointer items-start gap-3">
                 <input
                   checked={savePrices}
                   onChange={(event) => setSavePrices(event.target.checked)}
                   type="checkbox"
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary"
+                  className="mt-0.5 h-4 w-4 rounded border-[#d6dae4] text-primary focus:ring-primary"
                 />
                 <span>
-                  <span className="block text-sm font-semibold text-slate-800">
+                  <span className="block text-sm font-semibold text-[#22252e]">
                     {t("orders.savePricesForCustomer")}
                   </span>
-                  <span className="mt-1 block text-sm text-slate-500">
+                  <span className="mt-1 block text-[13.5px] text-[#5e6270]">
                     {t("orders.savePricesForCustomerDesc", { company: customer.companyName })}
                   </span>
                 </span>
@@ -955,15 +989,15 @@ export default function SupplierOrderDetailsPage() {
           ) : null}
 
           {isInFulfilment ? (
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
               <div>
                 <SectionLabel>{t("orders.deliveryProgress")}</SectionLabel>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-[13.5px] text-[#5e6270]">
                   {t("orders.acceptToMoveOrderSubtitle")}
                 </p>
               </div>
               <ol
-                className="mt-6 grid grid-cols-4 gap-1"
+                className="mt-6 grid grid-cols-4 gap-2"
                 aria-label={t("orders.deliveryProgress")}
               >
                 {(
@@ -981,10 +1015,16 @@ export default function SupplierOrderDetailsPage() {
                   return (
                     <li key={step} className="min-w-0">
                       <div
-                        className={`h-1.5 rounded-full ${isComplete ? "bg-primary" : "bg-slate-100"}`}
+                        className={`h-1.5 rounded-full transition-colors ${
+                          isComplete
+                            ? fulfillmentStepBarColors[index] ?? "bg-primary"
+                            : "bg-[#e6e8ee]"
+                        }`}
                       />
                       <p
-                        className={`mt-2 text-xs font-semibold ${isComplete ? "text-slate-800" : "text-slate-400"}`}
+                        className={`mt-2.5 truncate text-xs font-semibold ${
+                          isComplete ? "text-[#22252e]" : "text-[#8a8f9e]"
+                        }`}
                       >
                         {getLocalizedOrderStatus(step, t)}
                       </p>
@@ -995,24 +1035,23 @@ export default function SupplierOrderDetailsPage() {
             </section>
           ) : null}
 
-          {/* Large Google Map directly under Delivery Progress */}
-          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <MapPin className="h-4 w-4" />
-                  </div>
-                  <SectionLabel>{t("orders.deliveryLocation")}</SectionLabel>
+          <section className="overflow-hidden rounded-[24px] border border-[#e6e8ee] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+            <div className="flex flex-col gap-3 border-b border-[#eef0f5] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[#eff6ff] text-primary">
+                  <MapPin className="h-4 w-4" />
                 </div>
-                <p className="mt-1 text-sm font-medium text-slate-800">
-                  {displayAddress}
-                  {deliveryAddress.label ? (
-                    <span className="ml-2 inline-block rounded bg-slate-100 px-2 py-0.5 text-xs font-normal text-slate-600">
-                      📍 {deliveryAddress.label}
-                    </span>
-                  ) : null}
-                </p>
+                <div>
+                  <SectionLabel>{t("orders.deliveryLocation")}</SectionLabel>
+                  <p className="mt-0.5 text-[13.5px] font-semibold text-[#22252e]">
+                    {displayAddress}
+                    {deliveryAddress.label ? (
+                      <span className="ml-2 inline-block rounded-full bg-[#f7f8fa] px-2.5 py-0.5 text-xs font-medium text-[#5e6270]">
+                        {deliveryAddress.label}
+                      </span>
+                    ) : null}
+                  </p>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -1020,16 +1059,16 @@ export default function SupplierOrderDetailsPage() {
                   <button
                     type="button"
                     onClick={() => handleCopyAddress(rawAddressText)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:bg-slate-50"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-3.5 text-xs font-semibold text-[#22252e] transition hover:bg-[#f7f8fa]"
                   >
                     {hasCopiedAddress ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        <span className="font-semibold text-emerald-700">{t("common.copied")}</span>
+                        <Check className="h-3.5 w-3.5 text-[#15803d]" />
+                        <span className="text-[#15803d]">{t("common.copied")}</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5 text-slate-400" />
+                        <Copy className="h-3.5 w-3.5 text-[#5e6270]" />
                         <span>{t("orders.copyAddress")}</span>
                       </>
                     )}
@@ -1042,16 +1081,16 @@ export default function SupplierOrderDetailsPage() {
                       href={googleMapsSearchUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-3.5 text-xs font-semibold text-[#22252e] transition hover:bg-[#f7f8fa]"
                     >
-                      <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
+                      <ExternalLink className="h-3.5 w-3.5 text-[#5e6270]" />
                       <span>Google Maps</span>
                     </a>
                     <a
                       href={googleMapsDirectionsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-content shadow-xs transition hover:brightness-95"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-content transition hover:brightness-95"
                     >
                       <Navigation className="h-3.5 w-3.5" />
                       <span>{t("orders.route")}</span>
@@ -1062,17 +1101,17 @@ export default function SupplierOrderDetailsPage() {
                 <button
                   type="button"
                   onClick={() => setIsMapExpanded((prev) => !prev)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-3.5 text-xs font-semibold text-[#22252e] transition hover:bg-[#f7f8fa]"
                   title={isMapExpanded ? t("common.collapse") : t("common.expand")}
                 >
                   {isMapExpanded ? (
                     <>
-                      <Minimize2 className="h-3.5 w-3.5 text-slate-600" />
+                      <Minimize2 className="h-3.5 w-3.5 text-[#5e6270]" />
                       <span className="hidden sm:inline">{t("common.collapse")}</span>
                     </>
                   ) : (
                     <>
-                      <Maximize2 className="h-3.5 w-3.5 text-slate-600" />
+                      <Maximize2 className="h-3.5 w-3.5 text-[#5e6270]" />
                       <span className="hidden sm:inline">{t("common.expand")}</span>
                     </>
                   )}
@@ -1080,8 +1119,7 @@ export default function SupplierOrderDetailsPage() {
               </div>
             </div>
 
-            {/* Interactive Google Map with zoom, scroll, and satellite */}
-            <div className="relative bg-slate-100">
+            <div className="relative bg-[#f7f8fa]">
               {mapQuery || hasCoordinates ? (
                 <ArmeniaMapPicker
                   value={{
@@ -1090,36 +1128,35 @@ export default function SupplierOrderDetailsPage() {
                   }}
                   initialAddressQuery={rawAddressText}
                   readOnly={true}
-                  height={isMapExpanded ? "700px" : "520px"}
+                  height={isMapExpanded ? "700px" : "480px"}
                   className="rounded-none border-0 shadow-none"
                 />
               ) : (
-                <div className="flex h-64 flex-col items-center justify-center p-6 text-center text-slate-400">
-                  <MapPin className="mb-2 h-10 w-10 stroke-1 text-slate-300" />
-                  <p className="text-sm font-medium text-slate-500">
+                <div className="flex h-64 flex-col items-center justify-center p-6 text-center text-[#8a8f9e]">
+                  <MapPin className="mb-2 h-10 w-10 stroke-1 text-[#c6cbd6]" />
+                  <p className="text-sm font-medium text-[#5e6270]">
                     {t("orders.deliveryPointNotSpecified")}
                   </p>
                 </div>
               )}
             </div>
 
-            {/* Details strip below map */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 bg-slate-50/80 px-5 py-3 text-xs text-slate-600">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#eef0f5] bg-[#f7f8fa] px-6 py-3.5 text-xs text-[#5e6270]">
               <div className="flex flex-wrap items-center gap-4">
                 <span className="flex items-center gap-1.5">
-                  <Building2 className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                  <strong className="text-slate-800">{customer.companyName || t("common.customer")}</strong>
+                  <Building2 className="h-3.5 w-3.5 shrink-0 text-[#8a8f9e]" />
+                  <strong className="font-semibold text-[#22252e]">{customer.companyName || t("common.customer")}</strong>
                 </span>
                 {customer.contactName ? (
                   <span className="flex items-center gap-1.5">
-                    <UserRound className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                    <UserRound className="h-3.5 w-3.5 shrink-0 text-[#8a8f9e]" />
                     <span>{customer.contactName}</span>
                   </span>
                 ) : null}
                 {customer.phone ? (
                   <span className="flex items-center gap-1.5">
-                    <Phone className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                    <a href={`tel:${customer.phone}`} className="font-medium text-primary hover:underline">
+                    <Phone className="h-3.5 w-3.5 shrink-0 text-[#8a8f9e]" />
+                    <a href={`tel:${customer.phone}`} className="font-semibold text-primary hover:underline">
                       {customer.phone}
                     </a>
                   </span>
@@ -1127,7 +1164,7 @@ export default function SupplierOrderDetailsPage() {
               </div>
 
               {hasCoordinates ? (
-                <span className="font-mono text-slate-500">
+                <span className="font-mono text-[#5e6270]">
                   GPS: {Number(lat).toFixed(5)}, {Number(lon).toFixed(5)}
                 </span>
               ) : null}
@@ -1135,8 +1172,8 @@ export default function SupplierOrderDetailsPage() {
           </section>
 
           {isTerminal ? (
-            <section className="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm text-slate-600">
-              <span className="font-semibold text-slate-800">
+            <section className="rounded-[20px] border border-[#e6e8ee] bg-[#f7f8fa] px-5 py-4 text-sm text-[#5e6270]">
+              <span className="font-semibold text-[#22252e]">
                 {t("orders.orderIsClosed")}
               </span>{" "}
               {t("orders.orderIsClosedDesc")}
@@ -1145,10 +1182,10 @@ export default function SupplierOrderDetailsPage() {
         </div>
 
         <aside className="space-y-6">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#eff6ff] text-primary">
                   <MapPin className="h-4 w-4" />
                 </div>
                 <SectionLabel>{t("orders.deliveryAddress")}</SectionLabel>
@@ -1157,17 +1194,17 @@ export default function SupplierOrderDetailsPage() {
                 <button
                   type="button"
                   onClick={() => handleCopyAddress(rawAddressText)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50 active:scale-95"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-3 text-xs font-semibold text-[#22252e] transition hover:bg-[#f7f8fa] active:scale-95"
                   title={t("orders.copyAddress")}
                 >
                   {hasCopiedAddress ? (
                     <>
-                      <Check className="h-3 w-3 text-emerald-600" />
-                      <span className="font-semibold text-emerald-700">{t("common.copied")}</span>
+                      <Check className="h-3 w-3 text-[#15803d]" />
+                      <span className="text-[#15803d]">{t("common.copied")}</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3 w-3 text-slate-400" />
+                      <Copy className="h-3 w-3 text-[#5e6270]" />
                       <span>{t("common.copy")}</span>
                     </>
                   )}
@@ -1175,27 +1212,27 @@ export default function SupplierOrderDetailsPage() {
               ) : null}
             </div>
 
-            <div className="mt-3">
+            <div className="mt-4">
               <div className="flex items-center gap-2">
-                <Building2 className="h-4 w-4 shrink-0 text-slate-400" />
-                <p className="font-semibold text-slate-900">{customer.companyName || t("common.customer")}</p>
+                <Building2 className="h-4 w-4 shrink-0 text-[#8a8f9e]" />
+                <p className="text-[15px] font-bold text-[#22252e]">{customer.companyName || t("common.customer")}</p>
               </div>
               {deliveryAddress.label ? (
-                <span className="mt-1.5 inline-block rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
-                  📍 {deliveryAddress.label}
+                <span className="mt-1.5 inline-block rounded-full bg-[#f7f8fa] px-2.5 py-0.5 text-xs font-medium text-[#5e6270]">
+                  {deliveryAddress.label}
                 </span>
               ) : null}
             </div>
 
-            <div className="mt-3 rounded-xl bg-slate-50 p-3 text-sm">
-              <p className="font-medium leading-snug text-slate-800">
+            <div className="mt-3 rounded-[14px] bg-[#f7f8fa] px-4 py-3 text-sm">
+              <p className="font-medium leading-snug text-[#22252e]">
                 {displayAddress}
               </p>
               {hasCoordinates ? (
                 <div className="mt-2 flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-[11px] text-slate-600 shadow-xs">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#e6e8ee] bg-white px-2.5 py-0.5 font-mono text-[11px] text-[#5e6270]">
                     <span>GPS:</span>
-                    <span className="font-semibold text-slate-800">
+                    <span className="font-semibold text-[#22252e]">
                       {Number(lat).toFixed(5)}, {Number(lon).toFixed(5)}
                     </span>
                   </span>
@@ -1204,21 +1241,21 @@ export default function SupplierOrderDetailsPage() {
             </div>
 
             {mapQuery ? (
-              <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3">
+              <div className="mt-4 flex items-center gap-2">
                 <a
                   href={googleMapsSearchUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-3 text-xs font-semibold text-[#22252e] transition hover:bg-[#f7f8fa]"
                 >
-                  <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
+                  <ExternalLink className="h-3.5 w-3.5 text-[#5e6270]" />
                   <span>Google Maps</span>
                 </a>
                 <a
                   href={googleMapsDirectionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-content shadow-xs transition hover:brightness-95"
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-xs font-semibold text-primary-content transition hover:brightness-95"
                 >
                   <Navigation className="h-3.5 w-3.5" />
                   <span>{t("orders.route")}</span>
@@ -1226,58 +1263,59 @@ export default function SupplierOrderDetailsPage() {
               </div>
             ) : null}
 
-            <div className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-sm text-slate-600">
+            <div className="mt-5 space-y-3 border-t border-[#eef0f5] pt-4 text-[13.5px] text-[#5e6270]">
               <div className="flex items-center gap-2.5">
-                <UserRound className="h-4 w-4 shrink-0 text-slate-400" />
-                <span className="font-medium text-slate-800">
+                <UserRound className="h-4 w-4 shrink-0 text-[#8a8f9e]" />
+                <span className="font-medium text-[#22252e]">
                   {customer.contactName || "—"}
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-slate-400" />
+                <Phone className="h-4 w-4 shrink-0 text-[#8a8f9e]" />
                 {customer.phone ? (
                   <a
                     href={`tel:${customer.phone}`}
-                    className="font-medium text-primary hover:underline"
+                    className="font-semibold text-primary hover:underline"
                   >
                     {customer.phone}
                   </a>
                 ) : (
-                  <span className="text-slate-400">—</span>
+                  <span className="text-[#8a8f9e]">—</span>
                 )}
               </div>
               <div className="flex items-center gap-2.5 break-all">
-                <Mail className="h-4 w-4 shrink-0 text-slate-400" />
+                <Mail className="h-4 w-4 shrink-0 text-[#8a8f9e]" />
                 {customer.email ? (
                   <a
                     href={`mailto:${customer.email}`}
-                    className="font-medium text-slate-700 hover:text-primary hover:underline"
+                    className="font-medium text-[#3f4451] hover:text-primary hover:underline"
                   >
                     {customer.email}
                   </a>
                 ) : (
-                  <span className="text-slate-400">—</span>
+                  <span className="text-[#8a8f9e]">—</span>
                 )}
               </div>
             </div>
           </section>
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+
+          <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
             <SectionLabel>{t("orders.assignment")}</SectionLabel>
             {assignedTo ? (
-              <div className="mt-3 rounded-xl bg-slate-50 p-3">
-                <p className="text-sm font-semibold text-slate-800">
+              <div className="mt-3 rounded-[14px] bg-[#f7f8fa] px-4 py-3">
+                <p className="text-sm font-semibold text-[#22252e]">
                   {assignedTo}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">{t("orders.assignedJustNow")}</p>
+                <p className="mt-0.5 text-xs text-[#5e6270]">{t("orders.assignedJustNow")}</p>
               </div>
             ) : (
-              <p className="mt-3 text-sm text-slate-500">
+              <p className="mt-2.5 text-[13.5px] text-[#5e6270]">
                 {t("orders.noEmployeeAssigned")}
               </p>
             )}
             {!isTerminal ? (
               <div className="mt-4">
-                <p className="mb-2 text-xs font-medium text-slate-500">
+                <p className="mb-2 text-xs font-medium text-[#5e6270]">
                   {assignedTo ? t("orders.reassignEmployee") : t("orders.assignEmployee")}
                 </p>
                 <Select
@@ -1296,13 +1334,14 @@ export default function SupplierOrderDetailsPage() {
               </div>
             ) : null}
           </section>
+
           {status === "Delivered" ? (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-              <div className="flex gap-2 font-semibold">
+            <div className="rounded-[20px] border border-[#bbf7d0] bg-[#ecfdf3] p-5 text-sm text-[#15803d]">
+              <div className="flex items-center gap-2 font-semibold">
                 <PackageCheck className="h-5 w-5" />
                 {t("orders.customerRecordUpdated")}
               </div>
-              <p className="mt-1.5">
+              <p className="mt-1.5 text-[13px]">
                 {t("orders.customerRecordUpdatedDesc")}
               </p>
             </div>

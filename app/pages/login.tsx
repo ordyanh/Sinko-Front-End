@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, KeyRound, RotateCcw, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, KeyRound, RotateCcw, TriangleAlert } from "lucide-react";
 import Input from "~/shared/ui/form/input";
 import Button from "~/shared/ui/button";
 import Modal from "~/shared/ui/modal";
@@ -11,7 +11,7 @@ import {
   signInWithSeedUser,
 } from "~/shared/lib/indexed-db";
 import { useToast } from "~/shared/ui/toast";
-import { LanguageSwitcher, ThemeToggle } from "~/shared/ui";
+import { LanguageSwitcher, SynkoLogo, ThemeToggle } from "~/shared/ui";
 import { useTranslation } from "~/shared/lib/i18n";
 
 export default function LoginPage() {
@@ -109,44 +109,45 @@ export default function LoginPage() {
   }
 
   return (
-    <main
-      data-account-type="horeca"
-      className="flex min-h-screen items-center justify-center bg-[#f3f6f4] px-4 py-10 text-slate-950"
-    >
-      <div className="relative mx-auto w-full max-w-[460px]">
-        <div className="mb-4 flex items-center justify-between">
+    <main className="flex min-h-dvh items-center justify-center bg-[#f7f8fa] px-4 py-10 text-[#22252e] dark:bg-[#0b0f17] dark:text-slate-100">
+      <div className="mx-auto w-full max-w-[520px]">
+        {/* Centered SYNKO Logo (Figma 113:1371) */}
+        <div className="mb-7 flex justify-center">
+          <a href="/" className="inline-flex items-center">
+            <SynkoLogo accent="blue" size="md" />
+          </a>
+        </div>
+
+        {/* Top Bar: ← Home | Theme + Language */}
+        <div className="mb-4 flex items-center justify-between gap-3">
           <a
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:opacity-80"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#22252e] transition hover:text-primary dark:text-slate-200"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>{t("common.backToHome")}</span>
           </a>
 
           <div className="flex items-center gap-2">
-            <ThemeToggle />
+            <ThemeToggle size="sm" />
             <LanguageSwitcher />
           </div>
         </div>
 
-        <div className="w-full rounded-3xl border border-slate-200/80 bg-white p-7 shadow-2xl shadow-slate-900/10 sm:p-9">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary">
-              {t("auth.loginEyebrow")}
-            </p>
-            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
-              Synko ID
-            </span>
-          </div>
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-950">
+        {/* Login Card (Figma 113:1397) */}
+        <div className="w-full rounded-[36px] border border-[#e6e8ee] bg-white p-7 shadow-[0_16px_44px_rgba(15,23,42,0.08)] sm:p-10 dark:border-slate-800 dark:bg-[#131b2a]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#22252e] dark:text-slate-300">
+            {t("auth.loginEyebrow")}
+          </p>
+          <h1 className="mt-3 text-[28px] font-semibold leading-9 tracking-[-0.015em] text-[#22252e] dark:text-white">
             {t("auth.loginTitle")}
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1.5 text-sm leading-5 text-[#5e6270] dark:text-slate-400">
             {t("auth.loginSubtitle")}
           </p>
 
           <form
-            className="mt-6 space-y-4"
+            className="mt-7 space-y-4.5"
             onSubmit={(event) => {
               void handleSubmit(event);
             }}
@@ -157,78 +158,77 @@ export default function LoginPage() {
               type="text"
               autoComplete="username"
               label={t("auth.emailOrUsername")}
-              labelClassName="text-slate-700"
+              labelClassName="text-[#22252e] font-semibold"
               placeholder={t("auth.emailOrUsernamePlaceholder")}
             />
 
-            <div>
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <label
-                  htmlFor="password"
-                  className="text-sm font-medium text-slate-700 dark:text-slate-200"
-                >
-                  {t("auth.password")}
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setIsForgotModalOpen(true)}
-                  className="text-xs font-semibold text-primary transition hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  {t("auth.forgotPassword")}
-                </button>
-              </div>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                placeholder={t("auth.passwordPlaceholder")}
-                containerClassName="relative"
-              />
-            </div>
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              label={t("auth.password")}
+              labelClassName="text-[#22252e] font-semibold"
+              placeholder={t("auth.passwordPlaceholder")}
+            />
 
             {error ? (
               <div
                 role="alert"
                 aria-live="polite"
-                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 shadow-sm"
+                className="rounded-2xl border border-[#fecaca] bg-[#fef3f2] px-4 py-3 text-sm text-[#b42318]"
               >
-                <div className="flex items-start gap-2">
+                <div className="flex items-start gap-2.5">
                   <TriangleAlert
                     className="mt-0.5 h-4 w-4 shrink-0"
                     aria-hidden="true"
                   />
                   <div>
                     <p className="font-semibold">{t("auth.signInFailed")}</p>
-                    <p className="mt-1">{error}</p>
+                    <p className="mt-0.5 text-[13px]">{error}</p>
                   </div>
                 </div>
               </div>
             ) : null}
 
-            <Button type="submit" loading={isSubmitting} className="mt-2">
-              {isSubmitting ? t("auth.loggingIn") : t("auth.logInButton")}
-            </Button>
+            <div className="pt-1">
+              <Button type="submit" variant="navy" size="lg" loading={isSubmitting}>
+                <span>{isSubmitting ? t("auth.loggingIn") : t("auth.logInButton")}</span>
+                {!isSubmitting ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : null}
+              </Button>
+            </div>
           </form>
 
-          {/* Protected Demo / Local DB Reset Block */}
-          <div className="mt-7 border-t border-slate-200 pt-4">
+          <div className="mt-5 text-center">
+            <button
+              type="button"
+              onClick={() => setIsForgotModalOpen(true)}
+              className="cursor-pointer text-sm font-semibold text-[#22252e] transition hover:text-primary hover:underline dark:text-slate-200"
+            >
+              {t("auth.forgotPassword")}
+            </button>
+          </div>
+
+          {/* Local Demo Data Reset */}
+          <div className="mt-6 border-t border-[#e6e8ee] pt-4.5 dark:border-slate-800">
             {!isConfirmingReset ? (
               <div className="flex items-center justify-between gap-3 text-xs">
-                <span className="text-slate-500">{t("auth.needFreshStart")}</span>
+                <span className="text-[#5e6270] dark:text-slate-400">
+                  {t("auth.needFreshStart")}
+                </span>
                 <button
                   type="button"
                   disabled={isSubmitting || isResettingData}
                   onClick={() => setIsConfirmingReset(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold text-[#b42318] transition hover:bg-[#fef3f2] disabled:opacity-50"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{t("auth.resetData")}</span>
                 </button>
               </div>
             ) : (
-              <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3">
-                <p className="text-xs font-semibold text-rose-900">
+              <div className="rounded-2xl border border-[#fecaca] bg-[#fef3f2] p-3.5">
+                <p className="text-xs font-semibold text-[#b42318]">
                   {t("auth.resetData")}?
                 </p>
                 <div className="mt-2.5 flex items-center justify-end gap-2">
@@ -236,7 +236,7 @@ export default function LoginPage() {
                     type="button"
                     onClick={() => setIsConfirmingReset(false)}
                     disabled={isResettingData}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                    className="cursor-pointer rounded-full border border-[#e6e8ee] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
                   >
                     {t("common.cancel")}
                   </button>
@@ -244,7 +244,7 @@ export default function LoginPage() {
                     type="button"
                     disabled={isResettingData}
                     onClick={() => void handleResetData()}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:bg-rose-700 disabled:opacity-60"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#d92d20] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#b42318] disabled:opacity-60"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{t("common.confirm")}</span>
@@ -255,17 +255,16 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="mt-6 text-center text-sm text-slate-600">
-          <p>
-            {t("auth.newToSynko")}{" "}
-            <a
-              className="font-semibold text-primary underline underline-offset-4 hover:opacity-80"
-              href="/register"
-            >
-              {t("auth.createAccount")}
-            </a>
-          </p>
-        </div>
+        {/* Sign up prompt (Figma 113:1432) */}
+        <p className="mt-6 text-center text-sm text-[#22252e] dark:text-slate-300">
+          {t("auth.newToSynko")}{" "}
+          <a
+            className="font-semibold text-[#22252e] underline underline-offset-4 transition hover:text-primary dark:text-white"
+            href="/register"
+          >
+            {t("auth.createAccount")}
+          </a>
+        </p>
       </div>
 
       {/* Password Recovery Modal */}
@@ -297,7 +296,7 @@ export default function LoginPage() {
             >
               {t("common.cancel")}
             </Button>
-            <Button type="submit" size="sm" className="w-auto">
+            <Button type="submit" variant="navy" size="sm" className="w-auto">
               <KeyRound className="h-4 w-4" aria-hidden="true" />
               <span>{t("auth.resendCode")}</span>
             </Button>

@@ -47,7 +47,6 @@ type SellingOptionDraft = {
   id: string;
   quantity: string;
   unitType: PackageUnitType;
-  /** Individual pieces contained in one package; only applies to Package units. */
   piecesPerPackage: string;
   customUnit: string;
   price: string;
@@ -120,7 +119,7 @@ export default function SupplierProductDetailPage() {
       setUserRole(user?.userRole ?? null);
 
       try {
-        const [categories, profile, product] = await Promise.all([
+        const [categories, _profile, product] = await Promise.all([
           getSupplierCategories(currentAccountId),
           getSupplierProfile(currentAccountId),
           isNewProduct || !productId ? Promise.resolve(null) : getSupplierProduct(currentAccountId, productId),
@@ -314,12 +313,12 @@ export default function SupplierProductDetailPage() {
   );
 
   return (
-    <DashboardPageContent>
+    <DashboardPageContent className="pb-10">
       <DashboardHeaderActions
         back={
           <Link
             to="/supplier/products"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-900"
+            className="inline-flex items-center gap-2 text-[13px] font-medium text-[#5e6270] transition hover:text-[#22252e]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {t("products.backToProducts")}
@@ -329,7 +328,7 @@ export default function SupplierProductDetailPage() {
           <>
             <Link
               to="/supplier/products"
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex h-10 items-center rounded-full border border-[#e6e8ee] bg-white px-5 text-[13px] font-semibold text-[#3f4451] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
             >
               {t("common.cancel")}
             </Link>
@@ -337,7 +336,7 @@ export default function SupplierProductDetailPage() {
               type="submit"
               form="product-editor"
               disabled={isSaving}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95 disabled:opacity-50"
             >
               <Save className="h-4 w-4" aria-hidden="true" />
               {isSaving ? t("products.savingProduct") : isNewProduct ? t("dashboard.addProduct") : t("products.saveProduct")}
@@ -347,35 +346,39 @@ export default function SupplierProductDetailPage() {
       />
       <form id="product-editor" onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            Catalog / {isNewProduct ? t("dashboard.addProduct") : t("products.saveProduct")}
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+            {t("nav.products")} / {isNewProduct ? t("dashboard.addProduct") : t("products.saveProduct")}
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+          <h1 className="mt-1.5 text-[28px] font-bold tracking-[-0.02em] text-[#22252e]">
             {isNewProduct ? t("dashboard.addProduct") : title || t("dashboard.addProduct")}
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[#5e6270]">
             {t("products.productEditorSubtitle")}
           </p>
-          {productError ? <p role="alert" className="mt-3 text-sm text-red-700">{productError}</p> : null}
+          {productError ? (
+            <p role="alert" className="mt-3 rounded-[14px] border border-[#fecaca] bg-[#fef2f2] px-4 py-2.5 text-sm font-medium text-[#dc2626]">
+              {productError}
+            </p>
+          ) : null}
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.75fr)]">
           <div className="space-y-6">
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-              <div className="mb-7">
-                <h2 className="text-lg font-semibold text-slate-900">
+            <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
+              <div className="mb-6">
+                <h2 className="text-[17px] font-bold text-[#22252e]">
                   {t("products.generalInfo")}
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-[13.5px] text-[#5e6270]">
                   {t("dashboard.addProductDesc")}
                 </p>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <div>
                   <label
                     htmlFor="product-category"
-                    className="mb-2 block text-sm font-medium text-slate-900"
+                    className="mb-2 block text-[13px] font-semibold text-[#22252e]"
                   >
                     {t("products.category")}
                   </label>
@@ -395,13 +398,13 @@ export default function SupplierProductDetailPage() {
                     ))}
                   </Select>
                   {categoriesError ? (
-                    <p className="mt-2 text-sm text-red-700">{categoriesError}</p>
+                    <p className="mt-2 text-sm text-[#dc2626]">{categoriesError}</p>
                   ) : isLoadingCategories ? (
-                    <p className="mt-2 text-sm text-slate-500">
+                    <p className="mt-2 text-xs text-[#5e6270]">
                       {t("products.loadingCategories")}
                     </p>
                   ) : (
-                    <p className="mt-2 text-sm text-slate-500">
+                    <p className="mt-2 text-xs text-[#5e6270]">
                       {t("products.productCategoriesDesc")}
                     </p>
                   )}
@@ -427,7 +430,7 @@ export default function SupplierProductDetailPage() {
                 <div>
                   <label
                     htmlFor="product-description"
-                    className="mb-2 block text-sm font-medium text-slate-900"
+                    className="mb-2 block text-[13px] font-semibold text-[#22252e]"
                   >
                     {t("products.productDescription")}
                   </label>
@@ -436,34 +439,42 @@ export default function SupplierProductDetailPage() {
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
                     placeholder={t("products.productDescriptionPlaceholder")}
-                    rows={6}
-                    className="block w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 transition-[border-color,box-shadow] duration-200 hover:border-slate-300 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/20"
+                    rows={5}
+                    className="block w-full resize-y rounded-[12px] border border-[#e3e6ec] bg-white px-4 py-3 text-sm text-[#22252e] placeholder:text-[#8a8f9e] transition-[border-color,box-shadow] duration-200 hover:border-[#cfd5e2] focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
                   />
                 </div>
-
               </div>
             </section>
 
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+            <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
               <div className="mb-6 flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900">{t("products.sellingOptions")}</h2>
-                  <p className="mt-1 text-sm text-slate-500">{t("products.sellingOptionsSubdesc")}</p>
+                  <h2 className="text-[17px] font-bold text-[#22252e]">{t("products.sellingOptions")}</h2>
+                  <p className="mt-1 text-[13.5px] text-[#5e6270]">{t("products.sellingOptionsSubdesc")}</p>
                 </div>
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><Package className="h-4 w-4" aria-hidden="true" /></span>
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#eff6ff] text-primary">
+                  <Package className="h-4.5 w-4.5" aria-hidden="true" />
+                </span>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {sellingOptions.map((option, index) => (
-                  <div key={option.id} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-                    <div className="mb-3 flex items-center justify-between">
-                      <p className="text-sm font-semibold text-slate-800">{t("products.sellingOptionTitle", { number: index + 1 })}</p>
-                      <button type="button" onClick={() => setSellingOptions((currentOptions) => currentOptions.filter((currentOption) => currentOption.id !== option.id))} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" aria-label={t("products.removeSellingOption", { number: index + 1 })}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
+                  <div key={option.id} className="rounded-[20px] border border-[#e6e8ee] bg-[#f7f8fa]/70 p-4.5">
+                    <div className="mb-3.5 flex items-center justify-between">
+                      <p className="text-sm font-bold text-[#22252e]">{t("products.sellingOptionTitle", { number: index + 1 })}</p>
+                      <button
+                        type="button"
+                        onClick={() => setSellingOptions((currentOptions) => currentOptions.filter((currentOption) => currentOption.id !== option.id))}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#8a8f9e] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
+                        aria-label={t("products.removeSellingOption", { number: index + 1 })}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
                     </div>
                     <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-[0.65fr_1.2fr_0.85fr_0.85fr_0.85fr]">
                       <Input id={`option-${option.id}-quantity`} label={t("common.quantity")} type="number" min="1" step="1" value={option.quantity} onChange={(event) => updateSellingOption(option.id, { quantity: event.target.value })} placeholder="1" required />
                       <div>
-                        <label className="mb-2 block text-sm font-medium text-slate-900" htmlFor={`option-${option.id}-unit`}>{t("products.unitType")}</label>
+                        <label className="mb-2 block text-[13px] font-semibold text-[#22252e]" htmlFor={`option-${option.id}-unit`}>{t("products.unitType")}</label>
                         <Select id={`option-${option.id}-unit`} value={option.unitType} onValueChange={(value) => updateSellingOption(option.id, { unitType: (Array.isArray(value) ? value[0] : value) as PackageUnitType })}>
                           {packageUnitTypes.map((unitType) => (
                             <option key={unitType} value={unitType}>
@@ -484,10 +495,24 @@ export default function SupplierProductDetailPage() {
                     </div>
                     {option.unitType === "Package" ? <Input id={`option-${option.id}-pieces-per-package`} label={t("products.piecesPerPackage")} type="number" min="1" step="1" inputMode="numeric" value={option.piecesPerPackage} onChange={(event) => updateSellingOption(option.id, { piecesPerPackage: event.target.value })} placeholder="e.g. 12" required error={Boolean(option.piecesPerPackage) && !isPositiveWholeNumber(option.piecesPerPackage)} errorMessage={Boolean(option.piecesPerPackage) && !isPositiveWholeNumber(option.piecesPerPackage) ? "Enter a positive whole number." : undefined} containerClassName="mt-3" /> : null}
                     {option.unitType === "Custom selling unit" ? <Input id={`option-${option.id}-custom-unit`} label={t("products.customUnitName")} value={option.customUnit} onChange={(event) => updateSellingOption(option.id, { customUnit: event.target.value })} placeholder="e.g. 20 L keg or service tray" containerClassName="mt-3" required /> : null}
-                    <p className="mt-3 text-xs text-slate-500">{t("products.buyersSee")}{" "}<span className="font-semibold text-slate-700">{option.quantity || "—"} {option.unitType === "Custom selling unit" ? option.customUnit || "custom unit" : option.unitType}{option.unitType === "Package" && option.piecesPerPackage ? ` (${option.piecesPerPackage} pcs)` : ""}</span>{option.price ? ` — ${formatAmd(Number(option.price))}` : ""}{option.compareAtPrice ? <><span className="mx-1.5 text-slate-400">{t("products.wasPrice")}</span><span className="text-slate-400 line-through">{formatAmd(Number(option.compareAtPrice))}</span></> : null}<span className="ml-2">{t("products.minOrder")}: {option.minimumOrderQuantity || "—"} {t("common.units")}</span></p>
+                    <p className="mt-3 text-xs text-[#5e6270]">
+                      {t("products.buyersSee")}{" "}
+                      <span className="font-semibold text-[#22252e]">
+                        {option.quantity || "—"} {option.unitType === "Custom selling unit" ? option.customUnit || "custom unit" : option.unitType}
+                        {option.unitType === "Package" && option.piecesPerPackage ? ` (${option.piecesPerPackage} pcs)` : ""}
+                      </span>
+                      {option.price ? ` — ${formatAmd(Number(option.price))}` : ""}
+                      {option.compareAtPrice ? (
+                        <>
+                          <span className="mx-1.5 text-[#8a8f9e]">{t("products.wasPrice")}</span>
+                          <span className="text-[#8a8f9e] line-through">{formatAmd(Number(option.compareAtPrice))}</span>
+                        </>
+                      ) : null}
+                      <span className="ml-2">{t("products.minOrder")}: {option.minimumOrderQuantity || "—"} {t("common.units")}</span>
+                    </p>
                     {userRole !== "SalesManager" && (
                       isLoadingHorecaCustomers ? (
-                        <p className="mt-4 text-sm text-slate-500">{t("common.loading")}</p>
+                        <p className="mt-4 text-sm text-[#5e6270]">{t("common.loading")}</p>
                       ) : (
                         <IndividualPricesSection
                           resourceLabel="Company"
@@ -514,29 +539,36 @@ export default function SupplierProductDetailPage() {
                   </div>
                 ))}
               </div>
-              {sellingOptionsError ? <p role="alert" className="mt-3 text-sm text-red-700">{sellingOptionsError}</p> : null}
-              <button type="button" onClick={addSellingOption} className="mt-4 inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-3.5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/10"><Plus className="h-4 w-4" aria-hidden="true" />{t("products.addSellingOption")}</button>
+              {sellingOptionsError ? <p role="alert" className="mt-3 text-sm text-[#dc2626]">{sellingOptionsError}</p> : null}
+              <button
+                type="button"
+                onClick={addSellingOption}
+                className="mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-[#c7dbfd] bg-[#eff6ff] px-4 text-[13px] font-semibold text-primary transition hover:bg-[#dbeafe]"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                {t("products.addSellingOption")}
+              </button>
             </section>
           </div>
 
           <div className="space-y-6">
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-              <div className="mb-6 flex items-start justify-between gap-4">
+            <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
+              <div className="mb-5 flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900">
+                  <h2 className="text-[17px] font-bold text-[#22252e]">
                     {t("products.productMedia")}
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-[13.5px] text-[#5e6270]">
                     {t("products.productMediaDesc")}
                   </p>
                 </div>
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
-                  <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#eff6ff] text-primary">
+                  <ImagePlus className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
               </div>
 
               {imagePreviewUrl ? (
-                <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                <div className="relative overflow-hidden rounded-[18px] border border-[#e6e8ee] bg-[#f7f8fa]">
                   <img
                     src={imagePreviewUrl}
                     alt="Product image preview"
@@ -545,22 +577,22 @@ export default function SupplierProductDetailPage() {
                   <button
                     type="button"
                     onClick={removeImage}
-                    className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/95 text-red-700 shadow-sm transition hover:bg-red-50"
+                    className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#dc2626] shadow-[0_4px_12px_rgba(15,23,42,0.12)] transition hover:bg-[#fef2f2]"
                     aria-label="Remove product image"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               ) : (
-                <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-9 text-center transition hover:border-primary/50 hover:bg-primary/5">
+                <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[18px] border-2 border-dashed border-[#d6dae4] bg-[#f7f8fa] px-5 py-9 text-center transition hover:border-primary/50 hover:bg-[#eff6ff]/50">
                   <ImagePlus
                     className="h-7 w-7 text-primary"
                     aria-hidden="true"
                   />
-                  <span className="text-sm font-semibold text-slate-900">
+                  <span className="text-sm font-semibold text-[#22252e]">
                     {t("products.uploadProductImage")}
                   </span>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-[#5e6270]">
                     {t("products.productImageFormats")}
                   </span>
                   <input
@@ -573,23 +605,23 @@ export default function SupplierProductDetailPage() {
               )}
             </section>
 
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-              <div className="mb-6 flex items-start justify-between gap-4">
+            <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
+              <div className="mb-5 flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900">
+                  <h2 className="text-[17px] font-bold text-[#22252e]">
                     {t("common.status")}
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-[13.5px] text-[#5e6270]">
                     {t("products.productStatusDesc")}
                   </p>
                 </div>
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#eff6ff] text-primary">
+                  <ChevronDown className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
               </div>
               <label
                 htmlFor="product-status"
-                className="mb-2 block text-sm font-medium text-slate-900"
+                className="mb-2 block text-[13px] font-semibold text-[#22252e]"
               >
                 {t("products.productStatus")}
               </label>
@@ -607,26 +639,26 @@ export default function SupplierProductDetailPage() {
                 <option value="Unlisted">{t("products.unlisted")}</option>
                 <option value="Inactive">{t("products.inactive")}</option>
               </Select>
-              <div className="mt-6 border-t border-slate-100 pt-5">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+              <div className="mt-6 border-t border-[#eef0f5] pt-5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
                   {t("products.buyersSee")}
                 </p>
-                <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5">
+                <div className="mt-3 overflow-hidden rounded-[18px] border border-[#e6e8ee] bg-[#f7f8fa] p-3.5">
                   <div className="flex items-center gap-3">
                     {imagePreviewUrl ? (
-                      <img src={imagePreviewUrl} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-slate-200" />
+                      <img src={imagePreviewUrl} alt="" className="h-12 w-12 shrink-0 rounded-[12px] object-cover ring-1 ring-[#e6e8ee]" />
                     ) : (
-                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white text-slate-400 ring-1 ring-slate-200">
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] bg-white text-[#8a8f9e] ring-1 ring-[#e6e8ee]">
                         <Package className="h-5 w-5" aria-hidden="true" />
                       </span>
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-slate-900">
+                      <p className="truncate text-sm font-bold text-[#22252e]">
                         {title || t("products.productTitlePlaceholder")}
                       </p>
                       <p className="mt-0.5 text-xs font-semibold text-primary tabular-nums">
                         {sellingOptions[0]?.price ? formatAmd(Number(sellingOptions[0].price)) : "0 ֏"}
-                        <span className="ml-1 font-normal text-slate-500">
+                        <span className="ml-1 font-normal text-[#5e6270]">
                           · {sellingOptions[0]?.quantity || "1"} {sellingOptions[0]?.unitType || ""}
                         </span>
                       </p>
@@ -635,7 +667,6 @@ export default function SupplierProductDetailPage() {
                 </div>
               </div>
             </section>
-
           </div>
         </div>
       </form>

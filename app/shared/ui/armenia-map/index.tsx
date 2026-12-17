@@ -540,7 +540,7 @@ export default function ArmeniaMapPicker({
     >
       {/* Map Search Bar Floating on top */}
       <div className="absolute top-3 left-3 right-3 z-[1000] flex flex-col gap-1.5 pointer-events-auto">
-        <div className="synko-map-search-bar relative flex items-center shadow-lg rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/90 text-slate-900 transition-all focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary dark:border-slate-300 dark:bg-[#f1f5f9]/95 dark:text-slate-900">
+        <div className="synko-map-search-bar relative flex items-center shadow-lg rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/90 text-slate-900 transition-all focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary dark:border-slate-700 dark:bg-[#0f172a]/95 dark:text-slate-100">
           <div className="pl-3 text-slate-400 dark:text-slate-400">
             {isSearching ? (
               <Loader2 className="h-4 w-4 animate-spin text-primary" />

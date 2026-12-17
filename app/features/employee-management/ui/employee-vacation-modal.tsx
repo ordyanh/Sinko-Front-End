@@ -64,14 +64,14 @@ export default function EmployeeVacationModal({
             {...register("endDate")}
           />
         </div>
-        <p className="rounded-xl bg-amber-50 px-3 py-2.5 text-sm text-amber-800">
+        <p className="rounded-[16px] border border-[#fde68a] bg-[#fffbeb] px-4 py-3 text-sm text-[#92400e]">
           {t("employees.vacationNote")}
         </p>
-        <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-5">
-          <Button type="button" variant="ghost" className="w-full sm:w-32" onClick={onClose}>
+        <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#eef0f5] pt-5">
+          <Button type="button" variant="secondary" className="w-full sm:w-auto" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button type="submit" className="w-full sm:w-40">
+          <Button type="submit" className="w-full sm:w-auto">
             {t("employees.setVacation")}
           </Button>
         </div>

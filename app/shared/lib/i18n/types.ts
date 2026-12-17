@@ -99,6 +99,10 @@ export type TranslationResources = {
     amd: string;
     selectOption: string;
     ready: string;
+    active: string;
+    add: string;
+    inactive: string;
+    noContactDetails: string;
   };
   notifications: {
     updates: string;
@@ -323,6 +327,13 @@ export type TranslationResources = {
     addEmployeeDesc: string;
     createPromotion: string;
     createPromotionDesc: string;
+    freshLookTitle: string;
+    freshLookSubtitle: string;
+    globalSearchPlaceholder: string;
+    nextDeliveryTomorrow: string;
+    ofOrders: string;
+    ordersTotal: string;
+    quickOverviewSubtitle: string;
   };
   products: {
     title: string;
@@ -486,6 +497,10 @@ export type TranslationResources = {
     skuCodePlaceholder: string;
     productMediaDesc: string;
     productStatusDesc: string;
+    freeGift: string;
+    gridView: string;
+    listView: string;
+    ready: string;
   };
   orders: {
     title: string;
@@ -632,6 +647,7 @@ export type TranslationResources = {
     orderApprovedToastTitle: string;
     orderApprovedToastDesc: string;
     couldNotApproveOrder: string;
+    allFilters: string;
   };
   employees: {
     title: string;
@@ -942,6 +958,7 @@ export type TranslationResources = {
     chooseYourGift: string;
     viewEligibleProducts: string;
     recheckNotice: string;
+    activePromotionsDesc: string;
   };
   cart: {
     title: string;
@@ -1133,5 +1150,34 @@ export type TranslationResources = {
     ctaTitle: string;
     ctaSubtitle: string;
     ctaRegisterBtn: string;
+    allRightsReserved: string;
+    footerPlatform: string;
+    forHoreca: string;
+    forSuppliers: string;
+    howItWorksTitle: string;
+    missionCard: string;
+    orderConfirmedNote: string;
+    step1Badge: string;
+    step1Desc: string;
+    step1Stat: string;
+    step1Title: string;
+    step2Badge: string;
+    step2Desc: string;
+    step2Stat: string;
+    step2Title: string;
+    step3Badge: string;
+    step3Desc: string;
+    step3Stat: string;
+    step3Title: string;
+    step4Badge: string;
+    step4Desc: string;
+    step4Stat: string;
+    step4Title: string;
+    step5Badge: string;
+    step5Desc: string;
+    step5Stat: string;
+    step5Title: string;
+    whyChooseEyebrow: string;
+    yourVenue: string;
   };
 };

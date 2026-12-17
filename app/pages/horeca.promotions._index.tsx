@@ -57,98 +57,102 @@ export default function HorecaPromotionsPage() {
     { id: "All", label: t("common.all"), count: allListedPromotions.length },
     {
       id: "BuyXGetY",
-      label: `🎁 ${t("products.buyXGetY")}`,
+      label: t("products.buyXGetY"),
       count: allListedPromotions.filter((p) => p.type === "BuyXGetY").length,
     },
     {
       id: "Percentage",
-      label: "🏷 %",
+      label: t("promotions.percentageDiscount"),
       count: allListedPromotions.filter((p) => p.type === "Percentage").length,
     },
     {
       id: "FixedPrice",
-      label: "💰 ֏",
+      label: t("promotions.fixedPrice"),
       count: allListedPromotions.filter((p) => p.type === "FixedPrice").length,
     },
   ];
 
   return (
-    <DashboardPageContent className="max-w-[88rem]">
-      <section className="overflow-hidden rounded-[1.75rem] border border-slate-200 bg-[#fffefa] shadow-sm">
-        <header className="border-b border-[#e5e9e2] bg-[#f5f8f2] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
-            <Tag className="h-4 w-4" aria-hidden="true" />
-            {t("dashboard.supplierPromotions")}
-          </div>
-          <h1 className="mt-3 text-3xl font-bold tracking-[-0.05em] text-slate-950 sm:text-4xl">
-            {t("promotions.title")}
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-            {t("promotions.subtitle")}
-          </p>
-        </header>
+    <DashboardPageContent className="space-y-6 pb-12">
+      {/* Rose Blush Promotions Banner */}
+      <section className="relative overflow-hidden rounded-[24px] border border-[#f9dce5] bg-gradient-to-br from-[#fff1f5] via-[#fdf5f8] to-[#fbf9fa] px-6 py-7 shadow-[0_8px_24px_rgba(15,23,42,0.04)] sm:px-8 sm:py-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-[#fcd4de]/45 blur-3xl"
+        />
 
-        <div className="px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {promoFilterTabs.map((tab) => {
-                const active = selectedType === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setSelectedType(tab.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
-                      active
-                        ? "border-primary bg-primary text-primary-content shadow-xs"
-                        : "border-slate-200 bg-white text-slate-600 hover:border-primary/30 hover:text-slate-900"
-                    }`}
-                  >
-                    <span>{tab.label}</span>
-                    <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
-                        active ? "bg-white/20 text-primary-content" : "bg-slate-100 text-slate-600"
-                      }`}
-                    >
-                      {tab.count}
-                    </span>
-                  </button>
-                );
-              })}
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
+              <Tag className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("dashboard.supplierPromotions")}
             </div>
-            <p className="text-sm font-medium text-slate-600">
-              <span className="font-bold text-slate-950 tabular-nums">
-                {isLoading ? "..." : listedPromotions.length}
-              </span>{" "}
-              {t("nav.promotions")}
+            <h1 className="mt-2 text-[28px] font-bold leading-tight tracking-[-0.025em] text-[#22252e] sm:text-[32px]">
+              {t("promotions.title")}
+            </h1>
+            <p className="mt-1.5 text-sm leading-6 text-[#5e6270]">
+              {t("promotions.subtitle")}
             </p>
           </div>
-
-          {isLoading ? (
-            <div className="flex min-h-64 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-500">
-              {t("common.loading", "Loading...")}
-            </div>
-          ) : listedPromotions.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {listedPromotions.map((promotion) => (
-                <PromotionCard key={promotion.id} promotion={promotion} />
-              ))}
-            </div>
-          ) : (
-            <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white/70 p-8 text-center">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-amber-50 text-amber-600">
-                <Sparkles className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <h3 className="mt-3 text-base font-bold text-slate-900">
-                {t("promotions.noPromotionsAvailable", "No active promotions available right now.")}
-              </h3>
-              <p className="mt-1 max-w-md text-sm text-slate-500">
-                {t("promotions.checkBackSoon", "Check back soon for new supplier offers and discounts.")}
-              </p>
-            </div>
-          )}
+          <p className="shrink-0 text-sm font-medium text-[#5e6270]">
+            <span className="text-lg font-extrabold text-[#22252e] tabular-nums">
+              {isLoading ? "..." : listedPromotions.length}
+            </span>{" "}
+            {t("nav.promotions")}
+          </p>
         </div>
       </section>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {promoFilterTabs.map((tab) => {
+          const active = selectedType === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSelectedType(tab.id)}
+              className={`inline-flex h-9 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition ${
+                active
+                  ? "border-primary bg-primary text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.22)]"
+                  : "border-[#e6e8ee] bg-white text-[#3f4451] hover:border-[#fbd0dd] hover:bg-[#fff3f6]"
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                  active ? "bg-white/20 text-white" : "bg-[#f2f4f8] text-[#5e6270]"
+                }`}
+              >
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {isLoading ? (
+        <div className="flex min-h-64 items-center justify-center rounded-[24px] border border-[#e6e8ee] bg-white text-sm font-medium text-[#5e6270]">
+          {t("common.loading", "Loading...")}
+        </div>
+      ) : listedPromotions.length > 0 ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {listedPromotions.map((promotion) => (
+            <PromotionCard key={promotion.id} promotion={promotion} />
+          ))}
+        </div>
+      ) : (
+        <div className="flex min-h-64 flex-col items-center justify-center rounded-[24px] border border-dashed border-[#d6dae4] bg-white p-8 text-center">
+          <span className="grid h-12 w-12 place-items-center rounded-[16px] bg-[#fff3f6] text-primary">
+            <Sparkles className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <h3 className="mt-3 text-base font-bold text-[#22252e]">
+            {t("promotions.noPromotionsAvailable", "No active promotions available right now.")}
+          </h3>
+          <p className="mt-1 max-w-md text-sm text-[#5e6270]">
+            {t("promotions.checkBackSoon", "Check back soon for new supplier offers and discounts.")}
+          </p>
+        </div>
+      )}
     </DashboardPageContent>
   );
 }

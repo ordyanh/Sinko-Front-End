@@ -32,7 +32,7 @@ const sizeClasses: Record<NonNullable<SelectProps["size"]>, string> = {
 
 const variantClasses: Record<NonNullable<SelectProps["variant"]>, string> = {
   default:
-    "synko-select-trigger border-base-300/80 bg-white text-base-content shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] hover:border-base-300 dark:border-slate-300 dark:bg-[#f1f5f9] dark:text-slate-900 dark:hover:border-slate-400",
+    "synko-select-trigger border-base-300/80 bg-white text-base-content shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] hover:border-base-300 dark:border-slate-700 dark:bg-[#0f172a] dark:text-slate-100 dark:shadow-none dark:hover:border-slate-600",
   ghost: "bg-transparent border-transparent dark:text-slate-100",
 };
 
@@ -193,7 +193,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                 <input
                   aria-label={t("common.searchOrAddOption", "Search or add an option")}
                   autoFocus
-                  className="w-full rounded-xl border border-base-300 bg-base-100 px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-slate-300 dark:bg-[#f1f5f9] dark:text-slate-900 dark:placeholder:text-slate-500"
+                  className="w-full rounded-xl border border-base-300 bg-base-100 px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-slate-700 dark:bg-[#0f172a] dark:text-slate-100 dark:placeholder:text-slate-500"
                   onChange={(event) => setQuery(event.target.value)}
                   onKeyDown={(event) => {
                     event.stopPropagation();

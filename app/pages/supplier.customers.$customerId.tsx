@@ -13,8 +13,6 @@ import { type CustomerOrderStatus } from "~/entities/horeca";
 import { DashboardPageContent } from "~/shared/ui";
 import {
   getClientProfile,
-  getClientStats,
-  getClientPricing,
   setClientProductPrice,
 } from "~/shared/api";
 import {
@@ -34,14 +32,14 @@ import {
 import { useTranslation } from "~/shared/lib/i18n";
 
 const orderStatusClasses: Record<CustomerOrderStatus, string> = {
-  New: "bg-amber-50 text-amber-700",
-  Rejected: "bg-rose-50 text-rose-700",
-  "Waiting for restaurant confirmation": "bg-sky-50 text-sky-700",
-  Confirmed: "bg-violet-50 text-violet-700",
-  Preparing: "bg-indigo-50 text-indigo-700",
-  Shipped: "bg-cyan-50 text-cyan-700",
-  Delivered: "bg-emerald-50 text-emerald-700",
-  Cancelled: "bg-red-50 text-red-700",
+  New: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
+  Rejected: "border-[#fecdd3] bg-[#fff1f2] text-[#be123c]",
+  "Waiting for restaurant confirmation": "border-[#bae6fd] bg-[#f0f9ff] text-[#0369a1]",
+  Confirmed: "border-[#c7dbfd] bg-[#eff6ff] text-[#2563eb]",
+  Preparing: "border-[#ddd6fe] bg-[#f5f3ff] text-[#6d28d9]",
+  Shipped: "border-[#a5f3fc] bg-[#ecfeff] text-[#0e7490]",
+  Delivered: "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]",
+  Cancelled: "border-[#e6e8ee] bg-[#f7f8fa] text-[#5e6270]",
 };
 
 function formatDate(isoDate: string) {
@@ -268,7 +266,6 @@ export default function SupplierCustomerProfilePage() {
     setIsSavingPrices(true);
     try {
       await Promise.all(updatedProducts.map((product) => saveSupplierProduct(product)));
-      // Also send each individual price to the backend API
       await Promise.allSettled(
         prices.map(async (p) => {
           const rawProdId = parseInt(p.resourceId.split(":")[0]?.replace(/\D/g, "") || "", 10);
@@ -287,9 +284,9 @@ export default function SupplierCustomerProfilePage() {
   if (customer === undefined) {
     return (
       <DashboardPageContent>
-        <p className="py-8 text-center text-sm text-slate-500">
+        <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-10 text-center text-sm font-medium text-[#5e6270] shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
           {t("customers.loadingCustomer")}
-        </p>
+        </section>
       </DashboardPageContent>
     );
   }
@@ -297,16 +294,16 @@ export default function SupplierCustomerProfilePage() {
   if (!customer) {
     return (
       <DashboardPageContent>
-        <section className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <p className="text-lg font-semibold text-slate-900">
+        <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-10 text-center shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+          <p className="text-lg font-bold text-[#22252e]">
             {t("customers.customerNotFound")}
           </p>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-[#5e6270]">
             {t("customers.customerNotFoundDesc")}
           </p>
           <Link
             to="/supplier/customers"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            className="mt-6 inline-flex h-10 items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-5 text-sm font-semibold text-[#22252e] transition hover:bg-[#f7f8fa]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {t("customers.backToCustomers")}
@@ -317,38 +314,38 @@ export default function SupplierCustomerProfilePage() {
   }
 
   return (
-    <DashboardPageContent>
+    <DashboardPageContent className="pb-10">
       <div className="space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <Link
             to="/supplier/customers"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-900"
+            className="inline-flex items-center gap-2 text-[13px] font-medium text-[#5e6270] transition hover:text-[#22252e]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {t("customers.backToCustomers")}
           </Link>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <div className="flex flex-wrap items-center gap-3.5">
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#eff6ff] text-primary">
             <Building2 className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-[26px] font-bold tracking-[-0.02em] text-[#22252e]">
                 {customer.companyName}
               </h1>
               <span
-                className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
                   customer.status === "Active"
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-slate-200 text-slate-700"
+                    ? "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]"
+                    : "border-[#e6e8ee] bg-[#f7f8fa] text-[#5e6270]"
                 }`}
               >
-                {customer.status}
+                {customer.status === "Active" ? t("employees.active") : customer.status}
               </span>
             </div>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-0.5 text-[13.5px] text-[#5e6270]">
               HORECA · {customer.totalOrders} {t("customers.totalOrders").toLowerCase()}
             </p>
           </div>
@@ -356,47 +353,50 @@ export default function SupplierCustomerProfilePage() {
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.75fr)]">
           <div className="space-y-6">
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
               <div className="mb-6 flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900">
+                  <h2 className="text-[17px] font-bold text-[#22252e]">
                     {t("customers.orderHistory")}
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-[13.5px] text-[#5e6270]">
                     {t("customers.recentOrdersDesc")}
                   </p>
                 </div>
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#eff6ff] text-primary">
+                  <ClipboardList className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
               </div>
 
               {customer.recentOrders.length === 0 ? (
-                <p className="rounded-xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
+                <p className="rounded-[16px] bg-[#f7f8fa] px-4 py-7 text-center text-sm text-[#5e6270]">
                   {t("customers.noOrdersYet")}
                 </p>
               ) : (
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-[#eef0f5]">
                   {customer.recentOrders.map((order) => (
                     <li
                       key={order.id}
                       className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                     >
                       <div>
-                        <p className="text-sm font-semibold text-slate-900">
+                        <Link
+                          to={`/supplier/orders/${order.id}`}
+                          className="text-sm font-semibold text-[#22252e] transition hover:text-primary"
+                        >
                           {order.orderNum || order.id}
-                        </p>
-                        <p className="mt-0.5 text-xs text-slate-500">
+                        </Link>
+                        <p className="mt-0.5 text-xs text-[#5e6270]">
                           {formatDate(order.date)} · {order.itemCount} {t("orders.items")}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${orderStatusClasses[order.status]}`}
+                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${orderStatusClasses[order.status]}`}
                         >
                           {order.status}
                         </span>
-                        <span className="text-sm font-semibold text-slate-900">
+                        <span className="text-sm font-bold text-[#22252e] tabular-nums">
                           {formatCurrency(order.total)}
                         </span>
                       </div>
@@ -410,15 +410,15 @@ export default function SupplierCustomerProfilePage() {
                 onClick={() =>
                   navigate(`/supplier/orders?customerId=${customer.id}`)
                 }
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:w-auto"
+                className="mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-5 text-[13px] font-semibold text-[#22252e] transition hover:bg-[#f7f8fa] sm:w-auto"
               >
                 {t("suppliers.viewAllOrders")}
               </button>
             </section>
 
             {isLoadingProducts ? (
-              <p className="rounded-3xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 shadow-sm">
-                Loading supplier products...
+              <p className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 text-center text-sm text-[#5e6270] shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+                {t("common.loading")}
               </p>
             ) : (
               <IndividualPricesSection
@@ -435,73 +435,52 @@ export default function SupplierCustomerProfilePage() {
               />
             )}
             {isSavingPrices ? (
-              <p className="text-sm text-slate-500">{t("common.saving")}</p>
+              <p className="text-sm text-[#5e6270]">{t("common.saving")}</p>
             ) : null}
             {priceSaveError ? (
-              <p role="alert" className="text-sm text-red-700">{priceSaveError}</p>
+              <p role="alert" className="text-sm text-[#dc2626]">{priceSaveError}</p>
             ) : null}
           </div>
 
-          <section className="h-fit space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-            <h2 className="text-lg font-semibold text-slate-900">
+          <section className="h-fit space-y-5 rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
+            <h2 className="text-[17px] font-bold text-[#22252e]">
               {t("customers.customerProfile")}
             </h2>
 
-            <dl className="space-y-4 text-sm">
-              <div className="flex items-start gap-3">
-                <Mail
-                  className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
-                  aria-hidden="true"
-                />
+            <dl className="divide-y divide-[#eef0f5] text-sm">
+              <div className="flex items-start gap-3 py-3 first:pt-0">
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                 <div>
-                  <dt className="text-xs font-medium text-slate-500">{t("common.email")}</dt>
-                  <dd className="text-slate-900">{customer.email}</dd>
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#5e6270]">{t("common.email")}</dt>
+                  <dd className="mt-0.5 font-medium text-[#22252e]">{customer.email}</dd>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <Phone
-                  className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
-                  aria-hidden="true"
-                />
+              <div className="flex items-start gap-3 py-3">
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                 <div>
-                  <dt className="text-xs font-medium text-slate-500">{t("common.phone")}</dt>
-                  <dd className="text-slate-900">{customer.phone}</dd>
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#5e6270]">{t("common.phone")}</dt>
+                  <dd className="mt-0.5 font-medium text-[#22252e]">{customer.phone}</dd>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <MapPin
-                  className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
-                  aria-hidden="true"
-                />
+              <div className="flex items-start gap-3 py-3">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                 <div>
-                  <dt className="text-xs font-medium text-slate-500">
-                    {t("common.address")}
-                  </dt>
-                  <dd className="text-slate-900">{customer.address}</dd>
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#5e6270]">{t("common.address")}</dt>
+                  <dd className="mt-0.5 font-medium text-[#22252e]">{customer.address}</dd>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <Building2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
-                  aria-hidden="true"
-                />
+              <div className="flex items-start gap-3 py-3">
+                <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                 <div>
-                  <dt className="text-xs font-medium text-slate-500">
-                    {t("customers.activityType")}
-                  </dt>
-                  <dd className="text-slate-900">{customer.activityType}</dd>
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#5e6270]">{t("customers.activityType")}</dt>
+                  <dd className="mt-0.5 font-medium text-[#22252e]">{customer.activityType}</dd>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <Receipt
-                  className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
-                  aria-hidden="true"
-                />
+              <div className="flex items-start gap-3 py-3 last:pb-0">
+                <Receipt className="mt-0.5 h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                 <div>
-                  <dt className="text-xs font-medium text-slate-500">
-                    {t("customers.taxCode")}
-                  </dt>
-                  <dd className="text-slate-900">{customer.taxCode}</dd>
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#5e6270]">{t("customers.taxCode")}</dt>
+                  <dd className="mt-0.5 font-medium text-[#22252e]">{customer.taxCode}</dd>
                 </div>
               </div>
             </dl>

@@ -169,7 +169,7 @@ function SectionHeading({
 }) {
   return (
     <div className="mb-6 flex items-start gap-3">
-      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#eff6ff] text-primary">
         {icon}
       </span>
       <div>
@@ -1017,7 +1017,7 @@ export default function PromotionEditor({
           <>
             <Link
               to="/supplier/promotions"
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex h-10 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 text-[13px] font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
             >
               {t("common.cancel")}
             </Link>
@@ -1032,7 +1032,7 @@ export default function PromotionEditor({
                     ? t("promotions.atLeastOneProductRequiredDesc")
                     : undefined
               }
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Save className="h-4 w-4" aria-hidden="true" />
               {isSaving ? t("promotions.savingPromotion") : t("common.save")}
@@ -1049,7 +1049,7 @@ export default function PromotionEditor({
                 <p>{t("promotions.noProductsInCatalogNotice")}</p>
               </div>
             ) : null}
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+            <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
               <SectionHeading
                 icon={<PackagePlus className="h-5 w-5" aria-hidden="true" />}
                 title={t("promotions.mainInformation")}
@@ -1074,14 +1074,14 @@ export default function PromotionEditor({
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
                     placeholder={t("promotions.promotionDescriptionPlaceholder")}
-                    className="block w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 transition hover:border-slate-300 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10"
+                    className="block w-full resize-y rounded-[12px] border border-[#e3e6ec] bg-white px-4 py-3 text-sm text-[#22252e] placeholder:text-slate-400 transition hover:border-slate-300 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10"
                   />
                 </div>
               </div>
             </section>
 
             {isBuyXGetY ? (
-              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+              <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
                 <SectionHeading
                   icon={<Gift className="h-5 w-5" aria-hidden="true" />}
                   title={t("promotions.bxgyRuleTitle")}
@@ -1219,7 +1219,7 @@ export default function PromotionEditor({
                             {newTargetOption.unitType === "Custom selling unit" ? <Input id="promotion-y-option-custom-unit" label={t("products.customUnitName")} value={newTargetOption.customUnit} onChange={(event) => setNewTargetOption((currentOption) => ({ ...currentOption, customUnit: event.target.value }))} placeholder="e.g. 20 L keg or service tray" containerClassName="mt-3" required /> : null}
                             <p className="mt-3 text-xs text-slate-500">{t("promotions.promotionUses")}: <span className="font-semibold text-slate-700">{getPromotionOnlyOptionLabel(newTargetOption)}</span>{newTargetOption.price ? ` — ${formatCurrency(Number(newTargetOption.price))}` : ""}{newTargetOption.compareAtPrice ? <><span className="mx-1.5 text-slate-400">{t("promotions.wasPrice")}</span><span className="text-slate-400 line-through">{formatCurrency(Number(newTargetOption.compareAtPrice))}</span></> : null}<span className="ml-2">{t("promotions.minOrderUnits")}: {newTargetOption.minimumOrderQuantity || "—"}</span></p>
                             {newTargetOptionError ? <p role="alert" className="mt-3 text-sm font-medium text-rose-700">{newTargetOptionError}</p> : null}
-                            <button type="button" onClick={createTargetSellingOption} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-violet-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-violet-700"><Plus className="h-4 w-4" aria-hidden="true" />{t("promotions.createSellingOptionBtn")}</button>
+                            <button type="button" onClick={createTargetSellingOption} className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#6d28d9] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-violet-700"><Plus className="h-4 w-4" aria-hidden="true" />{t("promotions.createSellingOptionBtn")}</button>
                           </div>
                         ) : promotionOnlyTargetOption?.productId === targetProduct.id ? (
                           <div className="rounded-xl border border-violet-200 bg-white p-4">
@@ -1256,7 +1256,7 @@ export default function PromotionEditor({
                 </div>
               </section>
             ) : (
-              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+              <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
                 <SectionHeading
                   icon={<PackagePlus className="h-5 w-5" aria-hidden="true" />}
                   title={t("promotions.discountValue")}
@@ -1295,7 +1295,7 @@ export default function PromotionEditor({
                   <button
                     type="button"
                     onClick={() => openProductSelector("discount")}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-[#f7f8fa] px-5 py-3 text-[13px] font-semibold text-[#22252e] transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
                   >
                     <PackagePlus className="h-4 w-4" aria-hidden="true" />
                     {discountProductIds.length > 0
@@ -1399,7 +1399,7 @@ export default function PromotionEditor({
               </section>
             )}
 
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+            <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
               <SectionHeading
                 icon={<UsersRound className="h-5 w-5" aria-hidden="true" />}
                 title={t("promotions.eligibility")}
@@ -1423,7 +1423,7 @@ export default function PromotionEditor({
                   <button
                     type="button"
                     onClick={openCustomerSelector}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary transition hover:bg-primary/10"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#c7dbfd] bg-[#eff6ff] px-5 py-3 text-[13px] font-semibold text-primary transition hover:bg-primary/10"
                   >
                     <UsersRound className="h-4 w-4" aria-hidden="true" />
                     {eligibleCustomerIds.length > 0
@@ -1434,7 +1434,7 @@ export default function PromotionEditor({
               </div>
             </section>
 
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+            <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
               <SectionHeading
                 icon={<Gift className="h-5 w-5" aria-hidden="true" />}
                 title={t("promotions.promoteOffer")}
@@ -1581,7 +1581,7 @@ export default function PromotionEditor({
           </div>
 
           <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
-            <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <section className="overflow-hidden rounded-[24px] border border-[#e6e8ee] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
               <div className="border-l-4 border-primary bg-primary/5 px-6 py-5 sm:px-7">
                 <div className="flex items-center justify-between gap-4">
                   <div>
@@ -1603,7 +1603,7 @@ export default function PromotionEditor({
                 <button
                   type="button"
                   onClick={() => setIsPreviewOpen(true)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-900/15"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#1d2230] px-5 text-[13px] font-semibold text-white transition hover:bg-[#111521] focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-900/15"
                 >
                   <Eye className="h-4 w-4" aria-hidden="true" />
                   {t("promotions.previewBanner")}
@@ -1720,7 +1720,7 @@ export default function PromotionEditor({
               </dl>
             </section>
 
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+            <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
               <SectionHeading
                 icon={<Power className="h-5 w-5" aria-hidden="true" />}
                 title={t("common.status")}
@@ -1741,7 +1741,7 @@ export default function PromotionEditor({
               </div>
             </section>
 
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+            <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
               <SectionHeading
                 icon={<CalendarDays className="h-5 w-5" aria-hidden="true" />}
                 title={t("promotions.activeDates")}
@@ -1840,7 +1840,7 @@ export default function PromotionEditor({
                 value={productSearch}
                 onChange={(event) => setProductSearch(event.target.value)}
                 placeholder={t("products.searchPlaceholder")}
-                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition hover:border-slate-300 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 dark:border-slate-300 dark:bg-[#f1f5f9] dark:text-slate-900 dark:hover:border-slate-400 dark:placeholder:text-slate-500"
+                className="w-full rounded-full border border-[#e3e6ec] bg-[#f7f8fa] py-2.5 pl-10 pr-4 text-sm text-[#22252e] placeholder:text-[#8a8f9e] transition focus:border-primary focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/15"
               />
             </div>
           </div>
@@ -1902,7 +1902,7 @@ export default function PromotionEditor({
             <button
               type="button"
               onClick={() => setProductSelectionTarget(null)}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex h-10 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 text-[13px] font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
             >
               {t("common.cancel")}
             </button>
@@ -1911,7 +1911,7 @@ export default function PromotionEditor({
               onClick={applyProductSelection}
               disabled={selectedProductIds.length === 0}
               title={selectedProductIds.length === 0 ? t("promotions.atLeastOneProductRequiredDesc") : undefined}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Check className="h-4 w-4" aria-hidden="true" />
               {t("promotions.applySelection")}
@@ -1951,7 +1951,7 @@ export default function PromotionEditor({
                 value={customerSearch}
                 onChange={(event) => setCustomerSearch(event.target.value)}
                 placeholder={t("customers.searchPlaceholder")}
-                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition hover:border-slate-300 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 dark:border-slate-300 dark:bg-[#f1f5f9] dark:text-slate-900 dark:hover:border-slate-400 dark:placeholder:text-slate-500"
+                className="w-full rounded-full border border-[#e3e6ec] bg-[#f7f8fa] py-2.5 pl-10 pr-4 text-sm text-[#22252e] placeholder:text-[#8a8f9e] transition focus:border-primary focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/15"
               />
             </div>
           </div>
@@ -2001,14 +2001,14 @@ export default function PromotionEditor({
             <button
               type="button"
               onClick={() => setIsCustomerSelectorOpen(false)}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex h-10 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 text-[13px] font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
             >
               {t("common.cancel")}
             </button>
             <button
               type="button"
               onClick={applyCustomerSelection}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content transition hover:brightness-95"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content transition hover:brightness-95"
             >
               <Check className="h-4 w-4" aria-hidden="true" />
               {t("promotions.applySelection")}

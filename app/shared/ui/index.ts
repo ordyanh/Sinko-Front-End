@@ -27,3 +27,6 @@ export { default as NotificationToastContainer } from "./notification-toast";
 export { NotificationToastCard } from "./notification-toast";
 export type { NotificationToastContainerProps } from "./notification-toast";
 export { default as ThemeToggle } from "./theme-toggle";
+export { SynkoLogo, SynkoMark } from "./synko-logo";
+export type { SynkoLogoAccent } from "./synko-logo";
+export { default as SettingsTabs } from "./settings-tabs";

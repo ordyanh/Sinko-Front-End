@@ -1,10 +1,9 @@
 import {
   ArrowRight,
   BellRing,
-  CheckCircle2,
   Clock3,
-  PackageCheck,
   Megaphone,
+  MoreHorizontal,
   PackagePlus,
   ShoppingBag,
   Truck,
@@ -14,11 +13,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import {
   getSupplierDashboard,
-  getDailySummary,
   getNotifications,
   formatNotificationTime,
   localizeNotification,
-  type NotificationItemDto,
   type SupplierDashboardDto,
 } from "~/shared/api";
 import {
@@ -28,18 +25,17 @@ import {
   type StoredOrder,
 } from "~/shared/lib/indexed-db";
 import { NOTIFICATION_RECEIVED_EVENT } from "~/shared/api/notification-socket";
-import { useTranslation, getLocalizedOrderStatus } from "~/shared/lib/i18n";
+import { useTranslation } from "~/shared/lib/i18n";
 
 type DashboardNotificationView = {
+  id: string;
   title: string;
   detail: string;
   time: string;
-  tone: string;
+  unread: boolean;
   icon: typeof ShoppingBag;
   href: string;
 };
-
-const defaultNotifications: DashboardNotificationView[] = [];
 
 type OrderCounts = Record<"new" | "inProgress" | "closed", number>;
 
@@ -61,10 +57,90 @@ function countOrdersByStatus(orders: StoredOrder[]): OrderCounts {
       ) {
         counts.closed += 1;
       }
-
       return counts;
     },
     { new: 0, inProgress: 0, closed: 0 },
+  );
+}
+
+/**
+ * Rounded-cap SVG Donut Chart matching Figma 288:443
+ */
+function OrderStatusDonut({
+  counts,
+  total,
+  totalLabel,
+}: {
+  counts: OrderCounts;
+  total: number;
+  totalLabel: string;
+}) {
+  const radius = 82;
+  const strokeWidth = 18;
+  const circumference = 2 * Math.PI * radius;
+
+  const segments = [
+    { key: "new", value: counts.new, color: "#3b82f6" },
+    { key: "inProgress", value: counts.inProgress, color: "#f59e0b" },
+    { key: "closed", value: counts.closed, color: "#22c55e" },
+  ].filter((s) => s.value > 0);
+
+  const gap = segments.length > 1 ? 16 : 0;
+  let offset = 0;
+
+  return (
+    <div className="relative flex h-[200px] w-[200px] shrink-0 items-center justify-center">
+      <svg
+        viewBox="0 0 200 200"
+        className="h-full w-full -rotate-90"
+        role="img"
+        aria-label={`${total} ${totalLabel}`}
+      >
+        {/* Background track */}
+        <circle
+          cx="100"
+          cy="100"
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          className="text-[#eef1f6] dark:text-slate-800"
+        />
+        {total > 0
+          ? segments.map((seg) => {
+              const rawLen = (seg.value / total) * circumference;
+              const dashLen = Math.max(4, rawLen - gap);
+              const dashOffset = -offset;
+              offset += rawLen;
+
+              return (
+                <circle
+                  key={seg.key}
+                  cx="100"
+                  cy="100"
+                  r={radius}
+                  fill="none"
+                  stroke={seg.color}
+                  strokeWidth={strokeWidth}
+                  strokeLinecap="round"
+                  strokeDasharray={`${dashLen} ${circumference}`}
+                  strokeDashoffset={dashOffset}
+                  className="transition-all duration-500"
+                />
+              );
+            })
+          : null}
+      </svg>
+
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span className="text-[36px] font-semibold leading-[42px] tracking-[-0.02em] text-[#22252e] tabular-nums dark:text-white">
+          {total}
+        </span>
+        <span className="mt-0.5 text-[13px] text-[#5e6270] dark:text-slate-400">
+          {totalLabel}
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -75,12 +151,10 @@ export default function SupplierPage() {
     inProgress: 0,
     closed: 0,
   });
-  const [recentOrders, setRecentOrders] = useState<StoredOrder[]>([]);
-  const [totalRevenue, setTotalRevenue] = useState<number>(0);
   const [isLoadingOrders, setIsLoadingOrders] = useState(true);
-  const [notifications, setNotifications] = useState<DashboardNotificationView[]>(defaultNotifications);
+  const [notifications, setNotifications] = useState<DashboardNotificationView[]>([]);
   const [companyName, setCompanyName] = useState<string>("");
-  const [dashboardData, setDashboardData] = useState<SupplierDashboardDto | null>(null);
+  const [, setDashboardData] = useState<SupplierDashboardDto | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
@@ -90,34 +164,23 @@ export default function SupplierPage() {
       if (!user || user.role !== "supplier") return;
       if (user.companyName) setCompanyName(user.companyName);
 
-      // Load orders (fetches backend orders via getSupplierOrders())
       const orders = await getOrdersForSupplier(user.id);
       if (isCurrent) {
         setOrderCounts(countOrdersByStatus(orders));
-        setRecentOrders(orders.slice(0, 6));
-        setTotalRevenue(
-          orders
-            .filter((o) => o.status !== "Cancelled" && o.status !== "Rejected")
-            .reduce(
-              (sum, o) =>
-                sum + o.lines.reduce((lSum, l) => lSum + l.offeredPrice * l.offeredQuantity, 0),
-              0,
-            ),
-        );
       }
 
-      // Try loading real backend notifications
       try {
         const backendNotifs = await getNotifications();
         if (Array.isArray(backendNotifs) && backendNotifs.length > 0 && isCurrent) {
           setNotifications(
-            backendNotifs.slice(0, 5).map((n) => ({
+            backendNotifs.slice(0, 5).map((n, index) => ({
+              id: n.id || `${n.title}-${index}`,
               title: n.title,
               detail: n.message,
-              time: formatNotificationTime(n.createdAt || n.creationDate),
-              tone: n.isRead ? "bg-slate-100 text-slate-700" : "bg-sky-100 text-sky-700",
+              time: formatNotificationTime(n.createdAt || n.creationDate, t),
+              unread: !n.isRead,
               icon: n.title.toLowerCase().includes("order") ? ShoppingBag : BellRing,
-              href: "/supplier/orders",
+              href: n.orderId ? `/supplier/orders/${n.orderId}` : "/supplier/orders",
             })),
           );
         }
@@ -125,7 +188,6 @@ export default function SupplierPage() {
         // fallback
       }
 
-      // Try loading real supplier dashboard stats
       try {
         const db = await getSupplierDashboard();
         if (db && isCurrent) {
@@ -151,48 +213,47 @@ export default function SupplierPage() {
       window.removeEventListener(ORDERS_UPDATED_EVENT, refreshOrderCounts);
       window.removeEventListener(NOTIFICATION_RECEIVED_EVENT, refreshOrderCounts);
     };
-  }, []);
+  }, [t]);
 
-  const orderStates = [
+  const totalOrders =
+    orderCounts.new + orderCounts.inProgress + orderCounts.closed;
+
+  const pct = (value: number) =>
+    totalOrders > 0 ? Math.round((value / totalOrders) * 100) : 0;
+
+  const kpiCards = [
     {
+      key: "new",
       label: t("dashboard.newOrders"),
       value: orderCounts.new,
+      percent: pct(orderCounts.new),
       description: t("dashboard.newOrdersDesc"),
       href: "/supplier/orders?overview=new",
       icon: BellRing,
-      iconClass: "bg-sky-100 text-sky-700",
-      barClass: "bg-sky-500",
+      iconColor: "text-[#2563eb]",
+      dotColor: "bg-[#3b82f6]",
     },
     {
+      key: "inProgress",
       label: t("dashboard.inProgressOrders"),
       value: orderCounts.inProgress,
+      percent: pct(orderCounts.inProgress),
       description: t("dashboard.inProgressOrdersDesc"),
       href: "/supplier/orders?overview=in-progress",
       icon: Clock3,
-      iconClass: "bg-amber-100 text-amber-700",
-      barClass: "bg-amber-400",
+      iconColor: "text-[#b45309]",
+      dotColor: "bg-[#f59e0b]",
     },
     {
+      key: "closed",
       label: t("dashboard.completedOrders"),
       value: orderCounts.closed,
+      percent: pct(orderCounts.closed),
       description: t("dashboard.completedOrdersDesc"),
       href: "/supplier/orders?overview=closed",
       icon: Truck,
-      iconClass: "bg-emerald-100 text-emerald-700",
-      barClass: "bg-emerald-500",
-    },
-    {
-      label: t("orders.total"),
-      value: new Intl.NumberFormat("hy-AM", {
-        style: "currency",
-        currency: "AMD",
-        maximumFractionDigits: 0,
-      }).format(totalRevenue),
-      description: t("dashboard.orderOverview"),
-      href: "/supplier/orders",
-      icon: CheckCircle2,
-      iconClass: "bg-violet-100 text-violet-700",
-      barClass: "bg-violet-500",
+      iconColor: "text-[#15803d]",
+      dotColor: "bg-[#22c55e]",
     },
   ];
 
@@ -202,302 +263,298 @@ export default function SupplierPage() {
       description: t("dashboard.addProductDesc"),
       href: "/supplier/products/new",
       icon: PackagePlus,
-      accent: "bg-sky-50 text-sky-700 ring-sky-100",
+      outerBg: "bg-[#eef4ff] dark:bg-blue-950/35",
+      innerBg: "bg-[#d6e4fd] dark:bg-blue-900/50",
+      sweepBg: "bg-[#2563eb]",
+      titleColor: "text-[#1e3a8a] dark:text-blue-100",
+      descColor: "text-[#1e40af] dark:text-blue-300",
+      iconColor: "text-[#1d4ed8] dark:text-blue-200",
+      arrowColor: "text-[#1e3a8a] dark:text-blue-200",
     },
     {
       label: t("dashboard.addEmployee"),
       description: t("dashboard.addEmployeeDesc"),
       href: "/supplier/employees?create=true",
       icon: UsersRound,
-      accent: "bg-violet-50 text-violet-700 ring-violet-100",
+      outerBg: "bg-[#f5f1fe] dark:bg-violet-950/35",
+      innerBg: "bg-[#e6ddfd] dark:bg-violet-900/50",
+      sweepBg: "bg-[#7c3aed]",
+      titleColor: "text-[#4c1d95] dark:text-violet-100",
+      descColor: "text-[#5b21b6] dark:text-violet-300",
+      iconColor: "text-[#6d28d9] dark:text-violet-200",
+      arrowColor: "text-[#4c1d95] dark:text-violet-200",
     },
     {
       label: t("dashboard.createPromotion"),
       description: t("dashboard.createPromotionDesc"),
       href: "/supplier/promotions/new",
       icon: Megaphone,
-      accent: "bg-amber-50 text-amber-700 ring-amber-100",
+      outerBg: "bg-[#fef6e9] dark:bg-amber-950/35",
+      innerBg: "bg-[#fbe3be] dark:bg-amber-900/50",
+      sweepBg: "bg-[#b45309]",
+      titleColor: "text-[#78350f] dark:text-amber-100",
+      descColor: "text-[#7c3a0b] dark:text-amber-300",
+      iconColor: "text-[#b45309] dark:text-amber-200",
+      arrowColor: "text-[#78350f] dark:text-amber-200",
     },
   ];
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6">
-      <header className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs sm:flex-row sm:items-center sm:p-7">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
-            <span className="h-2 w-2 rounded-full bg-primary" />
-            {t("dashboard.supplierWorkspace")}
-          </div>
-          <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
-            {t("dashboard.goodMorning")}{companyName ? `, ${companyName}` : ""}
+    <div className="space-y-6 pb-4">
+      {/* Main Overview Card (Figma 288:380) */}
+      <section className="rounded-[32px] border border-[#e6e8ee]/70 bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-8 dark:border-slate-800 dark:bg-[#131b2a]">
+        {/* Overview Header */}
+        <header>
+          <h1 className="text-[32px] font-semibold leading-[42px] tracking-[-0.02em] text-[#22252e] sm:text-[36px] sm:leading-[44px] dark:text-white">
+            {t("dashboard.overview", "Overview")}
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
-            {t("dashboard.businessPulse")}
+          <p className="mt-1.5 text-[15px] leading-[22px] text-[#5e6270] dark:text-slate-400">
+            {t("dashboard.goodMorning")}
+            {companyName ? `, ${companyName}` : ""}. {t("dashboard.businessPulse")}
           </p>
-        </div>
+        </header>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            to="/supplier/orders"
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold text-primary-content shadow-xs transition hover:brightness-95"
-          >
-            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-            <span>{t("nav.orders", "Orders")}</span>
-          </Link>
-          <Link
-            to="/supplier/products/new"
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 shadow-2xs transition hover:bg-slate-50"
-          >
-            <PackagePlus className="h-4 w-4 text-primary" aria-hidden="true" />
-            <span>{t("dashboard.addProduct")}</span>
-          </Link>
-        </div>
-      </header>
+        {/* Quick Overview Frosted Gradient Panel (Figma 294:38) */}
+        <div className="relative mt-6 overflow-hidden rounded-[24px] border border-[#e3ebfa] bg-gradient-to-r from-[#f1f6ff] to-[#f8fafc] p-5 sm:p-6 dark:border-slate-800 dark:from-blue-950/35 dark:to-[#182234]">
+          {/* Soft ambient blue glow bottom-left */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 -left-10 h-[280px] w-[280px] rounded-full bg-[#3b82f6]/20 blur-[70px]"
+          />
 
-      <section aria-labelledby="order-overview-heading">
-        <div className="mb-3 flex items-center justify-between gap-4">
-          <h2
-            id="order-overview-heading"
-            className="text-base font-bold text-slate-900"
-          >
-            {t("dashboard.orderOverview")}
-          </h2>
-          <span className="text-xs font-medium text-slate-500">
-            {isLoadingOrders ? t("dashboard.syncingOrders") : t("dashboard.updatedJustNow")}
-          </span>
-        </div>
+          <div className="relative z-10">
+            <h2 className="text-[20px] font-semibold leading-7 text-[#22252e] dark:text-white">
+              {t("dashboard.quickStats", "Quick Overview")}
+            </h2>
+            <p className="mt-0.5 text-[13px] text-[#5e6270] dark:text-slate-400">
+              {t("dashboard.quickOverviewSubtitle", "Your order pipeline at a glance")}
+            </p>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {orderStates.map((state) => {
-            const Icon = state.icon;
-
-            return (
-              <Link
-                key={state.label}
-                to={state.href}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
-              >
-                <span
-                  className={`absolute inset-x-0 top-0 h-1 ${state.barClass}`}
-                />
-                <div className="flex items-start justify-between gap-4">
-                  <span
-                    className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${state.iconClass}`}
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
+              {kpiCards.map((card) => {
+                const Icon = card.icon;
+                return (
+                  <Link
+                    key={card.key}
+                    to={card.href}
+                    className="group flex flex-col gap-1.5 rounded-[20px] border border-white/90 bg-white/75 px-6 py-5 shadow-[0_6px_18px_rgba(15,23,42,0.04)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_26px_rgba(15,23,42,0.07)] dark:border-slate-700/80 dark:bg-[#131b2a]/85 dark:hover:bg-[#131b2a]"
                   >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <ArrowRight
-                    className="mt-2 h-4 w-4 text-slate-300 transition group-hover:translate-x-1 group-hover:text-primary"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="mt-4">
-                  <p className="text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">
-                    {isLoadingOrders ? "—" : state.value}
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-slate-800">
-                    {state.label}
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {state.description}
-                  </p>
-                </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-[40px] font-semibold leading-[48px] tracking-[-0.02em] text-[#22252e] tabular-nums dark:text-white">
+                          {isLoadingOrders ? "—" : card.value}
+                        </span>
+                        <span className="text-sm text-[#5e6270] tabular-nums dark:text-slate-400">
+                          ({card.percent}% {t("dashboard.ofOrders", "of orders")})
+                        </span>
+                      </div>
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-white/90 shadow-2xs dark:bg-slate-800">
+                        <Icon className={`h-5 w-5 ${card.iconColor}`} aria-hidden="true" />
+                      </span>
+                    </div>
+
+                    <p className="mt-1 text-base font-semibold text-[#22252e] dark:text-white">
+                      {card.label}
+                    </p>
+                    <p className="text-[13px] leading-[18px] text-[#5e6270] dark:text-slate-400">
+                      {card.description}
+                    </p>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Lower 2-Column Grid: Order status Donut + Quick Actions Pills (Figma 288:396) */}
+        <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+          {/* Order Status Donut Card (Figma 288:397) */}
+          <div className="flex flex-col justify-between rounded-[24px] border border-[#e6e8ee] bg-white p-6 sm:p-7 dark:border-slate-800 dark:bg-[#131b2a]">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="text-[20px] font-semibold leading-7 text-[#22252e] dark:text-white">
+                {t("dashboard.orderOverview", "Order status")}
+              </h2>
+              <span className="text-[13px] text-[#5e6270] dark:text-slate-400">
+                {isLoadingOrders
+                  ? t("dashboard.syncingOrders")
+                  : t("dashboard.updatedJustNow")}
+              </span>
+            </div>
+
+            <div className="mt-6 flex flex-col items-center gap-8 sm:flex-row sm:gap-10">
+              <OrderStatusDonut
+                counts={orderCounts}
+                total={totalOrders}
+                totalLabel={t("dashboard.ordersTotal", "orders total")}
+              />
+
+              <div className="w-full flex-1 divide-y divide-[#e6e8ee] dark:divide-slate-800">
+                {kpiCards.map((item) => (
+                  <Link
+                    key={`legend-${item.key}`}
+                    to={item.href}
+                    className="group flex items-center gap-3 py-3.5 transition hover:opacity-80"
+                  >
+                    <span
+                      className={`h-3 w-3 shrink-0 rounded-full ${item.dotColor}`}
+                      aria-hidden="true"
+                    />
+                    <span className="flex-1 text-[15px] font-medium text-[#22252e] group-hover:text-primary dark:text-slate-200">
+                      {item.label}
+                    </span>
+                    <span className="text-[18px] font-semibold text-[#22252e] tabular-nums dark:text-white">
+                      {isLoadingOrders ? "—" : item.value}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Actions Card (Figma 288:450) */}
+          <div className="flex flex-col rounded-[24px] border border-[#e6e8ee] bg-white p-6 sm:p-7 dark:border-slate-800 dark:bg-[#131b2a]">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#5e6270] dark:text-slate-400">
+                  {t("dashboard.shortcuts")}
+                </p>
+                <h2 className="mt-1 text-[20px] font-semibold leading-7 text-[#22252e] dark:text-white">
+                  {t("dashboard.quickActions")}
+                </h2>
+              </div>
+              <Link
+                to="/supplier/settings/company-information"
+                aria-label={t("nav.settings")}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e6e8ee] bg-white text-[#5e6270] transition hover:bg-[#f7f8fa] hover:text-[#22252e] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              >
+                <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
               </Link>
-            );
-          })}
+            </div>
+
+            <div className="mt-5 flex flex-col gap-3">
+              {quickActions.map((action) => {
+                const Icon = action.icon;
+                return (
+                  <Link
+                    key={action.label}
+                    to={action.href}
+                    className={`group relative flex w-full items-center overflow-hidden rounded-full transition-colors ${action.outerBg}`}
+                  >
+                    {/* Hover color sweep (Figma Quick action 380ms ease-out) */}
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-0 origin-left scale-x-0 rounded-full transition-transform duration-300 ease-out group-hover:scale-x-100 ${action.sweepBg}`}
+                    />
+                    <div
+                      className={`relative z-10 flex min-w-0 flex-1 items-center gap-3 rounded-full py-2.5 pl-2.5 pr-5 transition-colors duration-300 group-hover:bg-transparent ${action.innerBg}`}
+                    >
+                      <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/80 bg-white/65 transition-colors duration-300 group-hover:border-white/30 group-hover:bg-white/20 dark:border-white/15 dark:bg-white/10">
+                        <Icon
+                          className={`h-5 w-5 transition-colors duration-300 group-hover:text-white ${action.iconColor}`}
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span
+                          className={`block truncate text-[15px] font-bold leading-[22px] transition-colors duration-300 group-hover:text-white ${action.titleColor}`}
+                        >
+                          {action.label}
+                        </span>
+                        <span
+                          className={`block truncate text-[13px] leading-[18px] transition-colors duration-300 group-hover:text-white/90 ${action.descColor}`}
+                        >
+                          {action.description}
+                        </span>
+                      </span>
+                    </div>
+                    <span className="relative z-10 flex w-[52px] shrink-0 items-center justify-center">
+                      <ArrowRight
+                        className={`h-[18px] w-[18px] transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-white ${action.arrowColor}`}
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Actionable Recent Orders Table */}
-      {recentOrders.length > 0 ? (
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
-                {t("dashboard.fulfilmentQueue")}
-              </p>
-              <h2 className="mt-0.5 text-base font-bold text-slate-900">
-                {t("nav.orders", "Recent Orders")}
-              </h2>
-            </div>
+      {/* Recent Notifications Card (Figma 314:370) */}
+      <section
+        className="overflow-hidden rounded-[24px] border border-[#e6e8ee] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)] dark:border-slate-800 dark:bg-[#131b2a]"
+        aria-labelledby="notifications-heading"
+      >
+        <div className="flex items-center justify-between gap-4 px-6 py-5 sm:px-7 sm:py-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5e6270] dark:text-slate-400">
+              {t("dashboard.stayInformed")}
+            </p>
+            <h2
+              id="notifications-heading"
+              className="mt-1 text-[20px] font-semibold leading-7 text-[#22252e] dark:text-white"
+            >
+              {t("dashboard.recentNotifications")}
+            </h2>
+          </div>
+
+          {notifications.length > 0 ? (
             <Link
               to="/supplier/orders"
-              className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+              className="inline-flex items-center rounded-full bg-[#eff6ff] px-3.5 py-1.5 text-xs font-semibold text-[#1d4ed8] transition hover:bg-[#dbeafe] dark:bg-blue-950/60 dark:text-blue-300"
             >
-              <span>{t("common.viewAll", "View all")}</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              {notifications.length} {t("common.details")}
             </Link>
-          </div>
-          <div className="divide-y divide-slate-100">
-            {recentOrders.map((order) => {
-              const total = order.lines.reduce(
-                (sum, l) => sum + l.offeredPrice * l.offeredQuantity,
-                0,
+          ) : null}
+        </div>
+
+        {notifications.length > 0 ? (
+          <ul className="divide-y divide-[#e6e8ee] border-t border-[#e6e8ee] dark:divide-slate-800 dark:border-slate-800">
+            {notifications.map((notification) => {
+              const Icon = notification.icon;
+              const loc = localizeNotification(
+                notification.title,
+                notification.detail,
+                undefined,
+                undefined,
+                t,
               );
-              const isActionNeeded = order.status === "New" || order.status === "Rejected";
               return (
-                <Link
-                  key={order.id}
-                  to={`/supplier/orders/${order.id}`}
-                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition hover:bg-slate-50"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span
-                      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
-                        isActionNeeded
-                          ? "bg-amber-100 text-amber-800"
-                          : "bg-slate-100 text-slate-700"
-                      }`}
-                    >
-                      <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                <li key={notification.id}>
+                  <Link
+                    to={notification.href}
+                    className="group flex items-start gap-3.5 px-6 py-4.5 transition hover:bg-[#f7f8fa] sm:px-7 dark:hover:bg-slate-800/60"
+                  >
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f7f8fa] text-[#3f4451] transition group-hover:bg-[#eff6ff] group-hover:text-[#2563eb] dark:bg-slate-800 dark:text-slate-300">
+                      <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                     </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-slate-900">
-                        {order.orderNum || order.orderNumber || order.id}{" "}
-                        <span className="font-normal text-slate-500">
-                          · {order.horecaName}
-                        </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[15px] font-semibold leading-[22px] text-[#22252e] transition group-hover:text-[#2563eb] dark:text-white dark:group-hover:text-blue-400">
+                        {loc.title}
                       </p>
-                      <p className="text-xs text-slate-500">
-                        {order.lines.length} {t("orders.items", "items")}
+                      <p className="mt-0.5 text-sm leading-5 text-[#5e6270] dark:text-slate-400">
+                        {loc.message}
                       </p>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        isActionNeeded
-                          ? "bg-amber-100 text-amber-800"
-                          : "bg-slate-100 text-slate-700"
-                      }`}
-                    >
-                      {getLocalizedOrderStatus(order.status, t)}
-                    </span>
-                    <span className="min-w-20 text-right text-sm font-bold text-slate-900 tabular-nums">
-                      {new Intl.NumberFormat("hy-AM", {
-                        style: "currency",
-                        currency: "AMD",
-                        maximumFractionDigits: 0,
-                      }).format(total)}
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                  </div>
-                </Link>
+                    {notification.time && notification.time !== "Invalid Date" ? (
+                      <time className="shrink-0 pt-0.5 text-[13px] text-[#5e6270] dark:text-slate-400">
+                        {notification.time}
+                      </time>
+                    ) : null}
+                  </Link>
+                </li>
               );
             })}
+          </ul>
+        ) : (
+          <div className="border-t border-[#e6e8ee] px-7 py-10 text-center dark:border-slate-800">
+            <p className="text-sm text-[#5e6270] dark:text-slate-400">
+              {t("dashboard.noRecentNotifications")}
+            </p>
           </div>
-        </section>
-      ) : null}
-
-      <div className="grid gap-7 pb-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(340px,0.75fr)]">
-        <section
-          className="rounded-2xl border border-slate-200 bg-white shadow-sm"
-          aria-labelledby="notifications-heading"
-        >
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
-                {t("dashboard.stayInformed")}
-              </p>
-              <h2
-                id="notifications-heading"
-                className="mt-1 text-lg font-semibold text-slate-900"
-              >
-                {t("dashboard.recentNotifications")}
-              </h2>
-            </div>
-            {notifications.length > 0 ? (
-              <span className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-primary">
-                {notifications.length} {t("common.details")}
-              </span>
-            ) : null}
-          </div>
-          {notifications.length > 0 ? (
-            <ul className="divide-y divide-slate-100">
-              {notifications.map((notification) => {
-                const Icon = notification.icon;
-                const loc = localizeNotification(notification.title, notification.detail, undefined, undefined, t);
-                return (
-                  <li key={notification.title}>
-                    <Link
-                      to={notification.href}
-                      className="group flex gap-3 px-5 py-4 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
-                    >
-                      <span
-                        className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${notification.tone}`}
-                      >
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-slate-800 group-hover:text-primary">
-                          {loc.title}
-                        </p>
-                        <p className="mt-1 text-sm text-slate-500">
-                          {loc.message}
-                        </p>
-                      </div>
-                      {notification.time && notification.time !== "Invalid Date" ? (
-                        <time className="shrink-0 text-xs font-medium text-slate-400">
-                          {notification.time}
-                        </time>
-                      ) : null}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <div className="p-8 text-center">
-              <p className="text-sm text-slate-500">{t("dashboard.noRecentNotifications")}</p>
-            </div>
-          )}
-        </section>
-
-        <section
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-          aria-labelledby="quick-actions-heading"
-        >
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
-            {t("dashboard.shortcuts")}
-          </p>
-          <h2
-            id="quick-actions-heading"
-            className="mt-1 text-lg font-semibold text-slate-900"
-          >
-            {t("dashboard.quickActions")}
-          </h2>
-          <div className="mt-5 space-y-3">
-            {quickActions.map((action) => {
-              const Icon = action.icon;
-              return (
-                <Link
-                  key={action.label}
-                  to={action.href}
-                  className="group flex items-center gap-3 rounded-xl border border-slate-200 p-3.5 transition hover:border-primary/30 hover:bg-sky-50/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <span
-                    className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ${action.accent}`}
-                  >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-slate-800">
-                      {action.label}
-                    </span>
-                    <span className="mt-0.5 block text-sm text-slate-500">
-                      {action.description}
-                    </span>
-                  </span>
-                  <ArrowRight
-                    className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-primary"
-                    aria-hidden="true"
-                  />
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      </div>
+        )}
+      </section>
     </div>
   );
 }
