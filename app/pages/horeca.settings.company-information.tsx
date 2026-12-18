@@ -152,7 +152,7 @@ export default function HorecaCompanyInformationPage() {
         if (info.deliveryAddresses && Array.isArray(info.deliveryAddresses)) {
           const mapped: StoredDeliveryAddress[] = info.deliveryAddresses.map((da) => ({
             id: da.id,
-            label: da.label ?? "Delivery address",
+            label: da.label || undefined,
             fullAddress: da.fullAddress,
             contactPerson: da.contactPerson ?? "",
             contactPhone: da.contactPhone ?? "",
@@ -167,7 +167,7 @@ export default function HorecaCompanyInformationPage() {
         }
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to load company profile from server.";
+      const msg = err instanceof Error && err.message ? err.message : "__LOAD_COMPANY_ERROR__";
       setCompanyLoadError(msg);
     } finally {
       setIsLoadingCompany(false);
@@ -189,7 +189,7 @@ export default function HorecaCompanyInformationPage() {
       .catch((error) => {
         if (isCurrent) {
           setDeliveryAddressLoadError(
-            error instanceof Error ? error.message : "We couldn't load delivery addresses.",
+            error instanceof Error && error.message ? error.message : "__LOAD_ADDRESSES_ERROR__",
           );
         }
       })
@@ -259,8 +259,9 @@ export default function HorecaCompanyInformationPage() {
           });
         } catch (hvhhErr) {
           showToast({
-            title: "Tax ID request failed",
-            description: hvhhErr instanceof Error ? hvhhErr.message : "Could not submit HVHH change request.",
+            title: t("settings.taxIdRequestFailed"),
+            description:
+              hvhhErr instanceof Error ? hvhhErr.message : t("settings.taxIdRequestFailedDesc"),
             variant: "error",
           });
         }
@@ -273,13 +274,14 @@ export default function HorecaCompanyInformationPage() {
           });
           showToast({
             title: t("settings.emailVerificationSent"),
-            description: `A verification code was sent to ${values.email}. Please verify to confirm the change.`,
+            description: t("settings.emailVerificationSentDesc", { email: values.email }),
             variant: "info",
           });
         } catch (emailErr) {
           showToast({
-            title: "Email change request failed",
-            description: emailErr instanceof Error ? emailErr.message : "Could not send verification code.",
+            title: t("settings.emailChangeFailed"),
+            description:
+              emailErr instanceof Error ? emailErr.message : t("settings.emailChangeFailedDesc"),
             variant: "error",
           });
         }
@@ -291,8 +293,8 @@ export default function HorecaCompanyInformationPage() {
 
       if (result?.status === "pending_approval") {
         showToast({
-          title: "Changes pending approval",
-          description: result.message || "Your edit limit was reached. Changes were submitted for Synko Admin review.",
+          title: t("settings.changesPendingApproval"),
+          description: result.message || t("settings.changesPendingApprovalDesc"),
           variant: "info",
         });
       } else {
@@ -307,7 +309,8 @@ export default function HorecaCompanyInformationPage() {
     } catch (error) {
       showToast({
         title: t("settings.couldNotUpdateCompany"),
-        description: error instanceof Error ? error.message : "Please check your inputs and try again.",
+        description:
+          error instanceof Error ? error.message : t("settings.checkInputsAndRetry"),
         variant: "error",
       });
     }
@@ -359,14 +362,17 @@ export default function HorecaCompanyInformationPage() {
       void loadCompanyData();
 
       showToast({
-        title: editingDeliveryAddress ? "Delivery address updated" : "Delivery address added",
-        description: "Its approval and active status determine whether it is available at checkout.",
+        title: editingDeliveryAddress
+          ? t("settings.deliveryAddressUpdated")
+          : t("settings.deliveryAddressAdded"),
+        description: t("settings.deliveryAddressSavedDesc"),
         variant: "success",
       });
     } catch (error) {
       setDeliveryAddressError("root.serverError", {
         type: "server",
-        message: error instanceof Error ? error.message : "We couldn't save this delivery address.",
+        message:
+          error instanceof Error ? error.message : t("settings.deliveryAddressSaveError"),
       });
     }
   };
@@ -381,16 +387,18 @@ export default function HorecaCompanyInformationPage() {
         ),
       );
       showToast({
-        title: active ? "Delivery address activated" : "Delivery address deactivated",
+        title: active
+          ? t("settings.deliveryAddressActivated")
+          : t("settings.deliveryAddressDeactivated"),
         description: active
-          ? "It can now be selected during checkout."
-          : "It will be hidden from checkout until reactivated.",
+          ? t("settings.deliveryAddressActivatedDesc")
+          : t("settings.deliveryAddressDeactivatedDesc"),
         variant: "success",
       });
     } catch (error) {
       showToast({
-        title: "Couldn't update status",
-        description: error instanceof Error ? error.message : "Try again in a moment.",
+        title: t("settings.couldNotUpdateStatus"),
+        description: error instanceof Error ? error.message : t("settings.tryAgainMoment"),
         variant: "error",
       });
     } finally {
@@ -418,17 +426,17 @@ export default function HorecaCompanyInformationPage() {
             <Button
               type="button"
               variant="secondary"
-              size="sm"
+              size="md"
               onClick={() => void loadCompanyData()}
               disabled={isLoadingCompany}
               className="gap-1.5 sm:w-auto"
             >
-              <RefreshCw className={`h-4 w-4 ${isLoadingCompany ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-4 w-4 shrink-0 ${isLoadingCompany ? "animate-spin" : ""}`} />
               {t("settings.refresh")}
             </Button>
             <Button
               type="button"
-              size="sm"
+              size="md"
               className="gap-2 sm:w-auto"
               onClick={openEditModal}
               disabled={isPurchasingEmployee || isLoadingCompany}
@@ -436,12 +444,12 @@ export default function HorecaCompanyInformationPage() {
             >
               {isPurchasingEmployee ? (
                 <>
-                  <Lock className="h-4 w-4" aria-hidden="true" />
+                  <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {t("settings.editRestricted")}
                 </>
               ) : (
                 <>
-                  <PencilLine className="h-4 w-4" aria-hidden="true" />
+                  <PencilLine className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {t("settings.editDetails")}
                 </>
               )}
@@ -455,7 +463,11 @@ export default function HorecaCompanyInformationPage() {
           <div className="flex items-center justify-between rounded-[20px] border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
             <div className="flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0 text-[#dc2626]" />
-              <span>{companyLoadError}</span>
+              <span>
+                {companyLoadError === "__LOAD_COMPANY_ERROR__"
+                  ? t("settings.loadCompanyError")
+                  : companyLoadError}
+              </span>
             </div>
             <Button type="button" size="sm" variant="secondary" onClick={() => void loadCompanyData()}>
               {t("common.reset")}
@@ -468,7 +480,7 @@ export default function HorecaCompanyInformationPage() {
             <AlertCircle className="h-4 w-4 shrink-0 text-[#d97706]" />
             <span>
               <strong>{t("settings.editLimitReached")}:</strong>{" "}
-              {t("settings.editLimitReachedDesc", undefined, { count: rawCompanyData.updateCount24h })}
+              {t("settings.editLimitReachedDesc", { count: rawCompanyData.updateCount24h })}
             </span>
           </div>
         )}
@@ -489,7 +501,7 @@ export default function HorecaCompanyInformationPage() {
 
             {rawCompanyData?.subscriptionPlan && (
               <span className="rounded-full border border-[#e6e8ee] bg-[#f7f8fa] px-3 py-1 text-xs font-semibold text-[#3f4451]">
-                Plan: {rawCompanyData.subscriptionPlan}
+                {t("common.plan")}: {rawCompanyData.subscriptionPlan}
               </span>
             )}
           </div>
@@ -528,11 +540,11 @@ export default function HorecaCompanyInformationPage() {
             <Button
               type="button"
               variant="secondary"
-              size="sm"
+              size="md"
               className="gap-2 sm:w-auto"
               onClick={() => openDeliveryAddressModal()}
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
               {t("settings.addDeliveryAddress")}
             </Button>
           </div>
@@ -540,7 +552,11 @@ export default function HorecaCompanyInformationPage() {
           {isLoadingDeliveryAddresses ? (
             <p className="mt-6 text-sm text-[#5e6270]">{t("settings.loadingDeliveryAddresses")}</p>
           ) : deliveryAddressLoadError ? (
-            <p className="mt-6 rounded-[16px] bg-[#fef2f2] px-4 py-3 text-sm text-[#dc2626]">{deliveryAddressLoadError}</p>
+            <p className="mt-6 rounded-[16px] bg-[#fef2f2] px-4 py-3 text-sm text-[#dc2626]">
+              {deliveryAddressLoadError === "__LOAD_ADDRESSES_ERROR__"
+                ? t("settings.loadDeliveryAddressesError")
+                : deliveryAddressLoadError}
+            </p>
           ) : deliveryAddresses.length === 0 ? (
             <div className="mt-6 rounded-[20px] border border-dashed border-[#d6dae4] bg-[#f7f8fa] px-5 py-8 text-center">
               <p className="font-bold text-[#22252e]">{t("settings.noDeliveryAddresses")}</p>
@@ -555,7 +571,9 @@ export default function HorecaCompanyInformationPage() {
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-bold text-[#22252e]">{address.label ?? t("settings.deliveryAddresses")}</p>
+                      <p className="font-bold text-[#22252e]">
+                        {address.label || t("settings.defaultDeliveryAddressLabel")}
+                      </p>
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           address.approved
@@ -609,8 +627,8 @@ export default function HorecaCompanyInformationPage() {
                       {changingAddressId === address.id
                         ? t("common.saving")
                         : address.active
-                          ? t("settings.inactive")
-                          : t("settings.active")}
+                          ? t("common.deactivate")
+                          : t("common.activate")}
                     </Button>
                   </div>
                 </li>

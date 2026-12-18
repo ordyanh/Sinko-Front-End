@@ -34,7 +34,7 @@ import { getNotificationTheme, formatNotificationTime } from "~/shared/api/notif
 import LanguageSwitcher from "./language-switcher";
 import ThemeToggle from "./theme-toggle";
 import { SynkoLogo, SynkoMark } from "./synko-logo";
-import { useTranslation } from "~/shared/lib/i18n";
+import { getLocalizedEmployeeRole, useTranslation } from "~/shared/lib/i18n";
 import {
   DashboardHeaderActionsContext,
   type DashboardHeaderActionContent,
@@ -131,7 +131,7 @@ export default function DashboardLayout({
   children,
 }: DashboardLayoutProps) {
   const initials = getInitials(companyName || userName);
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -225,7 +225,7 @@ export default function DashboardLayout({
           id: n.id,
           title: n.title,
           detail: n.message,
-          time: formatNotificationTime(n.createdAt || n.creationDate, t),
+          time: formatNotificationTime(n.createdAt || n.creationDate, t, language),
           icon: Icon,
           accentClassName: n.isRead
             ? "bg-[#f7f8fa] text-[#5e6270]"
@@ -245,7 +245,7 @@ export default function DashboardLayout({
     }
 
     return notifications;
-  }, [notifCenter, notifications, t]);
+  }, [language, notifCenter, notifications, t]);
 
   const [hasDismissedBadge, setHasDismissedBadge] = useState(false);
   const [prevUnreadCount, setPrevUnreadCount] = useState(0);
@@ -325,7 +325,7 @@ export default function DashboardLayout({
         >
           {/* Desktop Floating Icon Rail (Figma 288:302 / 360:1043) */}
           <aside
-            aria-label="Primary navigation"
+            aria-label={t("common.primaryNavigation")}
             className="hidden lg:flex lg:w-[88px] lg:shrink-0 lg:flex-col lg:items-center lg:gap-4 lg:py-6 lg:pl-6"
           >
             {/* Top Circular Logo Mark */}
@@ -413,7 +413,7 @@ export default function DashboardLayout({
                   type="button"
                   onClick={() => setIsMobileMenuOpen(true)}
                   className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#e6e8ee] bg-white text-[#22252e] transition hover:bg-[#f7f8fa] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                  aria-label="Open navigation menu"
+                  aria-label={t("common.openNavigationMenu")}
                 >
                   <Menu size={18} />
                 </button>
@@ -484,7 +484,7 @@ export default function DashboardLayout({
                     <button
                       type="button"
                       onClick={() => setIsUserMenuOpen((prev) => !prev)}
-                      className="flex h-12 cursor-pointer items-center gap-2.5 rounded-full border border-[#e6e8ee] bg-white pl-1.5 pr-3.5 shadow-[0_6px_18px_rgba(15,23,42,0.04)] transition hover:border-primary/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-slate-800 dark:bg-[#131b2a] dark:hover:border-slate-700"
+                      className="flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full border border-[#e6e8ee] bg-white py-1.5 pl-1.5 pr-3.5 shadow-[0_6px_18px_rgba(15,23,42,0.04)] transition hover:border-primary/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-slate-800 dark:bg-[#131b2a] dark:hover:border-slate-700"
                       aria-haspopup="menu"
                       aria-expanded={isUserMenuOpen}
                     >
@@ -499,10 +499,10 @@ export default function DashboardLayout({
                       </span>
                       <span className="flex max-w-[130px] flex-col items-start text-left">
                         <span className="w-full truncate text-sm font-semibold leading-[18px] text-[#22252e] dark:text-white">
-                          {companyName || userName}
+                          {companyName || getLocalizedEmployeeRole(userName, t)}
                         </span>
                         <span className="w-full truncate text-xs leading-4 text-[#5e6270] dark:text-slate-400">
-                          {userName}
+                          {getLocalizedEmployeeRole(userName, t)}
                         </span>
                       </span>
                       <ChevronDown
@@ -518,10 +518,10 @@ export default function DashboardLayout({
                       >
                         <div className="border-b border-[#e6e8ee] px-3 py-2.5 dark:border-slate-800">
                           <p className="truncate text-sm font-semibold text-[#22252e] dark:text-white">
-                            {companyName || userName}
+                            {companyName || getLocalizedEmployeeRole(userName, t)}
                           </p>
                           <p className="truncate text-xs text-[#5e6270] dark:text-slate-400">
-                            {userName}
+                            {getLocalizedEmployeeRole(userName, t)}
                           </p>
                         </div>
                         <NavLink
@@ -575,7 +575,7 @@ export default function DashboardLayout({
 
             {/* Mobile Bottom Quick Navigation Bar */}
             <nav
-              aria-label="Mobile quick navigation"
+              aria-label={t("common.mobileNavigation")}
               className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-around border-t border-[#e6e8ee] bg-white/95 px-2 py-1.5 backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-[#131b2a]/95"
             >
               {mobileBottomLinks.map((item) => {
@@ -627,7 +627,7 @@ export default function DashboardLayout({
                   type="button"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e6e8ee] text-[#5e6270] dark:border-slate-700 dark:text-slate-300"
-                  aria-label="Close navigation menu"
+                  aria-label={t("common.closeNavigationMenu")}
                 >
                   <X size={16} />
                 </button>
@@ -648,7 +648,7 @@ export default function DashboardLayout({
                     {companyName}
                   </p>
                   <p className="truncate text-xs text-[#5e6270] dark:text-slate-400">
-                    {userName}
+                    {getLocalizedEmployeeRole(userName, t)}
                   </p>
                 </div>
 
@@ -706,7 +706,7 @@ export default function DashboardLayout({
                                   ? "text-primary-content/90 hover:bg-white/15"
                                   : "text-[#5e6270] hover:bg-[#eef1f6]"
                               }`}
-                              aria-label={`${isSubmenuExpanded ? "Collapse" : "Expand"} ${item.label} menu`}
+                              aria-label={`${isSubmenuExpanded ? t("common.collapse") : t("common.expand")} ${getNavLabel(item.label, t)}`}
                               aria-expanded={isSubmenuExpanded}
                             >
                               {isSubmenuExpanded ? (

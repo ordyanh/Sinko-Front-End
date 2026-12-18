@@ -31,7 +31,11 @@ import {
 import { getMarketplaceSuppliers } from "~/shared/api";
 import { getLoggedInUser, getOrdersForHoreca, type StoredOrder } from "~/shared/lib/indexed-db";
 import { DashboardPageContent } from "~/shared/ui";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  getLocalizedCategoryName,
+  getLocalizedRegion,
+  useTranslation,
+} from "~/shared/lib/i18n";
 
 type SupplierCardPalette = {
   gradient: string;
@@ -88,6 +92,10 @@ function FeaturedSupplierCard({
   const palette = supplierPalettes[supplier.paletteIndex % supplierPalettes.length];
   const previewProducts = supplierProducts.slice(0, 4);
   const extraCount = Math.max(0, supplierProducts.length - 4);
+  const displayDescription =
+    supplier.description === "Trusted supplier on Synko platform."
+      ? t("suppliers.trustedSupplierDesc")
+      : supplier.description;
 
   return (
     <Link
@@ -112,7 +120,7 @@ function FeaturedSupplierCard({
       </div>
 
       <p className="mt-3 line-clamp-2 text-[12.5px] leading-5 text-[#5e6270]">
-        {supplier.description}
+        {displayDescription}
       </p>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
@@ -121,7 +129,7 @@ function FeaturedSupplierCard({
             key={category}
             className="rounded-full border border-[#e6e8ee] bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-[#3f4451]"
           >
-            {category}
+            {getLocalizedCategoryName(category, t)}
           </span>
         ))}
       </div>
@@ -129,7 +137,7 @@ function FeaturedSupplierCard({
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#5e6270]">
         <span className="inline-flex min-w-0 items-center gap-1 truncate">
           <MapPin className="h-3.5 w-3.5 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
-          <span className="truncate">{supplier.serviceArea}</span>
+          <span className="truncate">{getLocalizedRegion(supplier.serviceArea, t)}</span>
         </span>
         <span className="inline-flex shrink-0 items-center gap-1">
           <Clock3 className="h-3.5 w-3.5 text-[#8a8f9e]" aria-hidden="true" />
@@ -183,7 +191,7 @@ function PopularProductCard({
   inCartQty: number;
   onQuickAdd?: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const firstOption = getMarketplaceSellingOptions(product)[0];
 
   return (
@@ -211,17 +219,17 @@ function PopularProductCard({
           </Link>
         </h3>
         {firstOption ? (
-          <p className="mt-0.5 text-xs text-[#5e6270]">{getMarketplaceOptionLabel(firstOption)}</p>
+          <p className="mt-0.5 text-xs text-[#5e6270]">{getMarketplaceOptionLabel(firstOption, t)}</p>
         ) : null}
 
         <div className="mt-auto pt-3.5">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-[16px] font-extrabold tracking-tight text-[#22252e] tabular-nums">
-              {formatMarketplacePrice(product.price)}
+              {formatMarketplacePrice(product.price, language)}
             </span>
             {firstOption ? (
               <span className="text-[11px] font-medium text-[#5e6270]">
-                {getMarketplaceMinimumOrderLabel(firstOption)}
+                {getMarketplaceMinimumOrderLabel(firstOption, t)}
               </span>
             ) : null}
           </div>
@@ -230,7 +238,7 @@ function PopularProductCard({
             <button
               type="button"
               onClick={onQuickAdd}
-              className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-[13px] font-semibold text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.24)] transition hover:brightness-95 active:scale-[0.99]"
+              className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-center text-[13px] font-semibold leading-[18px] text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.24)] transition hover:brightness-95 active:scale-[0.99]"
             >
               <ShoppingCart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
@@ -345,16 +353,16 @@ export default function HorecaDashboardPage() {
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link
                   to="/horeca/products"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-[13.5px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-center text-[13.5px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95"
                 >
-                  <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                  <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{t("dashboard.browseProducts")}</span>
                 </Link>
                 <Link
                   to="/horeca/suppliers"
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-5 text-[13.5px] font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-5 py-3 text-center text-[13.5px] font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
                 >
-                  <Store className="h-4 w-4 text-[#5e6270]" aria-hidden="true" />
+                  <Store className="h-4 w-4 shrink-0 text-[#5e6270]" aria-hidden="true" />
                   <span>{t("dashboard.viewAllSuppliers")}</span>
                 </Link>
               </div>
@@ -390,12 +398,12 @@ export default function HorecaDashboardPage() {
           </div>
           <Link
             to="/horeca/orders"
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-xs font-semibold text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.25)] transition hover:brightness-95"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 text-center text-xs font-semibold text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.25)] transition hover:brightness-95"
           >
             <span>
               {t("orders.reviewOffers")} ({awaitingConfirmCount})
             </span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
         </section>
       ) : null}
@@ -434,10 +442,10 @@ export default function HorecaDashboardPage() {
               </button>
               <Link
                 to="/horeca/promotions"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-4 text-xs font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
+                className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-4 py-2 text-center text-xs font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
               >
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                {t("dashboard.viewAllOffers")}
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{t("dashboard.viewAllOffers")}</span>
               </Link>
             </div>
           </div>
@@ -474,10 +482,10 @@ export default function HorecaDashboardPage() {
           </div>
           <Link
             to="/horeca/suppliers"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-4 text-xs font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
+            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-4 py-2 text-center text-xs font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
           >
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            {t("dashboard.viewAllSuppliers")}
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{t("dashboard.viewAllSuppliers")}</span>
           </Link>
         </div>
 
@@ -513,10 +521,10 @@ export default function HorecaDashboardPage() {
             </div>
             <Link
               to="/horeca/products"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-4 text-xs font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
+              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-4 py-2 text-center text-xs font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
             >
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              {t("dashboard.browseProducts")}
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{t("dashboard.browseProducts")}</span>
             </Link>
           </div>
 

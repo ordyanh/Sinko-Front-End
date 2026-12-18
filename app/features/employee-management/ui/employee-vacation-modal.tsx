@@ -43,7 +43,7 @@ export default function EmployeeVacationModal({
       isOpen={isOpen}
       size="sm"
       title={t("employees.setVacation")}
-      description={employee ? t("employees.chooseWhenUnavailable").replace("{name}", employee.name) : undefined}
+      description={employee ? t("employees.chooseWhenUnavailable", { name: employee.name }) : undefined}
       onClose={onClose}
     >
       <form className="flex flex-col gap-5" noValidate onSubmit={form.handleSubmit(onSave)}>

@@ -14,7 +14,12 @@ import {
   getSupplierPromotions,
   type StoredSupplierPromotion,
 } from "~/shared/lib/indexed-db";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  formatLocalizedDate,
+  useTranslation,
+  type Language,
+  type TranslateFn,
+} from "~/shared/lib/i18n";
 
 type PromotionType = "FixedPrice" | "Percentage" | "BuyXGetY";
 type PromotionStatus = "Draft" | "Scheduled" | "Active" | "Expired" | "Disabled";
@@ -73,20 +78,14 @@ const statusDotColors: Record<string, string> = {
   Disabled: "bg-[#dc2626]",
 };
 
-function formatDate(date: string, t: (k: string) => string) {
+function formatDate(date: string, t: TranslateFn, language: Language) {
   if (!date || date === "—") return t("promotions.noEndDate");
-  const parsed = new Date(date);
-  if (isNaN(parsed.getTime())) return t("promotions.noEndDate");
-
-  return new Intl.DateTimeFormat("en", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(parsed);
+  const formatted = formatLocalizedDate(date, language);
+  return formatted === "—" ? t("promotions.noEndDate") : formatted;
 }
 
 export default function SupplierPromotionsPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const navigate = useNavigate();
 
   function getPromotionTypeLabel(type: PromotionType): string {
@@ -178,12 +177,12 @@ export default function SupplierPromotionsPage() {
     {
       id: "start-date",
       header: t("promotions.startDate"),
-      cell: (promotion) => formatDate(promotion.startDate, t),
+      cell: (promotion) => formatDate(promotion.startDate, t, language),
     },
     {
       id: "end-date",
       header: t("promotions.validUntil"),
-      cell: (promotion) => formatDate(promotion.endDate, t),
+      cell: (promotion) => formatDate(promotion.endDate, t, language),
     },
     {
       id: "status",
@@ -315,7 +314,7 @@ export default function SupplierPromotionsPage() {
               });
               setPage(1);
             }}
-            className={`inline-flex h-8 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold transition ${
+            className={`inline-flex min-h-8 shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
               isActive
                 ? "border-primary bg-primary text-primary-content shadow-[0_6px_16px_rgba(37,99,235,0.22)]"
                 : "border-[#e6e8ee] bg-white text-[#3f4451] hover:border-[#cfd5e2] hover:bg-[#f7f8fa]"
@@ -353,9 +352,9 @@ export default function SupplierPromotionsPage() {
               setSelectedPromotionType(null);
               setIsTypeModalOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             {t("promotions.createPromotion")}
           </button>
         }
@@ -441,7 +440,7 @@ export default function SupplierPromotionsPage() {
             <button
               type="button"
               onClick={() => setIsTypeModalOpen(false)}
-              className="h-10 rounded-full border border-[#e6e8ee] bg-white px-5 text-sm font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
+              className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 py-2 text-center text-sm font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
             >
               {t("common.cancel")}
             </button>
@@ -449,7 +448,7 @@ export default function SupplierPromotionsPage() {
               type="button"
               onClick={startPromotion}
               disabled={!selectedPromotionType}
-              className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-10 items-center justify-center rounded-full bg-primary px-5 py-2 text-center text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t("common.next")}
             </button>

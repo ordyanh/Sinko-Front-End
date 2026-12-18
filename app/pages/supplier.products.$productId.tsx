@@ -12,7 +12,12 @@ import { useCallback, useEffect, useState } from "react";
 import Input from "~/shared/ui/form/input";
 import Select from "~/shared/ui/form/select";
 import { DashboardHeaderActions, DashboardPageContent } from "~/shared/ui";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  formatLocalizedCurrency,
+  getLocalizedCategoryName,
+  getLocalizedUnitName,
+  useTranslation,
+} from "~/shared/lib/i18n";
 import {
   IndividualPricesSection,
   type IndividualPrice,
@@ -55,14 +60,6 @@ type SellingOptionDraft = {
   companyPrices: IndividualPrice[];
 };
 
-function formatAmd(value: number) {
-  return new Intl.NumberFormat("hy-AM", {
-    style: "currency",
-    currency: "AMD",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
 function isPositiveWholeNumber(value: string) {
   const number = Number(value);
   return Number.isInteger(number) && number > 0;
@@ -83,7 +80,11 @@ function createSellingOption(id: string): SellingOptionDraft {
 }
 
 export default function SupplierProductDetailPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const formatAmd = useCallback(
+    (value: number) => formatLocalizedCurrency(value, language),
+    [language],
+  );
   const { productId } = useParams();
   const navigate = useNavigate();
   const isNewProduct = productId === "new";
@@ -131,7 +132,7 @@ export default function SupplierProductDetailPage() {
         );
         setCategoriesError(null);
         if (!isNewProduct && !product) {
-          setProductError("This product couldn't be found in your catalog.");
+          setProductError("__PRODUCT_NOT_FOUND__");
         } else if (product) {
           setTitle(product.name);
           setDescription(product.description);
@@ -156,7 +157,7 @@ export default function SupplierProductDetailPage() {
         }
       } catch {
         if (!isCurrent) return;
-        setCategoriesError("We couldn't load your supplier categories.");
+        setCategoriesError("__LOAD_CATEGORIES_ERROR__");
       } finally {
         if (isCurrent) {
           setIsLoadingCategories(false);
@@ -212,7 +213,7 @@ export default function SupplierProductDetailPage() {
       setCategoriesError(null);
     } catch (cause) {
       setCategoriesError(
-        cause instanceof Error ? cause.message : "Couldn't add that category.",
+        cause instanceof Error ? cause.message : t("products.addCategoryError"),
       );
     }
   }
@@ -246,9 +247,7 @@ export default function SupplierProductDetailPage() {
         (option.unitType === "Custom selling unit" && !option.customUnit.trim()),
     );
     if (sellingOptions.length === 0 || hasInvalidOption) {
-      setSellingOptionsError(
-        "Each selling option needs a quantity, unit, price, and minimum order. Package units also need a positive whole number of pieces per package. A compare-at price must be higher than the selling price.",
-      );
+      setSellingOptionsError(t("products.sellingOptionsInvalid"));
       return;
     }
 
@@ -279,7 +278,7 @@ export default function SupplierProductDetailPage() {
       });
       navigate("/supplier/products");
     } catch {
-      setProductError("We couldn't save this product. Please try again.");
+      setProductError(t("products.saveProductError"));
     } finally {
       setIsSaving(false);
     }
@@ -328,7 +327,7 @@ export default function SupplierProductDetailPage() {
           <>
             <Link
               to="/supplier/products"
-              className="inline-flex h-10 items-center rounded-full border border-[#e6e8ee] bg-white px-5 text-[13px] font-semibold text-[#3f4451] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 py-2.5 text-center text-[13px] font-semibold text-[#3f4451] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
             >
               {t("common.cancel")}
             </Link>
@@ -336,9 +335,9 @@ export default function SupplierProductDetailPage() {
               type="submit"
               form="product-editor"
               disabled={isSaving}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95 disabled:opacity-50"
             >
-              <Save className="h-4 w-4" aria-hidden="true" />
+              <Save className="h-4 w-4 shrink-0" aria-hidden="true" />
               {isSaving ? t("products.savingProduct") : isNewProduct ? t("dashboard.addProduct") : t("products.saveProduct")}
             </button>
           </>
@@ -357,12 +356,14 @@ export default function SupplierProductDetailPage() {
           </p>
           {productError ? (
             <p role="alert" className="mt-3 rounded-[14px] border border-[#fecaca] bg-[#fef2f2] px-4 py-2.5 text-sm font-medium text-[#dc2626]">
-              {productError}
+              {productError === "__PRODUCT_NOT_FOUND__"
+                ? t("products.notFoundInCatalog")
+                : productError}
             </p>
           ) : null}
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.75fr)]">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">
           <div className="space-y-6">
             <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
               <div className="mb-6">
@@ -393,12 +394,16 @@ export default function SupplierProductDetailPage() {
                   >
                     {categoryOptions.map((category) => (
                       <option key={category.id} value={category.id}>
-                        {category.name}
+                        {getLocalizedCategoryName(category.name, t)}
                       </option>
                     ))}
                   </Select>
                   {categoriesError ? (
-                    <p className="mt-2 text-sm text-[#dc2626]">{categoriesError}</p>
+                    <p className="mt-2 text-sm text-[#dc2626]">
+                      {categoriesError === "__LOAD_CATEGORIES_ERROR__"
+                        ? t("products.loadCategoriesError")
+                        : categoriesError}
+                    </p>
                   ) : isLoadingCategories ? (
                     <p className="mt-2 text-xs text-[#5e6270]">
                       {t("products.loadingCategories")}
@@ -461,12 +466,12 @@ export default function SupplierProductDetailPage() {
                 {sellingOptions.map((option, index) => (
                   <div key={option.id} className="rounded-[20px] border border-[#e6e8ee] bg-[#f7f8fa]/70 p-4.5">
                     <div className="mb-3.5 flex items-center justify-between">
-                      <p className="text-sm font-bold text-[#22252e]">{t("products.sellingOptionTitle", { number: index + 1 })}</p>
+                      <p className="text-sm font-bold text-[#22252e]">{t("products.sellingOptionTitle", { index: index + 1 })}</p>
                       <button
                         type="button"
                         onClick={() => setSellingOptions((currentOptions) => currentOptions.filter((currentOption) => currentOption.id !== option.id))}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#8a8f9e] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
-                        aria-label={t("products.removeSellingOption", { number: index + 1 })}
+                        aria-label={t("products.removeSellingOption", { index: index + 1 })}
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -489,17 +494,22 @@ export default function SupplierProductDetailPage() {
                           ))}
                         </Select>
                       </div>
-                      <Input id={`option-${option.id}-price`} label={`${t("common.price")} (AMD)`} type="number" min="0" step="1" value={option.price} onChange={(event) => updateSellingOption(option.id, { price: event.target.value })} placeholder="0" required disabled={userRole === "SalesManager"} />
+                      <Input id={`option-${option.id}-price`} label={`${t("common.price")} (${t("common.amd")})`} type="number" min="0" step="1" value={option.price} onChange={(event) => updateSellingOption(option.id, { price: event.target.value })} placeholder="0" required disabled={userRole === "SalesManager"} />
                       <Input id={`option-${option.id}-compare-at-price`} label={t("products.compareAtPrice")} type="number" min="0" step="1" value={option.compareAtPrice} onChange={(event) => updateSellingOption(option.id, { compareAtPrice: event.target.value })} placeholder={t("common.optional")} disabled={userRole === "SalesManager"} />
                       <Input id={`option-${option.id}-minimum-order`} label={t("products.minOrderQuantity")} type="number" min="1" step="1" value={option.minimumOrderQuantity} onChange={(event) => updateSellingOption(option.id, { minimumOrderQuantity: event.target.value })} placeholder="1" required />
                     </div>
-                    {option.unitType === "Package" ? <Input id={`option-${option.id}-pieces-per-package`} label={t("products.piecesPerPackage")} type="number" min="1" step="1" inputMode="numeric" value={option.piecesPerPackage} onChange={(event) => updateSellingOption(option.id, { piecesPerPackage: event.target.value })} placeholder="e.g. 12" required error={Boolean(option.piecesPerPackage) && !isPositiveWholeNumber(option.piecesPerPackage)} errorMessage={Boolean(option.piecesPerPackage) && !isPositiveWholeNumber(option.piecesPerPackage) ? "Enter a positive whole number." : undefined} containerClassName="mt-3" /> : null}
-                    {option.unitType === "Custom selling unit" ? <Input id={`option-${option.id}-custom-unit`} label={t("products.customUnitName")} value={option.customUnit} onChange={(event) => updateSellingOption(option.id, { customUnit: event.target.value })} placeholder="e.g. 20 L keg or service tray" containerClassName="mt-3" required /> : null}
+                    {option.unitType === "Package" ? <Input id={`option-${option.id}-pieces-per-package`} label={t("products.piecesPerPackage")} type="number" min="1" step="1" inputMode="numeric" value={option.piecesPerPackage} onChange={(event) => updateSellingOption(option.id, { piecesPerPackage: event.target.value })} placeholder="12" required error={Boolean(option.piecesPerPackage) && !isPositiveWholeNumber(option.piecesPerPackage)} errorMessage={Boolean(option.piecesPerPackage) && !isPositiveWholeNumber(option.piecesPerPackage) ? t("products.positiveWholeNumberError") : undefined} containerClassName="mt-3" /> : null}
+                    {option.unitType === "Custom selling unit" ? <Input id={`option-${option.id}-custom-unit`} label={t("products.customUnitName")} value={option.customUnit} onChange={(event) => updateSellingOption(option.id, { customUnit: event.target.value })} placeholder={t("products.customUnitPlaceholder")} containerClassName="mt-3" required /> : null}
                     <p className="mt-3 text-xs text-[#5e6270]">
                       {t("products.buyersSee")}{" "}
                       <span className="font-semibold text-[#22252e]">
-                        {option.quantity || "—"} {option.unitType === "Custom selling unit" ? option.customUnit || "custom unit" : option.unitType}
-                        {option.unitType === "Package" && option.piecesPerPackage ? ` (${option.piecesPerPackage} pcs)` : ""}
+                        {option.quantity || "—"}{" "}
+                        {option.unitType === "Custom selling unit"
+                          ? option.customUnit || t("products.customUnit")
+                          : getLocalizedUnitName(option.unitType, t)}
+                        {option.unitType === "Package" && option.piecesPerPackage
+                          ? ` (${option.piecesPerPackage} ${t("products.pcsShort")})`
+                          : ""}
                       </span>
                       {option.price ? ` — ${formatAmd(Number(option.price))}` : ""}
                       {option.compareAtPrice ? (
@@ -515,8 +525,8 @@ export default function SupplierProductDetailPage() {
                         <p className="mt-4 text-sm text-[#5e6270]">{t("common.loading")}</p>
                       ) : (
                         <IndividualPricesSection
-                          resourceLabel="Company"
-                          resourceLabelPlural="companies"
+                          resourceLabel={t("common.company")}
+                          resourceLabelPlural={t("common.companies")}
                           title={t("products.companyPricesForOption")}
                           description={t("products.companyPricesForOptionDesc")}
                           variant="embedded"
@@ -524,7 +534,7 @@ export default function SupplierProductDetailPage() {
                           resources={horecaCustomers.map((customer) => ({
                             id: customer.id,
                             label: customer.companyName,
-                            description: "HORECA",
+                            description: "HoReCa",
                             originalPrice: Number(option.price) || 0,
                             imageUrl: "",
                           }))}
@@ -543,9 +553,9 @@ export default function SupplierProductDetailPage() {
               <button
                 type="button"
                 onClick={addSellingOption}
-                className="mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-[#c7dbfd] bg-[#eff6ff] px-4 text-[13px] font-semibold text-primary transition hover:bg-[#dbeafe]"
+                className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#c7dbfd] bg-[#eff6ff] px-4 py-2.5 text-center text-[13px] font-semibold text-primary transition hover:bg-[#dbeafe]"
               >
-                <Plus className="h-4 w-4" aria-hidden="true" />
+                <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {t("products.addSellingOption")}
               </button>
             </section>
@@ -571,14 +581,14 @@ export default function SupplierProductDetailPage() {
                 <div className="relative overflow-hidden rounded-[18px] border border-[#e6e8ee] bg-[#f7f8fa]">
                   <img
                     src={imagePreviewUrl}
-                    alt="Product image preview"
+                    alt={t("products.productMedia")}
                     className="aspect-4/3 w-full object-cover"
                   />
                   <button
                     type="button"
                     onClick={removeImage}
                     className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#dc2626] shadow-[0_4px_12px_rgba(15,23,42,0.12)] transition hover:bg-[#fef2f2]"
-                    aria-label="Remove product image"
+                    aria-label={t("common.delete")}
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -657,9 +667,14 @@ export default function SupplierProductDetailPage() {
                         {title || t("products.productTitlePlaceholder")}
                       </p>
                       <p className="mt-0.5 text-xs font-semibold text-primary tabular-nums">
-                        {sellingOptions[0]?.price ? formatAmd(Number(sellingOptions[0].price)) : "0 ֏"}
+                        {sellingOptions[0]?.price ? formatAmd(Number(sellingOptions[0].price)) : formatAmd(0)}
                         <span className="ml-1 font-normal text-[#5e6270]">
-                          · {sellingOptions[0]?.quantity || "1"} {sellingOptions[0]?.unitType || ""}
+                          · {sellingOptions[0]?.quantity || "1"}{" "}
+                          {sellingOptions[0]?.unitType === "Custom selling unit"
+                            ? sellingOptions[0]?.customUnit || t("products.customUnit")
+                            : sellingOptions[0]?.unitType
+                              ? getLocalizedUnitName(sellingOptions[0].unitType, t)
+                              : ""}
                         </span>
                       </p>
                     </div>

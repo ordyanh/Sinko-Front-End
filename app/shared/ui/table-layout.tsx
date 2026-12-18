@@ -84,7 +84,7 @@ export default function TableLayout<Row>({
   searchValue,
   defaultSearchValue = "",
   onSearchChange,
-  searchPlaceholder = "Search",
+  searchPlaceholder,
   searchFilters = [],
   selectedSearchFilters,
   defaultSelectedSearchFilters,
@@ -114,6 +114,7 @@ export default function TableLayout<Row>({
 }: TableLayoutProps<Row>) {
   const { t } = useTranslation();
   const effectiveEmptyMessage = emptyMessage ?? t("common.noResults");
+  const effectiveSearchPlaceholder = searchPlaceholder ?? t("common.search");
   const [uncontrolledSearchValue, setUncontrolledSearchValue] =
     useState(defaultSearchValue);
   const [uncontrolledPage, setUncontrolledPage] = useState(defaultPage);
@@ -186,7 +187,7 @@ export default function TableLayout<Row>({
               className="min-w-0 flex-1"
               value={currentSearchValue}
               onValueChange={handleSearchChange}
-              placeholder={searchPlaceholder}
+              placeholder={effectiveSearchPlaceholder}
               filters={searchFilters}
               selectedFilters={selectedSearchFilters}
               defaultSelectedFilters={defaultSelectedSearchFilters}
@@ -367,7 +368,7 @@ export default function TableLayout<Row>({
                 </label>
                 <select
                   id="table-page-size"
-                  aria-label="Select number of items per page"
+                  aria-label={t("common.selectItemsPerPage")}
                   value={currentPageSize}
                   onChange={(e) => handlePageSizeChange(Number(e.target.value))}
                   className="rounded-full border border-[#e6e8ee] bg-white px-3 py-1 text-xs font-semibold text-[#22252e] transition hover:border-[#d5d9e2] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"

@@ -96,12 +96,12 @@ export default function ThemeToggle({
         id="theme-dropdown-button"
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-xs font-semibold text-[#22252e] shadow-[0_6px_18px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/20 dark:border-slate-800 dark:bg-[#131b2a] dark:text-slate-200 dark:hover:bg-slate-800"
+        className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 py-2 text-center text-xs font-semibold text-[#22252e] shadow-[0_6px_18px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/20 dark:border-slate-800 dark:bg-[#131b2a] dark:text-slate-200 dark:hover:bg-slate-800"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={t("common.theme", "Theme")}
       >
-        <CurrentIcon className="h-4 w-4 text-[#5e6270] dark:text-slate-400" aria-hidden="true" />
+        <CurrentIcon className="h-4 w-4 shrink-0 text-[#5e6270] dark:text-slate-400" aria-hidden="true" />
         <span className="capitalize">
           {theme === "system"
             ? t("common.themeSystem", "System")

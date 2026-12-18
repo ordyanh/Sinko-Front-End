@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { AlertCircle, CheckCircle2, Info } from "lucide-react";
+import { useTranslation } from "~/shared/lib/i18n";
 
 type ToastVariant = "success" | "error" | "info";
 
@@ -51,6 +52,7 @@ type ToastProviderProps = {
 };
 
 export default function ToastProvider({ children }: ToastProviderProps) {
+  const { t } = useTranslation();
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const timeoutMapRef = useRef<Map<string, number>>(new Map());
 
@@ -136,9 +138,9 @@ export default function ToastProvider({ children }: ToastProviderProps) {
                   type="button"
                   onClick={() => removeToast(toast.id)}
                   className="rounded-lg px-2 py-1 text-xs font-semibold opacity-80 transition hover:opacity-100"
-                  aria-label="Dismiss notification"
+                  aria-label={t("common.dismissNotification")}
                 >
-                  Close
+                  {t("common.close")}
                 </button>
               </div>
             </div>

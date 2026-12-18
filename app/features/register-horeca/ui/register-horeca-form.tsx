@@ -12,7 +12,11 @@ import Button from "~/shared/ui/button";
 import { FieldError, Input, Select } from "~/shared/ui/form";
 import RegistrationCompleteCard from "~/shared/ui/registration-complete-card";
 import { LanguageSwitcher, SynkoLogo, ThemeToggle } from "~/shared/ui";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  getLocalizedActivityType,
+  translateValidationMessage,
+  useTranslation,
+} from "~/shared/lib/i18n";
 import { useFetcher, useNavigate } from "react-router";
 
 type FetcherIntent = "register" | "confirm" | "resend";
@@ -144,7 +148,7 @@ export default function RegisterHorecaForm() {
     const email = registeredEmail.trim();
 
     if (!email) {
-      setSubmitError("Enter an email address before requesting a new code.");
+      setSubmitError(t("settings.resendEmailRequired"));
       return;
     }
 
@@ -220,13 +224,13 @@ export default function RegisterHorecaForm() {
 
             {submitError ? (
               <div className="mb-6 rounded-2xl border border-[#fecaca] bg-[#fef3f2] px-4 py-3 text-sm text-[#b42318]">
-                {submitError}
+                {translateValidationMessage(submitError, t)}
               </div>
             ) : null}
 
             {successMessage ? (
               <div className="mb-6 rounded-2xl border border-[#bbf7d0] bg-[#ecfdf3] px-4 py-3 text-sm text-[#15803d]">
-                {successMessage}
+                {translateValidationMessage(successMessage, t)}
               </div>
             ) : null}
 
@@ -320,7 +324,7 @@ export default function RegisterHorecaForm() {
                       >
                         {horecaActivityOptions.map((option) => (
                           <option key={option.value} value={option.value}>
-                            {option.label}
+                            {getLocalizedActivityType(option.value, t)}
                           </option>
                         ))}
                       </Select>

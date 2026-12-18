@@ -11,7 +11,12 @@ import Button from "~/shared/ui/button";
 import { FieldError, Input, Select } from "~/shared/ui/form";
 import RegistrationCompleteCard from "~/shared/ui/registration-complete-card";
 import { LanguageSwitcher, SynkoLogo, ThemeToggle } from "~/shared/ui";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  getBackendLangId,
+  getLocalizedCategoryName,
+  translateValidationMessage,
+  useTranslation,
+} from "~/shared/lib/i18n";
 import { registerSupplier, resendSupplierCode, verifySupplier } from "~/shared/api/auth";
 import { ApiError } from "~/shared/api/http";
 import { useFetcher, useNavigate } from "react-router";
@@ -21,6 +26,7 @@ type CategoriesLoaderResponse =
   | { ok: false; error: string };
 
 export default function RegisterSupplierForm() {
+  const { t, language } = useTranslation();
   const navigate = useNavigate();
   const categoriesFetcher = useFetcher<CategoriesLoaderResponse>();
   const [registrationComplete, setRegistrationComplete] = useState(false);
@@ -69,11 +75,9 @@ export default function RegisterSupplierForm() {
   ].filter(Boolean).length;
 
   useEffect(() => {
-    if (categoriesFetcher.data || categoriesFetcher.state !== "idle") {
-      return;
-    }
-    categoriesFetcher.load("/api/categories?langId=2");
-  }, []);
+    const langId = getBackendLangId(language);
+    categoriesFetcher.load(`/api/categories?langId=${langId}`);
+  }, [language]);
 
   useEffect(() => {
     if (!categoriesFetcher.data) {
@@ -90,11 +94,9 @@ export default function RegisterSupplierForm() {
     setCategoryOptions(categoriesFetcher.data.categories);
 
     if (categoriesFetcher.data.categories.length === 0) {
-      setCategoriesError(
-        "No categories were returned by the Dictionary service.",
-      );
+      setCategoriesError(t("settings.noCategoriesReturned"));
     }
-  }, [categoriesFetcher.data]);
+  }, [categoriesFetcher.data, t]);
 
   const handleRegister = async (values: SupplierRegistrationValues) => {
     setSubmitError(null);
@@ -111,9 +113,7 @@ export default function RegisterSupplierForm() {
       } else if (err instanceof Error) {
         setSubmitError(err.message);
       } else {
-        setSubmitError(
-          "We could not complete supplier registration. Please try again.",
-        );
+        setSubmitError(t("settings.supplierRegisterError"));
       }
     } finally {
       setIsSubmitting(false);
@@ -151,8 +151,6 @@ export default function RegisterSupplierForm() {
       setIsResending(false);
     }
   };
-
-  const { t } = useTranslation();
 
   return (
     <main
@@ -225,7 +223,7 @@ export default function RegisterSupplierForm() {
 
             {submitError ? (
               <div className="mb-6 rounded-2xl border border-[#fecaca] bg-[#fef3f2] px-4 py-3 text-sm leading-6 text-[#b42318]">
-                {submitError}
+                {translateValidationMessage(submitError, t)}
               </div>
             ) : null}
 
@@ -338,7 +336,7 @@ export default function RegisterSupplierForm() {
                                     }`}
                                   >
                                     <span>{isSelected ? "✓" : "+"}</span>
-                                    <span>{option.name}</span>
+                                    <span>{getLocalizedCategoryName(option.name, t)}</span>
                                   </button>
                                 );
                               })}
@@ -367,7 +365,7 @@ export default function RegisterSupplierForm() {
                           >
                             {categoryOptions.map((option) => (
                               <option key={option.id} value={option.id}>
-                                {option.name}
+                                {getLocalizedCategoryName(option.name, t)}
                               </option>
                             ))}
                           </Select>
@@ -378,7 +376,7 @@ export default function RegisterSupplierForm() {
                   <FieldError message={errors.categoryIds?.message} />
                   {categoriesError ? (
                     <p className="mt-2 text-sm text-[#b42318]">
-                      {categoriesError}
+                      {translateValidationMessage(categoriesError, t)}
                     </p>
                   ) : isLoadingCategories ? (
                     <p className="mt-2 text-sm text-[#5e6270]">

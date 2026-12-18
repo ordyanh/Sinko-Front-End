@@ -8,7 +8,7 @@ import {
   Receipt,
 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { type CustomerOrderStatus } from "~/entities/horeca";
 import { DashboardPageContent } from "~/shared/ui";
 import {
@@ -29,7 +29,15 @@ import {
   type IndividualPrice,
   type IndividualPriceResource,
 } from "~/features/individual-prices";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  formatLocalizedCurrency,
+  formatLocalizedDate,
+  getLocalizedActivityType,
+  getLocalizedOrderStatus,
+  getLocalizedRegion,
+  getLocalizedUnitName,
+  useTranslation,
+} from "~/shared/lib/i18n";
 
 const orderStatusClasses: Record<CustomerOrderStatus, string> = {
   New: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
@@ -41,25 +49,6 @@ const orderStatusClasses: Record<CustomerOrderStatus, string> = {
   Delivered: "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]",
   Cancelled: "border-[#e6e8ee] bg-[#f7f8fa] text-[#5e6270]",
 };
-
-function formatDate(isoDate: string) {
-  if (!isoDate) return "—";
-  const parsed = new Date(isoDate);
-  if (isNaN(parsed.getTime())) return "—";
-  return parsed.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("hy-AM", {
-    style: "currency",
-    currency: "AMD",
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
 
 type SupplierCustomerProfile = {
   id: string;
@@ -86,10 +75,10 @@ function toSupplierCustomerProfile(user: LoggedInUser): SupplierCustomerProfile 
     id: user.id,
     companyName: user.companyName,
     email: user.email,
-    phone: "Not provided",
+    phone: "",
     address: user.address,
     activityType: "HORECA",
-    taxCode: "Not provided",
+    taxCode: "",
     status: "Active",
     totalOrders: 0,
     recentOrders: [],
@@ -101,7 +90,11 @@ function sellingOptionResourceId(productId: string, sellingOptionId: string) {
 }
 
 export default function SupplierCustomerProfilePage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const formatCurrency = useCallback(
+    (amount: number) => formatLocalizedCurrency(amount, language),
+    [language],
+  );
   const { customerId } = useParams();
   const navigate = useNavigate();
   const [customer, setCustomer] = useState<SupplierCustomerProfile | null>();
@@ -145,12 +138,12 @@ export default function SupplierCustomerProfilePage() {
         if (remoteProfile) {
           setCustomer({
             id: remoteProfile.id || remoteProfile.clientId || customerId || "",
-            companyName: remoteProfile.companyName || horecaUser?.companyName || "Client Company",
+            companyName: remoteProfile.companyName || horecaUser?.companyName || "",
             email: remoteProfile.email || horecaUser?.email || "—",
-            phone: remoteProfile.phoneNumber || "Not provided",
+            phone: remoteProfile.phoneNumber || "",
             address: remoteProfile.address || horecaUser?.address || "Yerevan",
             activityType: "HORECA",
-            taxCode: remoteProfile.taxCode || remoteProfile.hvhh || "Not provided",
+            taxCode: remoteProfile.taxCode || remoteProfile.hvhh || "",
             status: "Active",
             totalOrders: remoteProfile.totalOrders ?? customerOrders.length,
             recentOrders: customerOrders.slice(0, 5).map((order) => ({
@@ -213,8 +206,12 @@ export default function SupplierCustomerProfilePage() {
     (product) =>
       product.sellingOptions.map((option) => ({
         id: sellingOptionResourceId(product.id, option.id),
-        label: `${product.name} · ${option.quantity} ${option.unitType}`,
-        description: `Minimum order: ${option.minimumOrderQuantity}`,
+        label: `${product.name} · ${option.quantity} ${
+          option.unitType === "Custom selling unit"
+            ? option.customUnit || t("products.customUnit")
+            : getLocalizedUnitName(option.unitType, t)
+        }`,
+        description: `${t("products.minOrder")}: ${option.minimumOrderQuantity}`,
         originalPrice: option.price,
         imageUrl: product.imageUrl ?? "",
       })),
@@ -275,7 +272,7 @@ export default function SupplierCustomerProfilePage() {
         }),
       );
     } catch {
-      setPriceSaveError("We couldn't save company prices. Please try again.");
+      setPriceSaveError(t("orders.saveCompanyPricesError"));
     } finally {
       setIsSavingPrices(false);
     }
@@ -303,9 +300,9 @@ export default function SupplierCustomerProfilePage() {
           </p>
           <Link
             to="/supplier/customers"
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-5 text-sm font-semibold text-[#22252e] transition hover:bg-[#f7f8fa]"
+            className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-5 py-2.5 text-center text-sm font-semibold text-[#22252e] transition hover:bg-[#f7f8fa]"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
             {t("customers.backToCustomers")}
           </Link>
         </section>
@@ -333,7 +330,7 @@ export default function SupplierCustomerProfilePage() {
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-[26px] font-bold tracking-[-0.02em] text-[#22252e]">
-                {customer.companyName}
+                {customer.companyName || t("suppliers.clientCompany")}
               </h1>
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
@@ -346,12 +343,12 @@ export default function SupplierCustomerProfilePage() {
               </span>
             </div>
             <p className="mt-0.5 text-[13.5px] text-[#5e6270]">
-              HORECA · {customer.totalOrders} {t("customers.totalOrders").toLowerCase()}
+              {getLocalizedActivityType(customer.activityType, t)} · {t("customers.totalOrders")}: {customer.totalOrders}
             </p>
           </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.75fr)]">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">
           <div className="space-y-6">
             <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
               <div className="mb-6 flex items-start justify-between gap-4">
@@ -387,14 +384,14 @@ export default function SupplierCustomerProfilePage() {
                           {order.orderNum || order.id}
                         </Link>
                         <p className="mt-0.5 text-xs text-[#5e6270]">
-                          {formatDate(order.date)} · {order.itemCount} {t("orders.items")}
+                          {formatLocalizedDate(order.date, language)} · {order.itemCount} {t("orders.items")}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
                         <span
                           className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${orderStatusClasses[order.status]}`}
                         >
-                          {order.status}
+                          {getLocalizedOrderStatus(order.status, t)}
                         </span>
                         <span className="text-sm font-bold text-[#22252e] tabular-nums">
                           {formatCurrency(order.total)}
@@ -410,7 +407,7 @@ export default function SupplierCustomerProfilePage() {
                 onClick={() =>
                   navigate(`/supplier/orders?customerId=${customer.id}`)
                 }
-                className="mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-5 text-[13px] font-semibold text-[#22252e] transition hover:bg-[#f7f8fa] sm:w-auto"
+                className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-5 py-2.5 text-center text-[13px] font-semibold text-[#22252e] transition hover:bg-[#f7f8fa] sm:w-auto"
               >
                 {t("suppliers.viewAllOrders")}
               </button>
@@ -422,10 +419,12 @@ export default function SupplierCustomerProfilePage() {
               </p>
             ) : (
               <IndividualPricesSection
-                resourceLabel="Selling option"
-                resourceLabelPlural="selling options"
+                resourceLabel={t("common.sellingOption")}
+                resourceLabelPlural={t("common.sellingOptions")}
                 title={t("common.individualPrices")}
-                description={t("common.overridePriceDesc")}
+                description={t("common.overridePriceDesc", {
+                  target: t("common.sellingOptions"),
+                })}
                 resources={individualPriceResources}
                 initialPrices={customerPrices}
                 resetKey={customer.id}
@@ -459,28 +458,28 @@ export default function SupplierCustomerProfilePage() {
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                 <div>
                   <dt className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#5e6270]">{t("common.phone")}</dt>
-                  <dd className="mt-0.5 font-medium text-[#22252e]">{customer.phone}</dd>
+                  <dd className="mt-0.5 font-medium text-[#22252e]">{customer.phone || t("common.notProvided")}</dd>
                 </div>
               </div>
               <div className="flex items-start gap-3 py-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                 <div>
                   <dt className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#5e6270]">{t("common.address")}</dt>
-                  <dd className="mt-0.5 font-medium text-[#22252e]">{customer.address}</dd>
+                  <dd className="mt-0.5 font-medium text-[#22252e]">{getLocalizedRegion(customer.address, t)}</dd>
                 </div>
               </div>
               <div className="flex items-start gap-3 py-3">
                 <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                 <div>
                   <dt className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#5e6270]">{t("customers.activityType")}</dt>
-                  <dd className="mt-0.5 font-medium text-[#22252e]">{customer.activityType}</dd>
+                  <dd className="mt-0.5 font-medium text-[#22252e]">{getLocalizedActivityType(customer.activityType, t)}</dd>
                 </div>
               </div>
               <div className="flex items-start gap-3 py-3 last:pb-0">
                 <Receipt className="mt-0.5 h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                 <div>
                   <dt className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#5e6270]">{t("customers.taxCode")}</dt>
-                  <dd className="mt-0.5 font-medium text-[#22252e]">{customer.taxCode}</dd>
+                  <dd className="mt-0.5 font-medium text-[#22252e]">{customer.taxCode || t("common.notProvided")}</dd>
                 </div>
               </div>
             </dl>

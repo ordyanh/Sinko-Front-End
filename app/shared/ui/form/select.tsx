@@ -67,7 +67,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
       error,
       multiple,
       creatable = false,
-      createLabel = (nextValue) => `Add \"${nextValue}\"`,
+      createLabel,
       onValueChange,
       value,
       children,
@@ -80,6 +80,8 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
     ref,
   ) => {
     const { t } = useTranslation();
+    const resolvedCreateLabel =
+      createLabel ?? ((nextValue: string) => t("common.addOption", { value: nextValue }));
     const options = parseOptions(children);
     const [query, setQuery] = useState("");
     const normalizedQuery = query.trim();
@@ -214,7 +216,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                 }
                 value={normalizedQuery}
               >
-                {createLabel(normalizedQuery)}
+                {resolvedCreateLabel(normalizedQuery)}
               </Listbox.Option>
             ) : null}
             {visibleOptions.map((option) => (

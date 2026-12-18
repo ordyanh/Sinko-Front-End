@@ -3,11 +3,13 @@ import {
   ArrowRight,
   BadgeCheck,
   ClipboardList,
+  Gift,
   Mail,
   MapPin,
   Package,
   Phone,
   ShoppingCart,
+  Tag,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useOutletContext, useParams } from "react-router";
@@ -15,7 +17,6 @@ import {
   formatAmd,
   formatOrderDate,
   horecaOrderStatusClasses,
-  horecaOrderStatusLabels,
 } from "~/entities/horeca";
 import {
   formatMarketplacePrice,
@@ -35,9 +36,14 @@ import {
   getMarketplaceSuppliers,
   getHorecaOrders as getBackendHorecaOrders,
 } from "~/shared/api";
-import { getVisibleSupplierPromotions, PromotionCard } from "~/entities/promotion";
+import { getLocalizedPromotionType, getVisibleSupplierPromotions } from "~/entities/promotion";
 import { DashboardPageContent, Pagination } from "~/shared/ui";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  getLocalizedCategoryName,
+  getLocalizedOrderStatus,
+  getLocalizedRegion,
+  useTranslation,
+} from "~/shared/lib/i18n";
 
 function DetailLink({
   to,
@@ -58,7 +64,7 @@ function DetailLink({
 }
 
 export default function HorecaSupplierDetailsPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { supplierId = "" } = useParams();
   const outletContext = useOutletContext<
     | {
@@ -117,7 +123,7 @@ export default function HorecaSupplierDetailsPage() {
             ? {
                 id: supplierId,
                 companyName: fromCatalog.supplier || "Supplier",
-                description: `${fromCatalog.supplier || "Supplier"} is available to receive orders.`,
+                description: "",
                 serviceArea: "Yerevan",
               }
             : null;
@@ -172,8 +178,7 @@ export default function HorecaSupplierDetailsPage() {
             accentClassName: "bg-gradient-to-r from-[#e85d86] to-[#f48fb1]",
             categories,
             serviceArea,
-            description:
-              supplierFound.description || `${suppName} is available to receive orders.`,
+            description: supplierFound.description || "",
             contactName: suppContactName,
             phone: suppPhone,
             email: suppEmail,
@@ -257,10 +262,10 @@ export default function HorecaSupplierDetailsPage() {
           <p className="mt-2 text-sm text-[#5e6270]">{t("suppliers.subtitle")}</p>
           <Link
             to="/horeca/suppliers"
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-content transition hover:brightness-95"
+            className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-sm font-semibold text-primary-content transition hover:brightness-95"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {t("suppliers.backToSuppliers")}
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t("suppliers.backToSuppliers")}</span>
           </Link>
         </section>
       </DashboardPageContent>
@@ -288,7 +293,7 @@ export default function HorecaSupplierDetailsPage() {
             <div
               className="grid h-16 w-16 shrink-0 place-items-center rounded-[18px] bg-[#fff3f6] text-xl font-bold tracking-tight text-[#b83259]"
               role="img"
-              aria-label={`${supplier.name} logo`}
+              aria-label={t("common.logoOf", { name: supplier.name })}
             >
               {supplier.initials}
             </div>
@@ -306,7 +311,7 @@ export default function HorecaSupplierDetailsPage() {
                 </span>
               </div>
               <p className="mt-1.5 max-w-xl text-sm leading-6 text-[#5e6270]">
-                {supplier.description}
+                {supplier.description || t("suppliers.availableToReceiveOrders", { name: supplier.name })}
               </p>
               <div className="mt-3.5 flex flex-wrap gap-1.5">
                 {supplier.categories.slice(0, 4).map((category) => (
@@ -314,7 +319,7 @@ export default function HorecaSupplierDetailsPage() {
                     key={category}
                     className="rounded-full bg-[#f2f4f8] px-3 py-1 text-xs font-medium text-[#3f4451]"
                   >
-                    {category}
+                    {getLocalizedCategoryName(category, t)}
                   </span>
                 ))}
                 {supplier.categories.length > 4 ? (
@@ -334,9 +339,9 @@ export default function HorecaSupplierDetailsPage() {
               <div className="min-w-0">
                 <p className="text-[11px] font-medium text-[#5e6270]">{t("suppliers.deliveryArea")}</p>
                 <p className="truncate text-sm font-semibold text-[#22252e]">
-                  {supplier.serviceArea}
+                  {getLocalizedRegion(supplier.serviceArea, t)}
                   {supplier.address && supplier.address !== supplier.serviceArea
-                    ? ` · ${supplier.address}`
+                    ? ` · ${getLocalizedRegion(supplier.address, t)}`
                     : ""}
                 </p>
               </div>
@@ -428,17 +433,19 @@ export default function HorecaSupplierDetailsPage() {
                         </Link>
                       </h3>
                       <p className="mt-0.5 truncate text-xs text-[#5e6270]">
-                        {firstOption ? getMarketplaceOptionLabel(firstOption) : product.unit || "1 piece"}
+                        {firstOption
+                          ? getMarketplaceOptionLabel(firstOption, t)
+                          : product.unit || `1 ${t("products.unitPieceShort")}`}
                       </p>
 
                       <div className="mt-auto pt-3.5">
                         <div className="flex items-baseline justify-between gap-2">
                           <span className="text-[16px] font-extrabold tracking-tight text-[#22252e] tabular-nums">
-                            {formatMarketplacePrice(getMarketplaceProductPrice(product))}
+                            {formatMarketplacePrice(getMarketplaceProductPrice(product), language)}
                           </span>
                           {firstOption ? (
                             <span className="text-[11px] font-medium text-[#5e6270]">
-                              {getMarketplaceMinimumOrderLabel(firstOption)}
+                              {getMarketplaceMinimumOrderLabel(firstOption, t)}
                             </span>
                           ) : null}
                         </div>
@@ -453,7 +460,7 @@ export default function HorecaSupplierDetailsPage() {
                                 inCartQty > 0 ? inCartQty + 1 : firstOption.minimumOrderQuantity,
                               )
                             }
-                            className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-[13px] font-semibold text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.24)] transition hover:brightness-95 active:scale-[0.99]"
+                            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-center text-[13px] font-semibold leading-[18px] text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.24)] transition hover:brightness-95 active:scale-[0.99]"
                           >
                             <ShoppingCart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>
@@ -465,7 +472,7 @@ export default function HorecaSupplierDetailsPage() {
                         ) : (
                           <Link
                             to={`/horeca/products/${product.id}`}
-                            className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-[13px] font-semibold text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.24)] transition hover:brightness-95"
+                            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-center text-[13px] font-semibold leading-[18px] text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.24)] transition hover:brightness-95"
                           >
                             <ShoppingCart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>{t("products.addToCart")}</span>
@@ -507,14 +514,54 @@ export default function HorecaSupplierDetailsPage() {
               <p className="mt-0.5 text-sm text-[#5e6270]">{t("suppliers.reviewSupplierPromotions")}</p>
             </div>
             <span className="rounded-full bg-[#fff3f6] px-3 py-1 text-xs font-semibold text-[#b83259]">
-              {supplierPromotions.length}{" "}
-              {t("suppliers.activeOffersCount", { count: supplierPromotions.length })}
+              {supplierPromotions.length} {t("suppliers.activeOffersCount")}
             </span>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            {supplierPromotions.map((promotion) => (
-              <PromotionCard key={promotion.id} promotion={promotion} />
-            ))}
+            {supplierPromotions.map((promotion) => {
+              const isBxgy = promotion.type === "BuyXGetY";
+              const typeLabel = getLocalizedPromotionType(promotion.type, t);
+              const dateLocale = language === "hy" ? "hy-AM" : language === "ru" ? "ru-RU" : "en-US";
+              const formattedEnd =
+                promotion.endDate && !isNaN(new Date(promotion.endDate).getTime())
+                  ? `${t("promotions.validUntil")} ${new Intl.DateTimeFormat(dateLocale, {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    }).format(new Date(promotion.endDate))}`
+                  : t("promotions.noEndDate");
+
+              return (
+                <Link
+                  key={promotion.id}
+                  to={`/horeca/promotions/${promotion.id}`}
+                  className="group flex items-center gap-4 rounded-[20px] border border-[#e6e8ee] bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.05)] transition duration-200 hover:-translate-y-0.5 hover:border-[#fbd0dd] hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)]"
+                >
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-[#fff3f6] text-primary">
+                    {isBxgy ? (
+                      <Gift className="h-[18px] w-[18px]" aria-hidden="true" />
+                    ) : (
+                      <Tag className="h-[18px] w-[18px]" aria-hidden="true" />
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <span className="inline-flex min-h-[24px] items-center rounded-full bg-[#fff3f6] px-2.5 py-0.5 text-xs font-semibold text-[#b83259]">
+                      {typeLabel}
+                    </span>
+                    <p className="mt-1.5 truncate text-sm font-semibold leading-5 text-[#22252e] group-hover:text-primary">
+                      {promotion.title}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs leading-4 text-[#5e6270]">
+                      {formattedEnd}
+                    </p>
+                  </div>
+                  <ArrowRight
+                    className="h-[18px] w-[18px] shrink-0 text-[#8a8f9e] transition group-hover:translate-x-0.5 group-hover:text-primary"
+                    aria-hidden="true"
+                  />
+                </Link>
+              );
+            })}
           </div>
         </section>
       ) : null}
@@ -526,7 +573,7 @@ export default function HorecaSupplierDetailsPage() {
               {t("suppliers.recentOrders")}
             </p>
             <h2 className="mt-1 break-words text-[20px] font-bold tracking-[-0.02em] text-[#22252e]">
-              {t("suppliers.pastOrdersSupplier", { name: supplier.name })}
+              {t("suppliers.pastOrdersSupplier")}
             </h2>
           </div>
           <DetailLink to={ordersHref}>{t("suppliers.viewAllOrders")}</DetailLink>
@@ -549,7 +596,7 @@ export default function HorecaSupplierDetailsPage() {
                       {order.orderNumber || order.orderNum || order.id}
                     </p>
                     <p className="mt-0.5 text-xs text-[#5e6270]">
-                      {order.placedAt ? formatOrderDate(order.placedAt) : "—"} ·{" "}
+                      {order.placedAt ? formatOrderDate(order.placedAt, language) : "—"} ·{" "}
                       {(order.lines || order.items || []).length} {t("orders.items")}
                     </p>
                   </div>
@@ -561,8 +608,7 @@ export default function HorecaSupplierDetailsPage() {
                       "border-[#e6e8ee] bg-[#f7f8fa] text-[#5e6270]"
                     }`}
                   >
-                    {horecaOrderStatusLabels[order.status as keyof typeof horecaOrderStatusLabels] ??
-                      String(order.status)}
+                    {getLocalizedOrderStatus(String(order.status), t, "horeca")}
                   </span>
                   <span className="text-sm font-bold text-[#22252e] tabular-nums">
                     {formatAmd(
@@ -573,6 +619,7 @@ export default function HorecaSupplierDetailsPage() {
                             (line.offeredQuantity ?? line.quantity ?? line.count ?? 1),
                         0,
                       ),
+                      language,
                     )}
                   </span>
                   <ArrowRight className="h-4 w-4 text-[#8a8f9e] transition group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
@@ -603,10 +650,10 @@ export function ErrorBoundary({ error }: any) {
         <div className="mt-6">
           <Link
             to="/horeca/suppliers"
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-content transition hover:brightness-95"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-sm font-semibold text-primary-content transition hover:brightness-95"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {t("suppliers.backToSuppliers")}
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t("suppliers.backToSuppliers")}</span>
           </Link>
         </div>
       </section>

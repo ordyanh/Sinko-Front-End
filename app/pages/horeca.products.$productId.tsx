@@ -13,13 +13,15 @@ import {
   type MarketplaceSellingOption,
 } from "~/entities/product";
 import {
+  getLocalizedPromotionBenefit,
+  getLocalizedPromotionConditions,
   getPromotionGiftChoices,
   getPromotionalPrice,
   getPromotionsForProduct,
 } from "~/entities/promotion";
 import { getMarketplaceProductById } from "~/shared/api/marketplace";
 import { DashboardPageContent } from "~/shared/ui";
-import { useTranslation } from "~/shared/lib/i18n";
+import { getLocalizedCategoryName, useTranslation } from "~/shared/lib/i18n";
 
 type MarketplaceContext = {
   cartLines: MarketplaceCartLine[];
@@ -33,7 +35,7 @@ type MarketplaceContext = {
 };
 
 export default function HorecaProductDetailPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { productId } = useParams();
   const [searchParams] = useSearchParams();
   const [products, setProducts] = useState<MarketplaceProduct[]>([]);
@@ -104,10 +106,10 @@ export default function HorecaProductDetailPage() {
           {productLoadError ? <p className="mt-2 text-sm text-[#5e6270]">{productLoadError}</p> : null}
           <Link
             to="/horeca/products"
-            className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-content"
+            className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-sm font-semibold text-primary-content"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {t("products.backToProducts")}
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t("products.backToProducts")}</span>
           </Link>
         </div>
       </DashboardPageContent>
@@ -187,7 +189,9 @@ export default function HorecaProductDetailPage() {
 
           <div className="p-6 sm:p-9">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
-              {product.category || t("products.catalogProduct", "Catalog product")}
+              {product.category
+                ? getLocalizedCategoryName(product.category, t)
+                : t("products.catalogProduct", "Catalog product")}
             </p>
 
             <h1 className="mt-2.5 text-[28px] font-bold leading-tight tracking-[-0.025em] text-[#22252e] sm:text-[32px]">
@@ -200,15 +204,15 @@ export default function HorecaProductDetailPage() {
             <div className="mt-6 flex flex-col items-start gap-2 pb-2 min-[420px]:flex-row min-[420px]:items-end min-[420px]:justify-between">
               <div>
                 <p className="whitespace-nowrap text-[28px] font-extrabold tracking-tight text-[#22252e] tabular-nums">
-                  {formatMarketplacePrice(price)}
+                  {formatMarketplacePrice(price, language)}
                 </p>
                 <p className="mt-0.5 text-xs text-[#5e6270]">
-                  {t("products.perUnit", { unit: getMarketplaceOptionLabel(selectedOption) })}
+                  {t("products.perUnit", { unit: getMarketplaceOptionLabel(selectedOption, t) })}
                 </p>
               </div>
               {pricePromotion ? (
                 <span className="rounded-full border border-[#fbd0dd] bg-[#fff3f6] px-3 py-1 text-xs font-bold text-[#b83259]">
-                  {pricePromotion.benefitLabel}
+                  {getLocalizedPromotionBenefit(pricePromotion, t, language)}
                 </span>
               ) : null}
             </div>
@@ -240,15 +244,15 @@ export default function HorecaProductDetailPage() {
                         </span>
                         <span className="min-w-0">
                           <span className="block break-words text-sm font-semibold text-[#22252e]">
-                            {getMarketplaceOptionLabel(option)}
+                            {getMarketplaceOptionLabel(option, t)}
                           </span>
                           <span className="mt-0.5 block text-xs text-[#5e6270]">
-                            {getMarketplaceMinimumOrderLabel(option)}
+                            {getMarketplaceMinimumOrderLabel(option, t)}
                           </span>
                         </span>
                       </span>
                       <span className="shrink-0 whitespace-nowrap text-sm font-bold text-[#22252e] tabular-nums">
-                        {formatMarketplacePrice(optionPrice)}
+                        {formatMarketplacePrice(optionPrice, language)}
                       </span>
                     </button>
                   );
@@ -273,12 +277,11 @@ export default function HorecaProductDetailPage() {
                     {t("products.buyXGetY")}
                   </p>
                   <h2 id="gift-choice-heading" className="mt-0.5 text-lg font-bold tracking-tight text-[#22252e]">
-                    {activeChoicePromotion.benefitLabel}
+                    {getLocalizedPromotionBenefit(activeChoicePromotion, t, language)}
                   </h2>
                   <p className="mt-1 text-sm leading-5 text-[#5b21b6]">
                     {t("products.buyXGetYSubtitle", {
-                      quantity: activeChoicePromotion.buyQuantity,
-                      unit: getMarketplaceOptionLabel(selectedOption),
+                      buy: `${activeChoicePromotion.buyQuantity ?? 1} × ${getMarketplaceOptionLabel(selectedOption, t)}`,
                     })}
                   </p>
                 </div>
@@ -313,6 +316,7 @@ export default function HorecaProductDetailPage() {
                           {getMarketplaceOptionLabel(
                             getMarketplaceSellingOptions(giftProduct).find((option) => option.id === choice.optionId) ??
                               getMarketplaceSellingOptions(giftProduct)[0],
+                            t,
                           )}
                         </span>
                       </span>
@@ -330,7 +334,7 @@ export default function HorecaProductDetailPage() {
           ) : choicePromotion ? (
             <div className="mb-5 rounded-[16px] border border-[#fde68a] bg-[#fffbeb] px-4 py-3 text-sm text-[#92400e]">
               <span className="font-bold">{t("products.giftOffer")}</span>{" "}
-              {choicePromotion.conditions || choicePromotion.benefitLabel}
+              {getLocalizedPromotionConditions(choicePromotion, t)}
             </div>
           ) : null}
 
@@ -338,14 +342,14 @@ export default function HorecaProductDetailPage() {
             <div className="flex items-center justify-between gap-4 sm:justify-start">
               <div>
                 <p className="text-sm font-bold text-[#22252e]">{t("products.quantity")}</p>
-                <p className="mt-0.5 text-xs text-[#5e6270]">{getMarketplaceMinimumOrderLabel(selectedOption)}</p>
+                <p className="mt-0.5 text-xs text-[#5e6270]">{getMarketplaceMinimumOrderLabel(selectedOption, t)}</p>
               </div>
               <div className="inline-flex h-10 items-center rounded-full border border-[#e6e8ee] bg-white px-1 shadow-2xs">
                 <button
                   type="button"
                   onClick={() => setQuantity((current) => Math.max(selectedOption.minimumOrderQuantity, current - 1))}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-full text-primary transition hover:bg-[#fff3f6]"
-                  aria-label="Decrease quantity"
+                  aria-label={t("common.decreaseQuantity")}
                 >
                   <Minus className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -354,7 +358,7 @@ export default function HorecaProductDetailPage() {
                   type="button"
                   onClick={() => setQuantity((current) => current + 1)}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-full text-primary transition hover:bg-[#fff3f6]"
-                  aria-label="Increase quantity"
+                  aria-label={t("common.increaseQuantity")}
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -364,16 +368,16 @@ export default function HorecaProductDetailPage() {
               <div className="text-left sm:text-right">
                 <p className="text-xs font-medium text-[#5e6270]">{t("orders.total", "Total")}</p>
                 <p className="whitespace-nowrap text-[20px] font-extrabold leading-tight text-[#22252e] tabular-nums">
-                  {formatMarketplacePrice(price * quantity)}
+                  {formatMarketplacePrice(price * quantity, language)}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={addToCart}
-                className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-7 text-sm font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-center text-sm font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95"
               >
-                <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-                {isAdded ? t("products.addedToCart") : t("products.addToCart")}
+                <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{isAdded ? t("products.addedToCart") : t("products.addToCart")}</span>
               </button>
             </div>
           </div>

@@ -23,37 +23,42 @@ import {
   getLoggedInUser,
   saveEmployee as saveStoredEmployee,
 } from "~/shared/lib/indexed-db";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  getLocalizedEmployeeRole,
+  getLocalizedRegion,
+  useTranslation,
+  type TranslateFn,
+} from "~/shared/lib/i18n";
 
 type SupplierEmployee = ManagedEmployee;
 
 function getSupplierEmployeeSearchFilters(
   employees: SupplierEmployee[],
-  t: (key: string, fallback?: string) => string,
+  t: TranslateFn,
 ): SearchFilterDefinition[] {
   return [
     {
       id: "status",
-      label: t("employees.status", "Status"),
+      label: t("employees.status"),
       options: Array.from(new Set(employees.map((employee) => employee.status))).map(
         (status) => ({
           value: status,
-          label: status === "Active" ? t("employees.active", status) : t("employees.onVacation", status),
+          label: status === "Active" ? t("employees.active") : t("employees.onVacation"),
         }),
       ),
     },
     {
       id: "location",
-      label: t("employees.location", "Location"),
+      label: t("employees.location"),
       options: Array.from(new Set(employees.map((employee) => employee.location))).map(
-        (location) => ({ value: location, label: location }),
+        (location) => ({ value: location, label: getLocalizedRegion(location, t) }),
       ),
     },
     {
       id: "role",
-      label: t("employees.role", "Role"),
+      label: t("employees.role"),
       options: Array.from(new Set(employees.map((employee) => employee.role))).map(
-        (role) => ({ value: role, label: role }),
+        (role) => ({ value: role, label: getLocalizedEmployeeRole(role, t) }),
       ),
     },
   ];
@@ -93,10 +98,14 @@ export default function SupplierEmployeesPage() {
         id: "role",
         header: t("employees.role"),
         cell: (employee) => (
-          <span className="text-[#3f4451]">{employee.role}</span>
+          <span className="text-[#3f4451]">{getLocalizedEmployeeRole(employee.role, t)}</span>
         ),
       },
-      { id: "location", header: t("common.address"), cell: (employee) => employee.location },
+      {
+        id: "location",
+        header: t("common.address"),
+        cell: (employee) => getLocalizedRegion(employee.location, t),
+      },
       {
         id: "status",
         header: t("employees.status"),
@@ -160,7 +169,9 @@ export default function SupplierEmployeesPage() {
       employee.name,
       employee.email,
       employee.role,
+      getLocalizedEmployeeRole(employee.role, t),
       employee.location,
+      getLocalizedRegion(employee.location, t),
     ]
       .join(" ")
       .toLowerCase()
@@ -206,7 +217,7 @@ export default function SupplierEmployeesPage() {
       (e) => e.email.trim().toLowerCase() === normalizedEmail && e.id !== employeeToEdit?.id,
     );
     if (duplicate) {
-      window.alert("An employee with this email address already exists.");
+      window.alert(t("employees.alreadyExists"));
       return;
     }
 
@@ -236,7 +247,7 @@ export default function SupplierEmployeesPage() {
       setPage(1);
       closeEmployeeModal();
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to save employee.";
+      const message = err instanceof Error ? err.message : t("employees.saveEmployeeError");
       window.alert(message);
     }
   }
@@ -282,9 +293,9 @@ export default function SupplierEmployeesPage() {
           <button
             type="button"
             onClick={() => setIsEmployeeModalOpen(true)}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             {t("employees.addEmployee")}
           </button>
         }

@@ -1,10 +1,14 @@
-import { ArrowRight, Filter, MapPin, Package, Search, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, Filter, MapPin, Package, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useOutletContext } from "react-router";
 import type { MarketplaceProduct } from "~/entities/product";
 import { getMarketplaceSuppliers } from "~/shared/api";
 import { DashboardPageContent, Pagination } from "~/shared/ui";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  getLocalizedCategoryName,
+  getLocalizedRegion,
+  useTranslation,
+} from "~/shared/lib/i18n";
 
 type DirectorySupplier = {
   id: string;
@@ -80,7 +84,7 @@ function SupplierCard({
         <div
           className={`grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-xs font-extrabold tracking-tight shadow-xs ${theme.iconBg}`}
           role="img"
-          aria-label={`${supplier.name} logo`}
+          aria-label={t("common.logoOf", { name: supplier.name })}
         >
           {supplier.initials}
         </div>
@@ -88,10 +92,16 @@ function SupplierCard({
           <h2 className={`truncate text-[15px] font-bold tracking-tight ${theme.accentText}`}>
             {supplier.name}
           </h2>
-          <p className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-xs text-[#5e6270]">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
-            <span className="truncate">{supplier.serviceArea}</span>
-          </p>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803d]">
+              <BadgeCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {t("suppliers.verified")}
+            </span>
+            <span className="inline-flex min-w-0 items-center gap-1 truncate text-xs text-[#5e6270]">
+              <MapPin className="h-3 w-3 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
+              <span className="truncate">{getLocalizedRegion(supplier.serviceArea, t)}</span>
+            </span>
+          </div>
         </div>
       </div>
 
@@ -109,7 +119,7 @@ function SupplierCard({
               key={category}
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${theme.pillBg}`}
             >
-              {category}
+              {getLocalizedCategoryName(category, t)}
             </span>
           ))}
         </div>
@@ -143,9 +153,9 @@ function SupplierCard({
       </div>
 
       <div className="mt-auto pt-4">
-        <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-3.5 text-xs font-semibold text-[#22252e] shadow-[0_2px_6px_rgba(15,23,42,0.04)] transition group-hover:border-primary/40 group-hover:text-primary">
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          {t("suppliers.viewCatalog")}
+        <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#22252e] shadow-[0_2px_6px_rgba(15,23,42,0.04)] transition group-hover:border-primary/40 group-hover:text-primary">
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{t("suppliers.viewCatalog")}</span>
         </span>
       </div>
     </Link>
@@ -282,7 +292,7 @@ export default function HorecaSuppliersPage() {
                   type="button"
                   onClick={() => setSearchQuery("")}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8a8f9e] hover:text-[#22252e]"
-                  aria-label="Clear search query"
+                  aria-label={t("common.clearSearch")}
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -319,13 +329,13 @@ export default function HorecaSuppliersPage() {
                 key={category}
                 type="button"
                 onClick={() => setSelectedCategory(category)}
-                className={`h-8 rounded-full border px-3.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-8 items-center justify-center rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                   isSelected
                     ? "border-primary bg-primary text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.22)]"
                     : "border-[#e6e8ee] bg-white text-[#3f4451] hover:border-[#fbd0dd] hover:bg-[#fff3f6]"
                 }`}
               >
-                {category === "All" ? t("common.all") : category}
+                {category === "All" ? t("common.all") : getLocalizedCategoryName(category, t)}
               </button>
             );
           })}
@@ -380,10 +390,10 @@ export default function HorecaSuppliersPage() {
               setSearchQuery("");
               setSelectedCategory("All");
             }}
-            className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-4 text-xs font-semibold text-[#22252e] transition hover:bg-[#f7f8fa]"
+            className="mt-4 inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-4 py-2 text-xs font-semibold text-[#22252e] transition hover:bg-[#f7f8fa]"
           >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-            {t("common.reset")}
+            <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{t("common.reset")}</span>
           </button>
         </div>
       ) : (

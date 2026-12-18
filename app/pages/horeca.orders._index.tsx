@@ -1,7 +1,7 @@
-import { ClipboardList, X } from "lucide-react";
+import { ClipboardList, Tag, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { useTranslation, getLocalizedOrderStatus } from "~/shared/lib/i18n";
+import { useTranslation, getLocalizedOrderStatus, type TranslateFn } from "~/shared/lib/i18n";
 import {
   formatAmd,
   formatAmdDelta,
@@ -27,18 +27,16 @@ import {
   type SearchFilterValue,
 } from "~/shared/ui";
 
-const statusFilterOptions: Array<{ value: HorecaOrderStatus; label: string }> = (
-  [
-    "Waiting for restaurant confirmation",
-    "New",
-    "Rejected",
-    "Confirmed",
-    "Preparing",
-    "Shipped",
-    "Delivered",
-    "Cancelled",
-  ] as const
-).map((status) => ({ value: status, label: horecaOrderStatusLabels[status] }));
+const statusFilterValues: readonly HorecaOrderStatus[] = [
+  "Waiting for restaurant confirmation",
+  "New",
+  "Rejected",
+  "Confirmed",
+  "Preparing",
+  "Shipped",
+  "Delivered",
+  "Cancelled",
+] as const;
 
 const statusDotColors: Record<string, string> = {
   "Waiting for restaurant confirmation": "bg-[#0284c7]",
@@ -51,7 +49,7 @@ const statusDotColors: Record<string, string> = {
   Cancelled: "bg-[#6b7280]",
 };
 
-function FulfilmentMeter({ status }: { status: HorecaOrderStatus }) {
+function FulfilmentMeter({ status, t }: { status: HorecaOrderStatus; t: TranslateFn }) {
   const currentStep = fulfilmentSteps.indexOf(
     status as (typeof fulfilmentSteps)[number],
   );
@@ -62,7 +60,7 @@ function FulfilmentMeter({ status }: { status: HorecaOrderStatus }) {
     <span
       className="mt-2 flex w-24 gap-1"
       role="img"
-      aria-label={`Step ${currentStep + 1} of ${fulfilmentSteps.length}: ${status}`}
+      aria-label={`${currentStep + 1}/${fulfilmentSteps.length}: ${getLocalizedOrderStatus(status, t, "horeca")}`}
     >
       {fulfilmentSteps.map((step, index) => (
         <span
@@ -81,7 +79,7 @@ function FulfilmentMeter({ status }: { status: HorecaOrderStatus }) {
 }
 
 export default function HorecaOrdersPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [searchParams] = useSearchParams();
   const [searchValue, setSearchValue] = useState("");
   const [selectedFilters, setSelectedFilters] = useState<SearchFilterValue[]>([]);
@@ -89,6 +87,15 @@ export default function HorecaOrdersPage() {
   const [pageSize, setPageSize] = useState(10);
   const [orders, setOrders] = useState<HorecaOrder[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(true);
+
+  const statusFilterOptions = useMemo(
+    () =>
+      statusFilterValues.map((status) => ({
+        value: status,
+        label: getLocalizedOrderStatus(status, t, "horeca"),
+      })),
+    [t],
+  );
 
   const columns: TableColumn<HorecaOrder>[] = useMemo(
     () => [
@@ -101,7 +108,7 @@ export default function HorecaOrdersPage() {
               {order.orderNumber || order.orderNum || order.id}
             </span>
             <p className="mt-0.5 text-xs text-[#5e6270]">
-              {t("orders.placedAtDate", "Placed")} {formatOrderDate(order.placedAt)}
+              {t("orders.placedAtDate")} {formatOrderDate(order.placedAt, language)}
             </p>
           </div>
         ),
@@ -127,7 +134,7 @@ export default function HorecaOrdersPage() {
               <span className="font-medium text-[#22252e] tabular-nums">{order.lines.length}</span>
               {shortLineCount > 0 ? (
                 <p className="mt-0.5 text-xs font-semibold text-[#b83259]">
-                  {shortLineCount} {t("orders.shortCount", "short")}
+                  {shortLineCount} {t("orders.shortCount")}
                 </p>
               ) : null}
             </div>
@@ -137,7 +144,7 @@ export default function HorecaOrdersPage() {
       {
         id: "delivery",
         header: t("orders.date"),
-        cell: (order) => formatOrderDate(order.deliveryDate),
+        cell: (order) => formatOrderDate(order.deliveryDate, language),
       },
       {
         id: "status",
@@ -147,9 +154,9 @@ export default function HorecaOrdersPage() {
             <span
               className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${horecaOrderStatusClasses[order.status]}`}
             >
-              {getLocalizedOrderStatus(order.status, t)}
+              {getLocalizedOrderStatus(order.status, t, "horeca")}
             </span>
-            <FulfilmentMeter status={order.status} />
+            <FulfilmentMeter status={order.status} t={t} />
           </div>
         ),
       },
@@ -176,11 +183,11 @@ export default function HorecaOrdersPage() {
           return (
             <div>
               <p className="font-bold text-[#22252e] tabular-nums">
-                {formatAmd(offeredTotal)}
+                {formatAmd(offeredTotal, language)}
               </p>
               {hasOffer && delta !== 0 ? (
                 <p className={`mt-0.5 text-xs font-medium tabular-nums ${offerToneClasses[tone]}`}>
-                  {formatAmdDelta(delta)} {t("orders.vsRequested", "vs requested")}
+                  {formatAmdDelta(delta, language)} {t("orders.vsRequested")}
                 </p>
               ) : null}
             </div>
@@ -188,7 +195,7 @@ export default function HorecaOrdersPage() {
         },
       },
     ],
-    [t],
+    [t, language],
   );
 
   useEffect(() => {
@@ -256,7 +263,7 @@ export default function HorecaOrdersPage() {
       { id: "All", label: t("common.all", "All"), count: orders.length },
       {
         id: "Waiting for restaurant confirmation",
-        label: horecaOrderStatusLabels["Waiting for restaurant confirmation"],
+        label: getLocalizedOrderStatus("Waiting for restaurant confirmation", t, "horeca"),
         count: countBy(["Waiting for restaurant confirmation"]),
         highlight: true,
       },
@@ -301,6 +308,7 @@ export default function HorecaOrdersPage() {
       order.supplierName,
       order.supplierContactName,
       horecaOrderStatusLabels[order.status],
+      getLocalizedOrderStatus(order.status, t, "horeca"),
     ]
       .join(" ")
       .toLowerCase()
@@ -353,7 +361,7 @@ export default function HorecaOrdersPage() {
             key={tab.id}
             type="button"
             onClick={() => selectStatusTab(tab.id)}
-            className={`inline-flex h-8 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold transition ${
+            className={`inline-flex min-h-8 shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
               isActive
                 ? "border-primary bg-primary text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.22)]"
                 : tab.highlight && tab.count > 0
@@ -392,30 +400,42 @@ export default function HorecaOrdersPage() {
           awaitingReviewCount > 0 || isReviewFilterOn ? (
             <div
               role="status"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#fbd0dd] bg-[#fff3f6] px-5 py-3.5 text-sm text-[#22252e]"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[#fbd0dd] bg-[#fff3f6] px-5 py-4 text-sm text-[#22252e]"
             >
-              <span>
-                <span className="font-bold text-[#b83259] tabular-nums">{awaitingReviewCount}</span>{" "}
-                {t("orders.offersNeedReview", "offers need your review before the supplier can prepare them.")}
-              </span>
-              {isReviewFilterOn ? (
-                <button
-                  type="button"
-                  onClick={clearReviewOrdersFilter}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-3.5 text-xs font-semibold text-[#22252e] transition hover:bg-[#f7f8fa]"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t("orders.showAllOrders", "Show all orders")}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={showReviewOrders}
-                  className="h-8 rounded-full bg-primary px-4 text-xs font-semibold text-primary-content shadow-[0_6px_14px_rgba(232,93,134,0.25)] transition hover:brightness-95"
-                >
-                  {t("orders.reviewOffers", "Review offers")}
-                </button>
-              )}
+              <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-white text-primary shadow-2xs">
+                  <Tag className="h-[18px] w-[18px]" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-semibold leading-5 text-[#22252e]">
+                    <span className="font-bold text-[#b83259] tabular-nums">{awaitingReviewCount}</span>{" "}
+                    {t("orders.offersNeedReview", "offers need your review before the supplier can prepare them.")}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-4 text-[#5e6270]">
+                    {t("orders.openOrderToReviewOffer")}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {isReviewFilterOn ? (
+                  <button
+                    type="button"
+                    onClick={clearReviewOrdersFilter}
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-5 py-2.5 text-center text-[13px] font-semibold leading-[18px] text-[#22252e] transition hover:bg-[#f7f8fa]"
+                  >
+                    <X className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{t("orders.showAllOrders", "Show all orders")}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={showReviewOrders}
+                    className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold leading-[18px] text-primary-content shadow-[0_6px_14px_rgba(232,93,134,0.25)] transition hover:brightness-95"
+                  >
+                    {t("orders.reviewOffers", "Review offers")}
+                  </button>
+                )}
+              </div>
             </div>
           ) : undefined
         }

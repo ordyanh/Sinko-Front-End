@@ -2,7 +2,7 @@ import { MailCheck, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router";
 import Button from "~/shared/ui/button";
-import { useTranslation } from "~/shared/lib/i18n";
+import { translateValidationMessage, useTranslation } from "~/shared/lib/i18n";
 
 type RegistrationCompleteCardProps = {
   eyebrow: string;
@@ -137,13 +137,13 @@ export default function RegistrationCompleteCard({
 
           {error ? (
             <div role="alert" className="rounded-2xl border border-[#fecaca] bg-[#fef3f2] px-4 py-3 text-sm text-[#b42318]">
-              {error}
+              {translateValidationMessage(error, t)}
             </div>
           ) : null}
 
           {successMessage ? (
             <div className="rounded-2xl border border-[#bbf7d0] bg-[#ecfdf3] px-4 py-3 text-sm text-[#15803d]">
-              {successMessage}
+              {translateValidationMessage(successMessage, t)}
             </div>
           ) : null}
 

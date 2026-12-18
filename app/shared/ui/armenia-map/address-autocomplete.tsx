@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { MapPin, Loader2, X } from "lucide-react";
-import { useTranslation } from "~/shared/lib/i18n";
+import { translateValidationMessage, useTranslation } from "~/shared/lib/i18n";
 import type { Coordinates, SearchResult } from "./index";
 
 export type AddressAutocompleteProps = {
@@ -196,7 +196,7 @@ export default function AddressAutocomplete({
                 setIsOpen(false);
               }}
               className="synko-input-icon-btn p-1 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-slate-200/60"
-              aria-label="Clear"
+              aria-label={t("common.clear")}
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -209,7 +209,9 @@ export default function AddressAutocomplete({
       )}
 
       {errorMessage && (
-        <p className="text-xs font-medium text-red-600 dark:text-red-400 mt-0.5">{errorMessage}</p>
+        <p className="text-xs font-medium text-red-600 dark:text-red-400 mt-0.5">
+          {translateValidationMessage(errorMessage, t)}
+        </p>
       )}
 
       {/* Floating Suggestions Dropdown */}

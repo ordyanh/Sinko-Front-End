@@ -22,13 +22,18 @@ import {
   getLoggedInUser,
   saveEmployee as saveStoredEmployee,
 } from "~/shared/lib/indexed-db";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  getLocalizedEmployeeRole,
+  getLocalizedRegion,
+  useTranslation,
+  type TranslateFn,
+} from "~/shared/lib/i18n";
 
 type HorecaEmployee = ManagedEmployee;
 
 function getHorecaEmployeeSearchFilters(
   employees: HorecaEmployee[],
-  t: (key: string, fallback?: string) => string,
+  t: TranslateFn,
 ): SearchFilterDefinition[] {
   return [
     {
@@ -45,14 +50,14 @@ function getHorecaEmployeeSearchFilters(
       id: "location",
       label: t("employees.location", "Location"),
       options: Array.from(new Set(employees.map((employee) => employee.location))).map(
-        (location) => ({ value: location, label: location }),
+        (location) => ({ value: location, label: getLocalizedRegion(location, t) }),
       ),
     },
     {
       id: "role",
       label: t("employees.role", "Role"),
       options: Array.from(new Set(employees.map((employee) => employee.role))).map(
-        (role) => ({ value: role, label: role }),
+        (role) => ({ value: role, label: getLocalizedEmployeeRole(role, t) }),
       ),
     },
   ];
@@ -88,7 +93,7 @@ export default function HorecaEmployeesPage() {
         header: t("employees.role"),
         cell: (employee) => (
           <span className="inline-flex rounded-full border border-[#fbd0dd] bg-[#fff3f6] px-3 py-1 text-xs font-semibold text-[#b83259]">
-            {employee.role}
+            {getLocalizedEmployeeRole(employee.role, t)}
           </span>
         ),
       },
@@ -193,7 +198,7 @@ export default function HorecaEmployeesPage() {
       (e) => e.email.trim().toLowerCase() === normalizedEmail && e.id !== employeeToEdit?.id,
     );
     if (duplicate) {
-      window.alert("An employee with this email address already exists.");
+      window.alert(t("employees.alreadyExists"));
       return;
     }
 
@@ -223,7 +228,7 @@ export default function HorecaEmployeesPage() {
       setPage(1);
       closeEmployeeModal();
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to save employee.";
+      const message = err instanceof Error ? err.message : t("employees.saveEmployeeError");
       window.alert(message);
     }
   }
@@ -269,10 +274,10 @@ export default function HorecaEmployeesPage() {
           <button
             type="button"
             onClick={() => setIsEmployeeModalOpen(true)}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            {t("employees.addEmployee")}
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t("employees.addEmployee")}</span>
           </button>
         }
         searchValue={searchValue}

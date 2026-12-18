@@ -29,7 +29,13 @@ import {
 } from "~/entities/promotion";
 import { DashboardHeaderActions, DashboardPageContent } from "~/shared/ui";
 import { useToast } from "~/shared/ui/toast";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  formatLocalizedCurrency,
+  getLocalizedActivityType,
+  getLocalizedUnitName,
+  useTranslation,
+  type TranslateFn,
+} from "~/shared/lib/i18n";
 import {
   createSupplierPromotionId,
   getLoggedInUser,
@@ -66,6 +72,10 @@ type SupplierProduct = {
 type SellingOption = {
   id: string;
   label: string;
+  quantity?: number;
+  unitType?: string;
+  piecesPerPackage?: number;
+  customUnit?: string;
   price: number;
   minimumOrderQuantity: number;
 };
@@ -138,24 +148,34 @@ function isPositiveWholeNumber(value: string) {
   return Number.isInteger(number) && number > 0;
 }
 
-function getPromotionOnlyOptionLabel(option: PromotionOnlySellingOption) {
-  const unit = option.unitType === "Custom selling unit"
-    ? option.customUnit || "custom unit"
-    : option.unitType;
-  const pieces = option.unitType === "Package" && option.piecesPerPackage
-    ? ` (${option.piecesPerPackage} pcs)`
-    : "";
+function getPromotionOnlyOptionLabel(
+  option: PromotionOnlySellingOption,
+  t: TranslateFn,
+) {
+  const unit =
+    option.unitType === "Custom selling unit"
+      ? option.customUnit || t("products.customUnit")
+      : getLocalizedUnitName(option.unitType, t);
+  const pieces =
+    option.unitType === "Package" && option.piecesPerPackage
+      ? ` (${option.piecesPerPackage} ${t("products.pcsShort")})`
+      : "";
   return `${option.quantity || "—"} ${unit}${pieces}`;
 }
 
-const supplierProducts: SupplierProduct[] = [];
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("hy-AM", {
-    style: "currency",
-    currency: "AMD",
-    maximumFractionDigits: 0,
-  }).format(amount);
+function formatCatalogOptionLabel(option: SellingOption, t: TranslateFn): string {
+  if (option.unitType) {
+    const unit =
+      option.unitType === "Custom selling unit"
+        ? option.customUnit?.trim() || t("products.customUnit")
+        : option.customUnit?.trim() || getLocalizedUnitName(option.unitType, t);
+    const pieces =
+      option.unitType === "Package" && option.piecesPerPackage
+        ? ` (${option.piecesPerPackage} ${t("products.pcsShort")})`
+        : "";
+    return `${option.quantity ?? "—"} ${unit}${pieces}`;
+  }
+  return option.label;
 }
 
 function SectionHeading({
@@ -188,7 +208,8 @@ export default function PromotionEditor({
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { showToast } = useToast();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const formatCurrency = (amount: number) => formatLocalizedCurrency(amount, language);
   const showToastRef = useRef(showToast);
   showToastRef.current = showToast;
   const tRef = useRef(t);
@@ -210,7 +231,7 @@ export default function PromotionEditor({
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingStatus, setIsSavingStatus] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const [supplierName, setSupplierName] = useState(t("promotions.yourCompany"));
+  const [supplierName, setSupplierName] = useState("");
   const visualUploadInputRef = useRef<HTMLInputElement>(null);
   const [isBuyXGetY, setIsBuyXGetY] = useState(isEditing
     ? promotionId === "PROMO-1003"
@@ -315,7 +336,7 @@ export default function PromotionEditor({
   const targetOption = promotionOnlyTargetOption?.productId === targetProductId
     ? {
         id: promotionOnlyTargetOption.id,
-        label: getPromotionOnlyOptionLabel(promotionOnlyTargetOption),
+        label: getPromotionOnlyOptionLabel(promotionOnlyTargetOption, t),
         price: Number(promotionOnlyTargetOption.price),
         minimumOrderQuantity: Number(promotionOnlyTargetOption.minimumOrderQuantity),
       }
@@ -360,7 +381,7 @@ export default function PromotionEditor({
   // saved ID and is never passed to the IndexedDB-backed mock.
   const previewPromotion: MarketplacePromotion = {
     id: "promotion-preview",
-    supplierName,
+    supplierName: supplierName || t("promotions.yourCompany"),
     title: name.trim() || t("promotions.untitledPromotion"),
     description: description.trim(),
     type: previewPromotionType,
@@ -414,21 +435,25 @@ export default function PromotionEditor({
       setAvailableCustomers(
         clients.map((c) => ({
           id: c.clientId || c.id,
-          companyName: c.companyName || "Unknown Customer",
+          companyName: c.companyName || "",
           contactName: c.contactPerson || "",
           email: c.email || "",
-          activityType: c.status || "Customer",
+          activityType: c.status || "",
         })),
       );
       setCatalogProducts(storedProducts.map((product) => ({
         id: product.id,
         name: product.name,
-        category: "Supplier catalog",
+        category: "",
         price: product.sellingOptions[0]?.price ?? 0,
         imageUrl: product.imageUrl ?? "",
         sellingOptions: product.sellingOptions.map((option) => ({
           id: option.id,
-          label: `${option.quantity} ${option.customUnit?.trim() || option.unitType}${option.unitType === "Package" && option.piecesPerPackage ? ` (${option.piecesPerPackage} pcs)` : ""}`,
+          label: `${option.quantity} ${option.customUnit?.trim() || option.unitType}`,
+          quantity: option.quantity,
+          unitType: option.unitType,
+          piecesPerPackage: option.piecesPerPackage,
+          customUnit: option.customUnit,
           price: option.price,
           minimumOrderQuantity: option.minimumOrderQuantity,
         })),
@@ -696,10 +721,19 @@ export default function PromotionEditor({
           companyPrices: [],
         }],
       });
-      const label = getPromotionOnlyOptionLabel({ ...newTargetOption, id: optionId, productId: targetProduct.id });
+      const label = getPromotionOnlyOptionLabel({ ...newTargetOption, id: optionId, productId: targetProduct.id }, t);
       setCatalogProducts((currentProducts) => currentProducts.map((product) => product.id === targetProduct.id ? {
         ...product,
-        sellingOptions: [...product.sellingOptions, { id: optionId, label, price: Number(newTargetOption.price), minimumOrderQuantity: Number(newTargetOption.minimumOrderQuantity) }],
+        sellingOptions: [...product.sellingOptions, {
+          id: optionId,
+          label,
+          quantity: Number(newTargetOption.quantity),
+          unitType: newTargetOption.unitType,
+          piecesPerPackage: newTargetOption.unitType === "Package" ? Number(newTargetOption.piecesPerPackage) : undefined,
+          customUnit: newTargetOption.unitType === "Custom selling unit" ? newTargetOption.customUnit.trim() : undefined,
+          price: Number(newTargetOption.price),
+          minimumOrderQuantity: Number(newTargetOption.minimumOrderQuantity),
+        }],
       } : product));
       setGiftChoiceOption(targetProduct.id, optionId);
       setTargetOptionId(optionId);
@@ -1017,7 +1051,7 @@ export default function PromotionEditor({
           <>
             <Link
               to="/supplier/promotions"
-              className="inline-flex h-10 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 text-[13px] font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 py-2.5 text-center text-[13px] font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
             >
               {t("common.cancel")}
             </Link>
@@ -1032,16 +1066,16 @@ export default function PromotionEditor({
                     ? t("promotions.atLeastOneProductRequiredDesc")
                     : undefined
               }
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Save className="h-4 w-4" aria-hidden="true" />
+              <Save className="h-4 w-4 shrink-0" aria-hidden="true" />
               {isSaving ? t("promotions.savingPromotion") : t("common.save")}
             </button>
           </>
         }
       />
       <form id="promotion-editor" noValidate onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.8fr)]">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">
           <div className="space-y-6">
             {catalogProducts.length === 0 ? (
               <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
@@ -1096,9 +1130,9 @@ export default function PromotionEditor({
                       <button
                         type="button"
                         onClick={() => openProductSelector("trigger")}
-                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
+                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
                       >
-                        <PackagePlus className="h-4 w-4" aria-hidden="true" />
+                        <PackagePlus className="h-4 w-4 shrink-0" aria-hidden="true" />
                         {triggerProduct ? triggerProduct.name : t("promotions.selectTriggerProduct")}
                       </button>
                       <Input
@@ -1130,7 +1164,7 @@ export default function PromotionEditor({
                         >
                           {triggerProduct.sellingOptions.map((option) => (
                             <option key={option.id} value={option.id}>
-                              {option.label} · {formatCurrency(option.price)}
+                              {formatCatalogOptionLabel(option, t)} · {formatCurrency(option.price)}
                             </option>
                           ))}
                         </Select>
@@ -1146,9 +1180,9 @@ export default function PromotionEditor({
                       <button
                         type="button"
                         onClick={() => openProductSelector("target")}
-                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-violet-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-violet-300 hover:bg-violet-100/50 hover:text-violet-800"
+                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-violet-200 bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition hover:border-violet-300 hover:bg-violet-100/50 hover:text-violet-800"
                       >
-                        <Gift className="h-4 w-4" aria-hidden="true" />
+                        <Gift className="h-4 w-4 shrink-0" aria-hidden="true" />
                         {giftChoices.length ? t("promotions.eligibleGiftsSelected", { count: giftChoices.length }) : t("promotions.selectEligibleGifts")}
                       </button>
                       <Input
@@ -1184,9 +1218,9 @@ export default function PromotionEditor({
                                 </div>
                               )}
                               <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">{giftProduct.name}</span>
-                              <Select value={choice.optionId} onValueChange={(value) => !Array.isArray(value) && setGiftChoiceOption(choice.productId, value)} className="w-40 shrink-0">{giftProduct.sellingOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}</Select>
+                              <Select value={choice.optionId} onValueChange={(value) => !Array.isArray(value) && setGiftChoiceOption(choice.productId, value)} className="w-40 shrink-0">{giftProduct.sellingOptions.map((option) => <option key={option.id} value={option.id}>{formatCatalogOptionLabel(option, t)}</option>)}</Select>
                               <button type="button" onClick={() => { setTargetProductId(choice.productId); setTargetOptionId(choice.optionId); setNewTargetOption({ id: "promotion-new-option", productId: choice.productId, quantity: "", unitType: "Piece (հատ)", piecesPerPackage: "", customUnit: "", price: "", compareAtPrice: "", minimumOrderQuantity: "1" }); setPromotionOnlyTargetOption(null); setIsCreatingTargetSellingOption(true); setNewTargetOptionError(""); }} className="text-xs font-semibold text-violet-700 transition hover:text-violet-950">{t("promotions.newOption")}</button>
-                              <button type="button" onClick={() => { const nextChoices = giftChoices.filter((item) => item.productId !== choice.productId); setGiftChoices(nextChoices); setTargetProductId(nextChoices[0]?.productId ?? ""); setTargetOptionId(nextChoices[0]?.optionId ?? ""); }} className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-700" aria-label={`${t("promotions.removeGiftAria")} ${giftProduct.name}`}><X className="h-4 w-4" aria-hidden="true" /></button>
+                              <button type="button" onClick={() => { const nextChoices = giftChoices.filter((item) => item.productId !== choice.productId); setGiftChoices(nextChoices); setTargetProductId(nextChoices[0]?.productId ?? ""); setTargetOptionId(nextChoices[0]?.optionId ?? ""); }} className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-700" aria-label={t("promotions.removeGiftAria", { product: giftProduct.name })}><X className="h-4 w-4" aria-hidden="true" /></button>
                             </div>
                           );
                         })}
@@ -1215,16 +1249,16 @@ export default function PromotionEditor({
                               <Input id="promotion-y-option-compare-at-price" label={t("promotions.compareAtAmd")} type="number" min="0" step="1" value={newTargetOption.compareAtPrice} onChange={(event) => setNewTargetOption((currentOption) => ({ ...currentOption, compareAtPrice: event.target.value }))} placeholder={t("common.optional")} />
                               <Input id="promotion-y-option-minimum-order" label={t("products.minOrderQuantity")} type="number" min="1" step="1" value={newTargetOption.minimumOrderQuantity} onChange={(event) => setNewTargetOption((currentOption) => ({ ...currentOption, minimumOrderQuantity: event.target.value }))} placeholder="1" required />
                             </div>
-                            {newTargetOption.unitType === "Package" ? <Input id="promotion-y-option-pieces-per-package" label={t("products.piecesPerPackage")} type="number" min="1" step="1" inputMode="numeric" value={newTargetOption.piecesPerPackage} onChange={(event) => setNewTargetOption((currentOption) => ({ ...currentOption, piecesPerPackage: event.target.value }))} placeholder="e.g. 12" required error={Boolean(newTargetOption.piecesPerPackage) && !isPositiveWholeNumber(newTargetOption.piecesPerPackage)} errorMessage={Boolean(newTargetOption.piecesPerPackage) && !isPositiveWholeNumber(newTargetOption.piecesPerPackage) ? t("products.positiveWholeNumberError") : undefined} containerClassName="mt-3" /> : null}
-                            {newTargetOption.unitType === "Custom selling unit" ? <Input id="promotion-y-option-custom-unit" label={t("products.customUnitName")} value={newTargetOption.customUnit} onChange={(event) => setNewTargetOption((currentOption) => ({ ...currentOption, customUnit: event.target.value }))} placeholder="e.g. 20 L keg or service tray" containerClassName="mt-3" required /> : null}
-                            <p className="mt-3 text-xs text-slate-500">{t("promotions.promotionUses")}: <span className="font-semibold text-slate-700">{getPromotionOnlyOptionLabel(newTargetOption)}</span>{newTargetOption.price ? ` — ${formatCurrency(Number(newTargetOption.price))}` : ""}{newTargetOption.compareAtPrice ? <><span className="mx-1.5 text-slate-400">{t("promotions.wasPrice")}</span><span className="text-slate-400 line-through">{formatCurrency(Number(newTargetOption.compareAtPrice))}</span></> : null}<span className="ml-2">{t("promotions.minOrderUnits")}: {newTargetOption.minimumOrderQuantity || "—"}</span></p>
+                            {newTargetOption.unitType === "Package" ? <Input id="promotion-y-option-pieces-per-package" label={t("products.piecesPerPackage")} type="number" min="1" step="1" inputMode="numeric" value={newTargetOption.piecesPerPackage} onChange={(event) => setNewTargetOption((currentOption) => ({ ...currentOption, piecesPerPackage: event.target.value }))} placeholder="12" required error={Boolean(newTargetOption.piecesPerPackage) && !isPositiveWholeNumber(newTargetOption.piecesPerPackage)} errorMessage={Boolean(newTargetOption.piecesPerPackage) && !isPositiveWholeNumber(newTargetOption.piecesPerPackage) ? t("products.positiveWholeNumberError") : undefined} containerClassName="mt-3" /> : null}
+                            {newTargetOption.unitType === "Custom selling unit" ? <Input id="promotion-y-option-custom-unit" label={t("products.customUnitName")} value={newTargetOption.customUnit} onChange={(event) => setNewTargetOption((currentOption) => ({ ...currentOption, customUnit: event.target.value }))} placeholder={t("products.customUnitPlaceholder")} containerClassName="mt-3" required /> : null}
+                            <p className="mt-3 text-xs text-slate-500">{t("promotions.promotionUses")} <span className="font-semibold text-slate-700">{getPromotionOnlyOptionLabel(newTargetOption, t)}</span>{newTargetOption.price ? ` — ${formatCurrency(Number(newTargetOption.price))}` : ""}{newTargetOption.compareAtPrice ? <><span className="mx-1.5 text-slate-400">{t("promotions.wasPrice")}</span><span className="text-slate-400 line-through">{formatCurrency(Number(newTargetOption.compareAtPrice))}</span></> : null}<span className="ml-2">{t("promotions.minOrderUnits", { count: newTargetOption.minimumOrderQuantity || "—" })}</span></p>
                             {newTargetOptionError ? <p role="alert" className="mt-3 text-sm font-medium text-rose-700">{newTargetOptionError}</p> : null}
                             <button type="button" onClick={createTargetSellingOption} className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#6d28d9] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-violet-700"><Plus className="h-4 w-4" aria-hidden="true" />{t("promotions.createSellingOptionBtn")}</button>
                           </div>
                         ) : promotionOnlyTargetOption?.productId === targetProduct.id ? (
                           <div className="rounded-xl border border-violet-200 bg-white p-4">
                             <p className="text-sm font-semibold text-violet-950">{t("promotions.promotionOnlyYOption")}</p>
-                            <p className="mt-1 text-sm text-slate-700">{getPromotionOnlyOptionLabel(promotionOnlyTargetOption)} · {formatCurrency(Number(promotionOnlyTargetOption.price))}</p>
+                            <p className="mt-1 text-sm text-slate-700">{getPromotionOnlyOptionLabel(promotionOnlyTargetOption, t)} · {formatCurrency(Number(promotionOnlyTargetOption.price))}</p>
                             <p className="mt-1 text-xs leading-5 text-violet-700">{t("promotions.promotionOnlyYOptionDesc")}</p>
                             <div className="mt-3 flex flex-wrap gap-3"><button type="button" onClick={() => { setNewTargetOption(promotionOnlyTargetOption); setIsCreatingTargetSellingOption(true); }} className="text-sm font-semibold text-violet-700 transition hover:text-violet-950">{t("promotions.editOption")}</button><button type="button" onClick={() => { setNewTargetOption({ id: "promotion-only-y-option", productId: targetProduct.id, quantity: "", unitType: "Piece (հատ)", piecesPerPackage: "", customUnit: "", price: "", compareAtPrice: "", minimumOrderQuantity: "1" }); setPromotionOnlyTargetOption(null); setIsCreatingTargetSellingOption(true); }} className="text-sm font-semibold text-violet-700 transition hover:text-violet-950">{t("promotions.createAnotherOption")}</button><button type="button" onClick={() => { setPromotionOnlyTargetOption(null); setTargetOptionId(targetProduct.sellingOptions[0]?.id ?? ""); }} className="text-sm font-semibold text-violet-700 transition hover:text-violet-950">{t("promotions.useExistingOption")}</button></div>
                           </div>
@@ -1243,7 +1277,7 @@ export default function PromotionEditor({
                             >
                               {targetProduct.sellingOptions.map((option) => (
                                 <option key={option.id} value={option.id}>
-                                  {option.label} · {formatCurrency(option.price)}
+                                  {formatCatalogOptionLabel(option, t)} · {formatCurrency(option.price)}
                                 </option>
                               ))}
                             </Select>
@@ -1355,11 +1389,17 @@ export default function PromotionEditor({
                                       disabled={discountScope === "all-options"}
                                       onChange={() => toggleDiscountOption(product.id, option.id)}
                                       className="mt-0.5 h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary/15 disabled:cursor-not-allowed"
-                                      aria-label={`${t("promotions.applyToProductOption")} ${product.name}, ${option.label}`}
+                                      aria-label={t("promotions.applyToProductOption", {
+                                        product: product.name,
+                                        option: formatCatalogOptionLabel(option, t),
+                                      })}
                                     />
                                     <span className="min-w-0">
                                       <span className="block text-sm font-semibold text-slate-900">{product.name}</span>
-                                      <span className="mt-0.5 block text-xs text-slate-500">{option.label} · {formatCurrency(option.price)} · {t("promotions.minQuantityShort")} {option.minimumOrderQuantity}</span>
+                                      <span className="mt-0.5 block text-xs text-slate-500">
+                                        {formatCatalogOptionLabel(option, t)} · {formatCurrency(option.price)} ·{" "}
+                                        {t("promotions.minQuantityShort", { count: option.minimumOrderQuantity })}
+                                      </span>
                                     </span>
                                   </label>
                                   {discountType === "fixed-price" && isSelected ? (
@@ -1464,7 +1504,7 @@ export default function PromotionEditor({
                             <span className={`grid h-8 w-8 place-items-center rounded-lg ${isSelected ? "bg-primary text-primary-content" : "bg-slate-100 text-slate-500"}`}><Icon className="h-4 w-4" aria-hidden="true" /></span>
                             <span className="mt-3 block text-sm font-bold text-slate-900">{title}</span>
                             <span className="mt-1 block text-xs leading-4 text-slate-500">{description}</span>
-                            {isSelected ? <Check className="absolute right-3 top-3 h-4 w-4 text-primary" aria-label="Selected" /> : null}
+                            {isSelected ? <Check className="absolute right-3 top-3 h-4 w-4 text-primary" aria-label={t("common.select")} /> : null}
                           </button>
                         );
                       })}
@@ -1603,9 +1643,9 @@ export default function PromotionEditor({
                 <button
                   type="button"
                   onClick={() => setIsPreviewOpen(true)}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#1d2230] px-5 text-[13px] font-semibold text-white transition hover:bg-[#111521] focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-900/15"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#1d2230] px-5 py-2.5 text-center text-[13px] font-semibold text-white transition hover:bg-[#111521] focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-900/15"
                 >
-                  <Eye className="h-4 w-4" aria-hidden="true" />
+                  <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {t("promotions.previewBanner")}
                 </button>
               </div>
@@ -1660,7 +1700,7 @@ export default function PromotionEditor({
                           <span className="text-slate-500">{t("promotions.buyX")}</span>
                           <span className="truncate text-right font-semibold text-slate-900">
                             {triggerProduct?.name ?? t("promotions.notSelected")}
-                            {triggerOption ? ` · ${triggerOption.label}` : ""}
+                            {triggerOption ? ` · ${formatCatalogOptionLabel(triggerOption, t)}` : ""}
                             {triggerQuantity ? ` · ${triggerQuantity}` : ""}
                           </span>
                         </div>
@@ -1668,7 +1708,7 @@ export default function PromotionEditor({
                           <span className="text-slate-500">{t("promotions.getY")}</span>
                           <span className="truncate text-right font-semibold text-slate-900">
                             {targetProduct?.name ?? t("promotions.notSelected")}
-                            {targetOption ? ` · ${targetOption.label}` : ""}
+                            {targetOption ? ` · ${formatCatalogOptionLabel(targetOption, t)}` : ""}
                             {targetQuantity ? ` · ${targetQuantity}` : ""}
                           </span>
                         </div>
@@ -1678,7 +1718,7 @@ export default function PromotionEditor({
                         {selectedDiscountOptions.map(({ product, option }) => (
                           <li key={optionKey(product.id, option.id)} className="flex items-center gap-2 text-sm text-slate-700">
                             <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                            <span className="truncate">{product.name} · {option.label}</span>
+                            <span className="truncate">{product.name} · {formatCatalogOptionLabel(option, t)}</span>
                           </li>
                         ))}
                       </ul>
@@ -1781,7 +1821,9 @@ export default function PromotionEditor({
         </div>
 
         {isEditing && promotionId ? (
-          <p className="text-center text-xs text-slate-400">{t("promotions.promotionIdLabel")} {promotionId}</p>
+          <p className="text-center text-xs text-slate-400">
+            {t("promotions.promotionIdLabel", { id: promotionId })}
+          </p>
         ) : null}
       </form>
 
@@ -1873,7 +1915,7 @@ export default function PromotionEditor({
                           {product.name}
                         </span>
                         <span className="mt-0.5 block truncate text-xs text-slate-500">
-                          {product.category}
+                          {product.category || t("nav.products")}
                         </span>
                       </span>
                       <span className="hidden text-sm font-medium text-slate-500 sm:block">
@@ -1902,7 +1944,7 @@ export default function PromotionEditor({
             <button
               type="button"
               onClick={() => setProductSelectionTarget(null)}
-              className="inline-flex h-10 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 text-[13px] font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
+              className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 py-2 text-center text-[13px] font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
             >
               {t("common.cancel")}
             </button>
@@ -1911,9 +1953,9 @@ export default function PromotionEditor({
               onClick={applyProductSelection}
               disabled={selectedProductIds.length === 0}
               title={selectedProductIds.length === 0 ? t("promotions.atLeastOneProductRequiredDesc") : undefined}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 text-center text-[13px] font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Check className="h-4 w-4" aria-hidden="true" />
+              <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
               {t("promotions.applySelection")}
             </button>
           </div>
@@ -1973,10 +2015,17 @@ export default function PromotionEditor({
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-slate-900">
-                          {customer.companyName}
+                          {customer.companyName || t("suppliers.clientCompany")}
                         </span>
                         <span className="mt-0.5 block truncate text-xs text-slate-500">
-                          {customer.contactName} · {customer.activityType}
+                          {[
+                            customer.contactName,
+                            customer.activityType
+                              ? getLocalizedActivityType(customer.activityType, t)
+                              : t("common.customer"),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </span>
                       </span>
                       <input
@@ -2001,16 +2050,16 @@ export default function PromotionEditor({
             <button
               type="button"
               onClick={() => setIsCustomerSelectorOpen(false)}
-              className="inline-flex h-10 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 text-[13px] font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
+              className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 py-2 text-center text-[13px] font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
             >
               {t("common.cancel")}
             </button>
             <button
               type="button"
               onClick={applyCustomerSelection}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content transition hover:brightness-95"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 text-center text-[13px] font-semibold text-primary-content transition hover:brightness-95"
             >
-              <Check className="h-4 w-4" aria-hidden="true" />
+              <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
               {t("promotions.applySelection")}
             </button>
           </div>

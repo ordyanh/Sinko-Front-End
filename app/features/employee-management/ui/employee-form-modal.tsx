@@ -4,7 +4,11 @@ import { Controller, useForm, type SubmitHandler } from "react-hook-form";
 import Button from "~/shared/ui/button";
 import { FieldError, Input, Select } from "~/shared/ui/form";
 import Modal from "~/shared/ui/modal";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  getLocalizedEmployeeRole,
+  getLocalizedRegion,
+  useTranslation,
+} from "~/shared/lib/i18n";
 import {
   employeeFormSchema,
   getEmployeeFormDefaults,
@@ -137,7 +141,7 @@ export default function EmployeeFormModal({
                   >
                     {supplierEmployeeRoleOptions.map((role) => (
                       <option key={role} value={role}>
-                        {role}
+                        {getLocalizedEmployeeRole(role, t)}
                       </option>
                     ))}
                   </Select>
@@ -160,7 +164,7 @@ export default function EmployeeFormModal({
                 render={({ field }) => (
                   <Select
                     creatable
-                    createLabel={(region) => t("employees.addRegion", `Add region "${region}"`, { region })}
+                    createLabel={(region) => t("employees.addRegion", { region })}
                     error={Boolean(errors.location)}
                     id="location"
                     name={field.name}
@@ -171,7 +175,7 @@ export default function EmployeeFormModal({
                   >
                     {yerevanRegionOptions.map((region) => (
                       <option key={region} value={region}>
-                        {region}
+                        {getLocalizedRegion(region, t)}
                       </option>
                     ))}
                   </Select>

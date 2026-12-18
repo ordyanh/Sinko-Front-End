@@ -27,7 +27,13 @@ import {
 } from "~/shared/api/orders";
 import { broadcastOrderNotification } from "~/shared/lib/use-notification-center";
 import { getCurrentUserEmployeeRole } from "~/shared/lib/auth-token";
-import { useTranslation, getLocalizedOrderStatus } from "~/shared/lib/i18n";
+import {
+  getLocalizedOrderEventLabel,
+  getLocalizedOrderStatus,
+  useTranslation,
+  type Language,
+  type TranslateFn,
+} from "~/shared/lib/i18n";
 import {
   formatAmd,
   formatAmdDelta,
@@ -75,10 +81,12 @@ function SectionLabel({ children }: { children: string }) {
 function DeltaText({
   delta,
   shortLineCount,
+  language,
   className = "",
 }: {
   delta: number;
   shortLineCount: number;
+  language: Language;
   className?: string;
 }) {
   if (delta === 0) return null;
@@ -87,7 +95,7 @@ function DeltaText({
     <span
       className={`font-medium tabular-nums ${offerToneClasses[getOfferTone(delta, shortLineCount)]} ${className}`}
     >
-      {formatAmdDelta(delta)}
+      {formatAmdDelta(delta, language)}
     </span>
   );
 }
@@ -96,10 +104,12 @@ function StatusBanner({
   order,
   isEditing,
   t,
+  language,
 }: {
   order: HorecaOrder;
   isEditing: boolean;
-  t: (k: string, f?: string, params?: Record<string, string | number>) => string;
+  t: TranslateFn;
+  language: Language;
 }) {
   const supplierNote = [...order.history]
     .reverse()
@@ -111,8 +121,10 @@ function StatusBanner({
         <p className="font-bold text-[#22252e]">
           {isEditing
             ? t("orders.sendingChangesBack")
-            : t("orders.offerReceived", `Offer received ${order.offerReceivedAt ? formatOrderDateTime(order.offerReceivedAt) : ""}`, {
-                date: order.offerReceivedAt ? formatOrderDateTime(order.offerReceivedAt) : "",
+            : t("orders.offerReceived", {
+                date: order.offerReceivedAt
+                  ? formatOrderDateTime(order.offerReceivedAt, language)
+                  : "",
               })}
         </p>
         <p className="mt-1 text-sm text-[#5e6270]">
@@ -129,14 +141,18 @@ function StatusBanner({
     );
   }
 
+  const formattedDeliveryDate = formatOrderDate(order.deliveryDate, language);
   const message: Partial<Record<HorecaOrderStatus, string>> = {
-    New: t("orders.orderNewNotice", `${order.supplierName} has not sent an offer yet.`, { supplier: order.supplierName }),
-    Rejected: t("orders.orderRejectedNotice", `Your changes are with ${order.supplierName}.`, { supplier: order.supplierName }),
-    Confirmed: t("orders.orderConfirmedNotice", `${order.supplierName} confirmed this order.`, { supplier: order.supplierName }),
-    Preparing: t("orders.orderPreparingNotice", `${order.supplierName} is preparing this order for ${formatOrderDate(order.deliveryDate)}.`, { supplier: order.supplierName, date: formatOrderDate(order.deliveryDate) }),
-    Shipped: t("orders.orderShippedNotice", `This order is on its way and is due ${formatOrderDate(order.deliveryDate)}.`, { date: formatOrderDate(order.deliveryDate) }),
-    Delivered: t("orders.orderDeliveredNotice", `Delivered on ${formatOrderDate(order.deliveryDate)}.`, { date: formatOrderDate(order.deliveryDate) }),
-    Cancelled: t("orders.orderCancelledNotice", "This order was cancelled."),
+    New: t("orders.orderNewNotice", { supplier: order.supplierName }),
+    Rejected: t("orders.orderRejectedNotice", { supplier: order.supplierName }),
+    Confirmed: t("orders.orderConfirmedNotice", { supplier: order.supplierName }),
+    Preparing: t("orders.orderPreparingNotice", {
+      supplier: order.supplierName,
+      date: formattedDeliveryDate,
+    }),
+    Shipped: t("orders.orderShippedNotice", { date: formattedDeliveryDate }),
+    Delivered: t("orders.orderDeliveredNotice", { date: formattedDeliveryDate }),
+    Cancelled: t("orders.orderCancelledNotice"),
   };
 
   return (
@@ -146,7 +162,7 @@ function StatusBanner({
   );
 }
 
-function FulfilmentProgress({ status, t }: { status: HorecaOrderStatus; t: (k: string, f?: string) => string }) {
+function FulfilmentProgress({ status, t }: { status: HorecaOrderStatus; t: TranslateFn }) {
   const currentStep = fulfilmentSteps.indexOf(
     status as (typeof fulfilmentSteps)[number],
   );
@@ -172,7 +188,7 @@ function FulfilmentProgress({ status, t }: { status: HorecaOrderStatus; t: (k: s
                   isComplete ? "text-[#22252e]" : "text-[#8a8f9e]"
                 }`}
               >
-                {getLocalizedOrderStatus(step, t)}
+                {getLocalizedOrderStatus(step, t, "horeca")}
               </p>
             </li>
           );
@@ -183,7 +199,7 @@ function FulfilmentProgress({ status, t }: { status: HorecaOrderStatus; t: (k: s
 }
 
 export default function HorecaOrderDetailsPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { orderId } = useParams();
   const navigate = useNavigate();
   const { showToast } = useToast();
@@ -298,7 +314,7 @@ export default function HorecaOrderDetailsPage() {
           <p className="mt-2 text-sm text-[#5e6270]">{t("orders.orderUnavailableDesc")}</p>
           <Link
             to="/horeca/orders"
-            className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-content transition hover:brightness-95"
+            className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-sm font-semibold text-primary-content transition hover:brightness-95"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {t("orders.backToOrders")}
@@ -372,7 +388,7 @@ export default function HorecaOrderDetailsPage() {
 
       showToast({
         title: t("orders.offerAcceptedTitle"),
-        description: t("orders.offerAcceptedDesc", undefined, {
+        description: t("orders.offerAcceptedDesc", {
           supplier: activeOrder.supplierName,
           orderNum: activeOrder.orderNumber || activeOrder.orderNum || activeOrder.id,
         }),
@@ -381,7 +397,7 @@ export default function HorecaOrderDetailsPage() {
     } catch (error) {
       showToast({
         title: t("orders.couldNotAcceptOffer"),
-        description: error instanceof Error ? error.message : "Please try again.",
+        description: error instanceof Error ? error.message : t("common.tryAgain"),
         variant: "error",
       });
     } finally {
@@ -432,13 +448,13 @@ export default function HorecaOrderDetailsPage() {
 
       showToast({
         title: t("orders.changesSentTitle"),
-        description: t("orders.changesSentDesc", undefined, { supplier: activeOrder.supplierName }),
+        description: t("orders.changesSentDesc", { supplier: activeOrder.supplierName }),
         variant: "success",
       });
     } catch (error) {
       showToast({
         title: t("orders.couldNotSendChanges"),
-        description: error instanceof Error ? error.message : "Please try again.",
+        description: error instanceof Error ? error.message : t("common.tryAgain"),
         variant: "error",
       });
     } finally {
@@ -461,7 +477,7 @@ export default function HorecaOrderDetailsPage() {
     } catch (error) {
       showToast({
         title: t("orders.couldNotRepeatOrder"),
-        description: error instanceof Error ? error.message : "Please try again.",
+        description: error instanceof Error ? error.message : t("common.tryAgain"),
         variant: "error",
       });
     } finally {
@@ -478,7 +494,7 @@ export default function HorecaOrderDetailsPage() {
       });
       return;
     }
-    if (!confirm("Are you sure you want to cancel this order?")) return;
+    if (!confirm(t("orders.confirmCancelOrder"))) return;
 
     setIsActionLoading(true);
     try {
@@ -519,7 +535,7 @@ export default function HorecaOrderDetailsPage() {
     } catch (error) {
       showToast({
         title: t("orders.couldNotCancelOrder"),
-        description: error instanceof Error ? error.message : "Please try again.",
+        description: error instanceof Error ? error.message : t("common.tryAgain"),
         variant: "error",
       });
     } finally {
@@ -564,7 +580,7 @@ export default function HorecaOrderDetailsPage() {
     } catch (error) {
       showToast({
         title: t("orders.couldNotApproveOrder"),
-        description: error instanceof Error ? error.message : "Please try again.",
+        description: error instanceof Error ? error.message : t("common.tryAgain"),
         variant: "error",
       });
     } finally {
@@ -591,19 +607,19 @@ export default function HorecaOrderDetailsPage() {
                     type="button"
                     disabled={isActionLoading}
                     onClick={cancelEditing}
-                    className="inline-flex h-10 items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-[13px] font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa] disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 py-2.5 text-center text-[13px] font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa] disabled:opacity-50"
                   >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                    {t("common.cancel")}
+                    <X className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{t("common.cancel")}</span>
                   </button>
                   <button
                     type="button"
                     disabled={isActionLoading}
                     onClick={handleSendChanges}
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95 disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95 disabled:opacity-50"
                   >
-                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                    {isActionLoading ? t("orders.sendingChanges") : t("orders.sendChangesToSupplier")}
+                    <Send className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{isActionLoading ? t("orders.sendingChanges") : t("orders.sendChangesToSupplier")}</span>
                   </button>
                 </>
               ) : (
@@ -612,19 +628,19 @@ export default function HorecaOrderDetailsPage() {
                     type="button"
                     disabled={isActionLoading}
                     onClick={() => setIsEditing(true)}
-                    className="inline-flex h-10 items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-[13px] font-semibold text-[#22252e] transition hover:bg-[#f7f8fa] disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 py-2.5 text-center text-[13px] font-semibold text-[#22252e] transition hover:bg-[#f7f8fa] disabled:opacity-50"
                   >
-                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t("orders.requestChanges")}
+                    <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{t("orders.requestChanges")}</span>
                   </button>
                   <button
                     type="button"
                     disabled={isActionLoading}
                     onClick={handleAcceptOffer}
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95 disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95 disabled:opacity-50"
                   >
-                    <CircleCheck className="h-4 w-4" aria-hidden="true" />
-                    {isActionLoading ? t("orders.acceptingOffer") : t("orders.acceptOffer")}
+                    <CircleCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{isActionLoading ? t("orders.acceptingOffer") : t("orders.acceptOffer")}</span>
                   </button>
                 </>
               )
@@ -634,12 +650,12 @@ export default function HorecaOrderDetailsPage() {
               <button
                 type="button"
                 disabled={isActionLoading || isPurchasingEmployee}
-                title={isPurchasingEmployee ? "Purchasing employees cannot approve organization orders." : undefined}
+                title={isPurchasingEmployee ? t("orders.purchasingCannotApprove") : undefined}
                 onClick={handleApproveOrder}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <CheckCheck className="h-4 w-4" aria-hidden="true" />
-                {isActionLoading ? t("orders.approvingOrder") : t("orders.approveOrder")}
+                <CheckCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{isActionLoading ? t("orders.approvingOrder") : t("orders.approveOrder")}</span>
               </button>
             ) : null}
 
@@ -647,12 +663,12 @@ export default function HorecaOrderDetailsPage() {
               <button
                 type="button"
                 disabled={isActionLoading || isPurchasingEmployee}
-                title={isPurchasingEmployee ? "Purchasing employees cannot cancel organization orders." : undefined}
+                title={isPurchasingEmployee ? t("orders.purchasingCannotCancel") : undefined}
                 onClick={handleCancelOrder}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-[#fecaca] bg-white px-4 text-[13px] font-semibold text-[#dc2626] transition hover:bg-[#fef2f2] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#fecaca] bg-white px-4 py-2.5 text-center text-[13px] font-semibold text-[#dc2626] transition hover:bg-[#fef2f2] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <XCircle className="h-4 w-4" aria-hidden="true" />
-                {t("orders.cancelOrder")}
+                <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t("orders.cancelOrder")}</span>
               </button>
             ) : null}
 
@@ -661,10 +677,10 @@ export default function HorecaOrderDetailsPage() {
                 type="button"
                 disabled={isActionLoading}
                 onClick={handleRepeatOrder}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-[13px] font-semibold text-[#22252e] transition hover:bg-[#f7f8fa] disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 py-2.5 text-center text-[13px] font-semibold text-[#22252e] transition hover:bg-[#f7f8fa] disabled:opacity-50"
               >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                {t("orders.repeatOrder")}
+                <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{t("orders.repeatOrder")}</span>
               </button>
             ) : null}
           </div>
@@ -684,19 +700,19 @@ export default function HorecaOrderDetailsPage() {
               <span
                 className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${horecaOrderStatusClasses[status]}`}
               >
-                {getLocalizedOrderStatus(status, t)}
+                {getLocalizedOrderStatus(status, t, "horeca")}
               </span>
             </div>
             <p className="mt-0.5 text-[13.5px] text-[#5e6270]">
-              {order.supplierName} · {t("orders.placedAtDate")} {formatOrderDate(order.placedAt)}
+              {order.supplierName} · {t("orders.placedAtDate")} {formatOrderDate(order.placedAt, language)}
             </p>
           </div>
         </div>
       </header>
 
-      <StatusBanner order={{ ...order, status }} isEditing={isEditing} t={t} />
+      <StatusBanner order={{ ...order, status }} isEditing={isEditing} t={t} language={language} />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="min-w-0 space-y-6">
           <section className="min-w-0 overflow-hidden rounded-[24px] border border-[#e6e8ee] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eef0f5] px-6 py-5">
@@ -711,7 +727,7 @@ export default function HorecaOrderDetailsPage() {
                 </p>
               </div>
               <p className="text-[20px] font-bold tracking-tight text-[#22252e] tabular-nums">
-                {formatAmd(offeredTotal)}
+                {formatAmd(offeredTotal, language)}
               </p>
             </div>
 
@@ -778,8 +794,11 @@ export default function HorecaOrderDetailsPage() {
 
                         <td className="px-4 py-4 text-[#5e6270] tabular-nums">
                           {line.isPromotionGift
-                            ? `${line.requestedQuantity} free × 0 դրամ`
-                            : `${line.requestedQuantity} × ${formatAmd(line.requestedPrice)}`}
+                            ? t("orders.freeGiftLine", {
+                                count: line.requestedQuantity,
+                                currency: t("common.amd"),
+                              })
+                            : `${line.requestedQuantity} × ${formatAmd(line.requestedPrice, language)}`}
                         </td>
 
                         {hasOffer ? (
@@ -787,7 +806,7 @@ export default function HorecaOrderDetailsPage() {
                             {isEditing ? (
                               <div className="flex items-center gap-2">
                                 <Input
-                                  aria-label={`Quantity for ${line.name}`}
+                                  aria-label={`${t("common.quantity")}: ${line.name}`}
                                   value={line.offeredQuantity}
                                   type="number"
                                   min="0"
@@ -797,7 +816,7 @@ export default function HorecaOrderDetailsPage() {
                                 />
                                 <span className="text-[#8a8f9e]">×</span>
                                 <Input
-                                  aria-label={`Price for ${line.name}`}
+                                  aria-label={`${t("common.price")}: ${line.name}`}
                                   value={line.offeredPrice}
                                   type="number"
                                   min="0"
@@ -813,7 +832,7 @@ export default function HorecaOrderDetailsPage() {
                                   {line.offeredQuantity !== line.requestedQuantity ||
                                   line.offeredPrice !== line.requestedPrice ? (
                                     <span className="text-xs text-[#8a8f9e] line-through">
-                                      {line.requestedQuantity} × {formatAmd(line.requestedPrice)} →
+                                      {line.requestedQuantity} × {formatAmd(line.requestedPrice, language)} →
                                     </span>
                                   ) : null}
                                   <span
@@ -824,7 +843,7 @@ export default function HorecaOrderDetailsPage() {
                                         : ""
                                     }
                                   >
-                                    {line.offeredQuantity} × {formatAmd(line.offeredPrice)}
+                                    {line.offeredQuantity} × {formatAmd(line.offeredPrice, language)}
                                   </span>
                                 </p>
                                 {line.offeredQuantity !== line.requestedQuantity ? (
@@ -840,7 +859,7 @@ export default function HorecaOrderDetailsPage() {
                         <td className="px-4 py-4">
                           {isEditing ? (
                             <Input
-                              aria-label={`Comment for ${line.name}`}
+                              aria-label={`${t("common.comment")}: ${line.name}`}
                               value={line.comment}
                               onChange={(event) => updateLine(line.id, "comment", event.target.value)}
                               placeholder={t("orders.addNote")}
@@ -853,11 +872,12 @@ export default function HorecaOrderDetailsPage() {
                         </td>
 
                         <td className="px-6 py-4 text-right">
-                          <p className="font-semibold text-[#22252e] tabular-nums">{formatAmd(offeredAmount)}</p>
+                          <p className="font-semibold text-[#22252e] tabular-nums">{formatAmd(offeredAmount, language)}</p>
                           {hasOffer ? (
                             <DeltaText
                               delta={offeredAmount - requestedAmount}
                               shortLineCount={line.offeredQuantity < line.requestedQuantity ? 1 : 0}
+                              language={language}
                               className="mt-0.5 block text-xs"
                             />
                           ) : null}
@@ -874,13 +894,13 @@ export default function HorecaOrderDetailsPage() {
                 <dl className="w-full max-w-xs space-y-2 text-sm">
                   <div className="flex items-baseline justify-between gap-6">
                     <dt className="text-[#5e6270]">{t("orders.youRequested")}</dt>
-                    <dd className="text-[#3f4451] tabular-nums">{formatAmd(requestedTotal)}</dd>
+                    <dd className="text-[#3f4451] tabular-nums">{formatAmd(requestedTotal, language)}</dd>
                   </div>
                   <div className="flex items-baseline justify-between gap-6">
                     <dt className="text-[#5e6270]">
                       {isEditing ? t("orders.yourCounter") : t("orders.supplierOffer")}
                     </dt>
-                    <dd className="font-bold text-[#22252e] tabular-nums">{formatAmd(offeredTotal)}</dd>
+                    <dd className="font-bold text-[#22252e] tabular-nums">{formatAmd(offeredTotal, language)}</dd>
                   </div>
                   <div className="flex items-baseline justify-between gap-6 border-t border-[#e6e8ee] pt-2">
                     <dt className="text-[#5e6270]">{t("orders.difference")}</dt>
@@ -888,7 +908,7 @@ export default function HorecaOrderDetailsPage() {
                       {totalDelta === 0 ? (
                         <span className="text-[#5e6270] tabular-nums">{t("orders.noChange")}</span>
                       ) : (
-                        <DeltaText delta={totalDelta} shortLineCount={shortLineCount} />
+                        <DeltaText delta={totalDelta} shortLineCount={shortLineCount} language={language} />
                       )}
                     </dd>
                   </div>
@@ -901,7 +921,7 @@ export default function HorecaOrderDetailsPage() {
             <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
               <SectionLabel>{t("orders.messageToSupplier")}</SectionLabel>
               <p className="mt-1 text-sm text-[#5e6270]">
-                {t("orders.messageToSupplierSubtitle", undefined, { name: order.supplierContactName })}
+                {t("orders.messageToSupplierSubtitle")}
               </p>
               <textarea
                 value={messageToSupplier}
@@ -967,7 +987,7 @@ export default function HorecaOrderDetailsPage() {
                 <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-[#8a8f9e]" aria-hidden="true" />
                 <span>
                   <span className="block font-semibold text-[#22252e]">
-                    {formatOrderDate(order.deliveryDate)}
+                    {formatOrderDate(order.deliveryDate, language)}
                   </span>
                   <span className="text-xs text-[#5e6270]">{t("orders.requestedDeliveryDate")}</span>
                 </span>
@@ -1001,8 +1021,12 @@ export default function HorecaOrderDetailsPage() {
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#22252e]">{event.label}</p>
-                    <p className="mt-0.5 text-xs text-[#5e6270]">{formatOrderDateTime(event.date)}</p>
+                    <p className="text-sm font-semibold text-[#22252e]">
+                      {getLocalizedOrderEventLabel(event.label, t)}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#5e6270]">
+                      {formatOrderDateTime(event.date, language)}
+                    </p>
                     {event.note ? (
                       <p className="mt-1.5 text-xs text-[#3f4451]">{event.note}</p>
                     ) : null}

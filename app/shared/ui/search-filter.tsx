@@ -14,7 +14,7 @@ import {
   type ChangeEvent,
   type KeyboardEvent,
 } from "react";
-import { useTranslation } from "~/shared/lib/i18n";
+import { getLocaleForLanguage, useTranslation, type Language } from "~/shared/lib/i18n";
 
 export type SearchFilterOperator = "is" | "is-not";
 
@@ -60,8 +60,8 @@ function makeFilterId(index: number) {
   return `search-filter-${Date.now()}-${index}`;
 }
 
-function formatDateFilterValue(value: string) {
-  return new Intl.DateTimeFormat(undefined, {
+function formatDateFilterValue(value: string, language: Language) {
+  return new Intl.DateTimeFormat(getLocaleForLanguage(language), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -79,11 +79,13 @@ export default function SearchFilter({
   dateFilterValue,
   defaultDateFilterValue = "",
   onDateFilterChange,
-  dateFilterLabel = "Created date",
-  placeholder = "Search",
+  dateFilterLabel,
+  placeholder,
   className,
 }: SearchFilterProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const effectiveDateFilterLabel = dateFilterLabel ?? t("products.createdDate");
+  const effectivePlaceholder = placeholder ?? t("common.search");
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   const [uncontrolledFilters, setUncontrolledFilters] = useState(
     defaultSelectedFilters,
@@ -227,19 +229,19 @@ export default function SearchFilter({
               setIsDateFilterOpen((current) => !current);
             }}
             className={joinClassNames(
-              "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+              "inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
               selectedDateFilterValue
                 ? "border-primary/25 bg-primary/10 text-primary"
                 : "border-transparent text-[#5e6270] hover:border-[#e6e8ee] hover:bg-white hover:text-primary dark:hover:border-slate-600 dark:hover:bg-slate-800",
             )}
-            aria-label={`Filter by ${dateFilterLabel.toLowerCase()}`}
+            aria-label={effectiveDateFilterLabel}
             aria-expanded={isDateFilterOpen}
           >
-            <CalendarDays className="h-4 w-4" aria-hidden="true" />
+            <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">
               {selectedDateFilterValue
-                ? formatDateFilterValue(selectedDateFilterValue)
-                : dateFilterLabel}
+                ? formatDateFilterValue(selectedDateFilterValue, language)
+                : effectiveDateFilterLabel}
             </span>
           </button>
         ) : null}
@@ -271,7 +273,7 @@ export default function SearchFilter({
                   removeFilter(filter.id);
                 }}
                 className="inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-primary/70 transition hover:bg-primary/15 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                aria-label={`Remove ${definition.label} filter`}
+                aria-label={t("common.removeFilter", { name: definition.label })}
               >
                 <X className="h-3 w-3" aria-hidden="true" />
               </button>
@@ -290,7 +292,7 @@ export default function SearchFilter({
                 setDraftFilterId(null);
               }}
               className="inline-flex h-4 w-4 items-center justify-center rounded text-primary/70 transition hover:bg-primary/15 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              aria-label={`Cancel ${draftFilter.label} filter`}
+              aria-label={t("common.cancelFilter", { name: draftFilter.label })}
             >
               <X className="h-3 w-3" aria-hidden="true" />
             </button>
@@ -298,7 +300,7 @@ export default function SearchFilter({
         ) : null}
 
         <label className="min-w-30 flex flex-1 items-center">
-          <span className="sr-only">{placeholder}</span>
+          <span className="sr-only">{effectivePlaceholder}</span>
           <input
             id={inputId}
             ref={inputRef}
@@ -306,7 +308,7 @@ export default function SearchFilter({
             value={searchValue}
             onChange={handleInputChange}
             onKeyDown={handleInputKeyDown}
-            placeholder={appliedFilters.length || draftFilter ? t("common.search") : placeholder}
+            placeholder={appliedFilters.length || draftFilter ? t("common.search") : effectivePlaceholder}
             className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-900 dark:placeholder:text-slate-500"
           />
         </label>
@@ -322,7 +324,7 @@ export default function SearchFilter({
                   type="button"
                   onClick={() => setDraftFilterId(null)}
                   className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-                  aria-label="Choose another filter"
+                  aria-label={t("common.chooseAnotherFilter")}
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -404,10 +406,10 @@ export default function SearchFilter({
         <div className="absolute right-0 top-[calc(100%+0.5rem)] z-40 w-[min(100%,18rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-950/10 dark:border-slate-700 dark:bg-slate-900">
           <label className="block">
             <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              {dateFilterLabel}
+              {effectiveDateFilterLabel}
             </span>
             <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
-              Show items created on this date.
+              {t("common.showItemsCreatedOnDate")}
             </span>
             <input
               type="date"

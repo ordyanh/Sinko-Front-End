@@ -13,7 +13,12 @@ import {
   type SearchFilterDefinition,
   type SearchFilterValue,
 } from "~/shared/ui";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  formatLocalizedCurrency,
+  getLocalizedActivityType,
+  getLocalizedRegion,
+  useTranslation,
+} from "~/shared/lib/i18n";
 
 type SupplierCustomer = {
   id: string;
@@ -28,7 +33,7 @@ type SupplierCustomer = {
 };
 
 export default function SupplierCustomersPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [customers, setCustomers] = useState<SupplierCustomer[]>([]);
 
   const columns: TableColumn<SupplierCustomer>[] = useMemo(
@@ -38,7 +43,9 @@ export default function SupplierCustomersPage() {
         header: t("orders.customer"),
         cell: (customer) => (
           <div>
-            <p className="font-semibold text-[#22252e]">{customer.companyName}</p>
+            <p className="font-semibold text-[#22252e]">
+              {customer.companyName || t("suppliers.clientCompany")}
+            </p>
             <p className="mt-0.5 text-xs text-[#5e6270]">{customer.email}</p>
           </div>
         ),
@@ -47,14 +54,18 @@ export default function SupplierCustomersPage() {
         id: "activity-type",
         header: t("auth.activityType"),
         cell: (customer) => (
-          <span className="text-[#3f4451]">{customer.activityType}</span>
+          <span className="text-[#3f4451]">
+            {getLocalizedActivityType(customer.activityType, t)}
+          </span>
         ),
       },
       {
         id: "location",
         header: t("common.address"),
         cell: (customer) => (
-          <span className="text-[#3f4451]">{customer.address}</span>
+          <span className="text-[#3f4451]">
+            {getLocalizedRegion(customer.address, t)}
+          </span>
         ),
       },
       {
@@ -65,11 +76,7 @@ export default function SupplierCustomersPage() {
             <span className="font-semibold text-[#22252e] tabular-nums">{customer.totalOrders}</span>
             {customer.totalRevenue && customer.totalRevenue > 0 ? (
               <p className="mt-0.5 text-xs font-semibold text-[#15803d] tabular-nums">
-                {new Intl.NumberFormat("hy-AM", {
-                  style: "currency",
-                  currency: "AMD",
-                  maximumFractionDigits: 0,
-                }).format(customer.totalRevenue)}
+                {formatLocalizedCurrency(customer.totalRevenue, language)}
               </p>
             ) : null}
           </div>
@@ -91,7 +98,7 @@ export default function SupplierCustomersPage() {
         ),
       },
     ],
-    [t],
+    [t, language],
   );
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string>();
@@ -113,7 +120,10 @@ export default function SupplierCustomersPage() {
         label: t("auth.activityType"),
         options: Array.from(
           new Set(customers.map((customer) => customer.activityType)),
-        ).map((activityType) => ({ value: activityType, label: activityType })),
+        ).map((activityType) => ({
+          value: activityType,
+          label: getLocalizedActivityType(activityType, t),
+        })),
       },
     ],
     [customers, t],
@@ -133,7 +143,7 @@ export default function SupplierCustomersPage() {
           setCustomers(
             clientsWithOrders.map((client) => ({
               id: client.id || client.clientId || client.restaurantId || "client",
-              companyName: client.companyName || client.restaurantName || "Client Company",
+              companyName: client.companyName || client.restaurantName || "",
               contactName: client.contactPerson || client.companyName || client.restaurantName || "—",
               email: client.email || "—",
               activityType: "HORECA",
@@ -190,7 +200,7 @@ export default function SupplierCustomersPage() {
           const sampleOrder = orders.find((o) => o.horecaAccountId === clientId);
           extraClients.push({
             id: clientId,
-            companyName: sampleOrder?.horecaName || `Client ${clientId.slice(0, 8)}`,
+            companyName: sampleOrder?.horecaName || "",
             contactName: sampleOrder?.horecaContactName || sampleOrder?.horecaName || "—",
             email: sampleOrder?.horecaEmail || "—",
             activityType: "HORECA",
@@ -219,7 +229,7 @@ export default function SupplierCustomersPage() {
     })()
       .catch(() => {
         if (isCurrent) {
-          setLoadError(t("common.noResults"));
+          setLoadError("__LOAD_ERROR__");
         }
       })
       .finally(() => {
@@ -229,7 +239,7 @@ export default function SupplierCustomersPage() {
     return () => {
       isCurrent = false;
     };
-  }, [t]);
+  }, []);
 
   const normalizedSearchValue = searchValue.trim().toLowerCase();
   const filteredCustomers = customers.filter((customer) => {
@@ -286,7 +296,7 @@ export default function SupplierCustomersPage() {
         getRowKey={(customer) => customer.id}
         rowLink={(customer) => `/supplier/customers/${customer.id}`}
         isLoading={isLoading}
-        errorMessage={loadError}
+        errorMessage={loadError === "__LOAD_ERROR__" ? t("common.noResults") : loadError}
         page={page}
         onPageChange={setPage}
         pageSize={pageSize}

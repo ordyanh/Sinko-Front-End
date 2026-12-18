@@ -61,7 +61,13 @@ export default function IndividualPricesSection({
 }: IndividualPricesSectionProps) {
   const { t } = useTranslation();
   const resolvedTitle = title ?? t("common.individualPrices");
-  const resolvedDescription = description ?? t("common.overridePriceDesc");
+  const resolvedDescription =
+    description ?? t("common.overridePriceDesc", { target: resourceLabelPlural });
+  const isCompanyTarget =
+    resourceLabelPlural === t("common.companies") ||
+    resourceLabelPlural.toLowerCase().includes("compan") ||
+    resourceLabelPlural.toLowerCase().includes("client") ||
+    resourceLabelPlural.toLowerCase().includes("customer");
   const [prices, setPrices] = useState<IndividualPrice[]>(() =>
     getInitialPrices(resources, initialPrices),
   );
@@ -183,9 +189,9 @@ export default function IndividualPricesSection({
             <button
               type="button"
               onClick={openSelector}
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-xs font-semibold text-[#22252e] transition hover:border-primary/40 hover:bg-[#eff6ff] hover:text-primary"
+              className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 py-2 text-center text-xs font-semibold text-[#22252e] transition hover:border-primary/40 hover:bg-[#eff6ff] hover:text-primary"
             >
-              <UsersRound className="h-3.5 w-3.5" aria-hidden="true" />
+              <UsersRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {t("common.changeSelection")}
             </button>
           </div>
@@ -219,7 +225,7 @@ export default function IndividualPricesSection({
                       </td>
                       <td className="px-4 py-3">
                         <label className="sr-only" htmlFor={`${idPrefix}-${price.resourceId}`}>
-                          Individual price for {resource.label}
+                          {t("common.individualPrice")}: {resource.label}
                         </label>
                         <input
                           id={`${idPrefix}-${price.resourceId}`}
@@ -248,14 +254,14 @@ export default function IndividualPricesSection({
           className="mt-5 flex w-full items-center justify-center gap-2 rounded-[16px] border border-dashed border-[#d6dae4] bg-[#f7f8fa] px-4 py-4.5 text-[13px] font-semibold text-[#3f4451] transition hover:border-primary/40 hover:bg-[#eff6ff]/60 hover:text-primary"
         >
           <UsersRound className="h-4 w-4" aria-hidden="true" />
-          {t("common.selectToSetPrices")}
+          {t("common.selectToSetPrices", { target: resourceLabelPlural })}
         </button>
       )}
 
       <Modal
         isOpen={isSelectorOpen}
-        title={resourceLabelPlural.toLowerCase().includes("compan") || resourceLabelPlural.toLowerCase().includes("client") || resourceLabelPlural.toLowerCase().includes("customer") ? t("common.selectCustomers") : t("common.selectProducts")}
-        description={t("common.chooseItemsNeedPrice")}
+        title={isCompanyTarget ? t("common.selectCustomers") : t("common.selectProducts")}
+        description={t("common.chooseItemsNeedPrice", { target: resourceLabelPlural })}
         onClose={() => setIsSelectorOpen(false)}
         size="md"
       >
@@ -331,7 +337,7 @@ export default function IndividualPricesSection({
                         checked={isSelected}
                         onChange={() => toggleResource(resource.id)}
                         className="h-5 w-5 shrink-0 rounded border-[#d6dae4] text-primary focus:ring-4 focus:ring-primary/15"
-                        aria-label={`Select ${resource.label}`}
+                        aria-label={`${t("common.select")}: ${resource.label}`}
                       />
                     </label>
                   </li>
@@ -348,16 +354,16 @@ export default function IndividualPricesSection({
             <button
               type="button"
               onClick={() => setIsSelectorOpen(false)}
-              className="h-10 rounded-full border border-[#e6e8ee] bg-white px-5 text-sm font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
+              className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 py-2 text-center text-sm font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
             >
               {t("common.cancel")}
             </button>
             <button
               type="button"
               onClick={applyResourceSelection}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-content transition hover:brightness-95"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 text-center text-sm font-semibold text-primary-content transition hover:brightness-95"
             >
-              <Check className="h-4 w-4" aria-hidden="true" />
+              <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
               {t("common.saveSelection")}
             </button>
           </div>

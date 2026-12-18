@@ -108,7 +108,7 @@ export default function SupplierCompanyInformationPage() {
     setIsEditModalOpen(false);
     showToast({
       title: t("settings.companyInfoTitle"),
-      description: t("settings.languageUpdatedDesc"),
+      description: t("settings.changesSavedDesc"),
       variant: "success",
     });
   };
@@ -147,11 +147,11 @@ export default function SupplierCompanyInformationPage() {
             </div>
             <Button
               type="button"
-              size="sm"
+              size="md"
               className="gap-2 sm:w-auto"
               onClick={openEditModal}
             >
-              <PencilLine className="h-4 w-4" aria-hidden="true" />
+              <PencilLine className="h-4 w-4 shrink-0" aria-hidden="true" />
               {t("settings.editCompanyInfo")}
             </Button>
           </div>
@@ -202,7 +202,7 @@ export default function SupplierCompanyInformationPage() {
               <AddressAutocomplete
                 id="companyAddress"
                 label={t("auth.address")}
-                placeholder={t("auth.addressPlaceholder") || "г. Ереван, ул. ..."}
+                placeholder={t("auth.addressPlaceholder")}
                 value={form.watch("companyAddress")}
                 onChange={(val) => {
                   form.setValue("companyAddress", val, { shouldValidate: true });

@@ -98,12 +98,13 @@ export default function LoginPage() {
 
   function handleForgotSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!recoveryEmail.trim()) return;
+    const trimmedEmail = recoveryEmail.trim();
+    if (!trimmedEmail) return;
     setIsForgotModalOpen(false);
     setRecoveryEmail("");
     showToast({
-      title: t("auth.verificationNoticeTitle"),
-      description: t("settings.emailVerificationSent"),
+      title: t("settings.emailVerificationSent"),
+      description: t("settings.emailVerificationSentDesc", { email: trimmedEmail }),
       variant: "success",
     });
   }
@@ -229,7 +230,7 @@ export default function LoginPage() {
             ) : (
               <div className="rounded-2xl border border-[#fecaca] bg-[#fef3f2] p-3.5">
                 <p className="text-xs font-semibold text-[#b42318]">
-                  {t("auth.resetData")}?
+                  {t("auth.resetDataConfirm")}
                 </p>
                 <div className="mt-2.5 flex items-center justify-end gap-2">
                   <button
@@ -272,7 +273,7 @@ export default function LoginPage() {
         isOpen={isForgotModalOpen}
         onClose={() => setIsForgotModalOpen(false)}
         title={t("auth.forgotPassword")}
-        description={t("auth.verificationNoticeDesc")}
+        description={t("auth.forgotPasswordDesc")}
         size="sm"
       >
         <form onSubmit={handleForgotSubmit} className="space-y-4">
@@ -298,7 +299,7 @@ export default function LoginPage() {
             </Button>
             <Button type="submit" variant="navy" size="sm" className="w-auto">
               <KeyRound className="h-4 w-4" aria-hidden="true" />
-              <span>{t("auth.resendCode")}</span>
+              <span>{t("auth.sendRecoveryCode")}</span>
             </Button>
           </div>
         </form>

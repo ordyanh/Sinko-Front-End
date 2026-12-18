@@ -32,12 +32,17 @@ export const extractDictionaryItems = (payload: unknown): unknown[] => {
   return [];
 };
 
-const getNameFromNames = (value: unknown): string | null => {
+const getNameFromNames = (value: unknown, langId?: number): string | null => {
   if (!isRecord(value)) {
     return null;
   }
 
-  const preferredKeys = ["2", "1", "en", "hy", "ru"];
+  const preferredKeys =
+    langId === 1
+      ? ["1", "hy", "2", "en", "3", "ru"]
+      : langId === 3
+        ? ["3", "ru", "2", "en", "1", "hy"]
+        : ["2", "en", "1", "hy", "3", "ru"];
 
   for (const key of preferredKeys) {
     const entry = value[key];
@@ -56,6 +61,7 @@ const getNameFromNames = (value: unknown): string | null => {
 
 export const toDictionaryCategoryOption = (
   item: unknown,
+  langId?: number,
 ): DictionaryCategoryOption | null => {
   if (!isRecord(item)) {
     return null;
@@ -74,8 +80,8 @@ export const toDictionaryCategoryOption = (
   );
 
   const normalizedName =
-    (typeof directName === "string" ? directName.trim() : null) ??
-    getNameFromNames(item.names);
+    getNameFromNames(item.names, langId) ??
+    (typeof directName === "string" ? directName.trim() : null);
 
   if (!normalizedName) {
     return null;
@@ -89,6 +95,7 @@ export const toDictionaryCategoryOption = (
 
 export const toDictionaryRegionOption = (
   item: unknown,
+  langId?: number,
 ): DictionaryRegionOption | null => {
   if (!isRecord(item)) {
     return null;
@@ -107,8 +114,8 @@ export const toDictionaryRegionOption = (
   );
 
   const normalizedName =
-    (typeof directName === "string" ? directName.trim() : null) ??
-    getNameFromNames(item.names);
+    getNameFromNames(item.names, langId) ??
+    (typeof directName === "string" ? directName.trim() : null);
 
   if (!normalizedName) {
     return null;

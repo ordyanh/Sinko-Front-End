@@ -5,15 +5,15 @@ import { useTranslation, type Language } from "~/shared/lib/i18n";
 type LanguageOption = {
   code: Language;
   shortCode: string;
-  label: string;
+  labelKey: string;
   nativeLabel: string;
   flag: string;
 };
 
 const languages: LanguageOption[] = [
-  { code: "hy", shortCode: "HY", label: "Armenian", nativeLabel: "Հայերեն", flag: "🇦🇲" },
-  { code: "ru", shortCode: "RU", label: "Russian", nativeLabel: "Русский", flag: "🇷🇺" },
-  { code: "en", shortCode: "EN", label: "English", nativeLabel: "English", flag: "🇬🇧" },
+  { code: "hy", shortCode: "HY", labelKey: "settings.langArmenian", nativeLabel: "Հայերեն", flag: "🇦🇲" },
+  { code: "ru", shortCode: "RU", labelKey: "settings.langRussian", nativeLabel: "Русский", flag: "🇷🇺" },
+  { code: "en", shortCode: "EN", labelKey: "settings.langEnglish", nativeLabel: "English", flag: "🇬🇧" },
 ];
 
 type LanguageSwitcherProps = {
@@ -27,7 +27,7 @@ export default function LanguageSwitcher({
   surface = "white",
   className = "",
 }: LanguageSwitcherProps) {
-  const { language, setLanguage } = useTranslation();
+  const { t, language, setLanguage } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -56,7 +56,7 @@ export default function LanguageSwitcher({
       <div
         className={`inline-flex flex-wrap items-center gap-1 rounded-full border border-[#e6e8ee] bg-[#f7f8fa] p-1 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800/80 ${className}`}
         role="group"
-        aria-label="Language selection"
+        aria-label={t("settings.language")}
       >
         {languages.map((item) => {
           const isSelected = item.code === language;
@@ -95,8 +95,8 @@ export default function LanguageSwitcher({
         onClick={() => setIsOpen((prev) => !prev)}
         className={`inline-flex cursor-pointer items-center rounded-full border transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/25 ${
           isCompact
-            ? "h-12 gap-1.5 pl-4 pr-3.5 text-sm font-semibold"
-            : "h-10 gap-2 px-3.5 text-[13px] font-medium"
+            ? "min-h-12 gap-1.5 py-2 pl-4 pr-3.5 text-sm font-semibold"
+            : "min-h-10 gap-2 px-3.5 py-2 text-[13px] font-medium"
         } ${surfaceClass}`}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
@@ -118,11 +118,12 @@ export default function LanguageSwitcher({
       {isOpen && (
         <div
           role="listbox"
-          aria-label="Select language"
+          aria-label={t("settings.language")}
           className="absolute right-0 z-50 mt-2 w-48 rounded-2xl border border-[#e6e8ee] bg-white p-1.5 shadow-[0_16px_40px_rgba(15,23,42,0.14)] focus:outline-hidden dark:border-slate-800 dark:bg-[#131b2a]"
         >
           {languages.map((item) => {
             const isSelected = item.code === language;
+            const localizedLabel = t(item.labelKey);
             return (
               <button
                 key={item.code}
@@ -145,7 +146,11 @@ export default function LanguageSwitcher({
                   </span>
                   <div>
                     <p className="leading-tight">{item.nativeLabel}</p>
-                    <p className="text-[10px] text-[#5e6270] dark:text-slate-400">{item.label}</p>
+                    {localizedLabel !== item.nativeLabel ? (
+                      <p className="text-[10px] text-[#5e6270] dark:text-slate-400">
+                        {localizedLabel}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
                 {isSelected && (

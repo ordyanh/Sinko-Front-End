@@ -12,7 +12,7 @@ import type { Route } from "./+types/root";
 import "./app.css";
 import { ToastProvider } from "~/shared/ui/toast";
 import { initializeDatabase } from "~/shared/lib/indexed-db";
-import { I18nProvider } from "~/shared/lib/i18n";
+import { I18nProvider, getResource, getStoredLanguage } from "~/shared/lib/i18n";
 import { ThemeProvider } from "~/shared/lib/theme";
 
 export const links: Route.LinksFunction = () => [
@@ -69,15 +69,16 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
+  const errRes = getResource(getStoredLanguage()).errors;
+  let message = errRes.oops;
+  let details = errRes.unexpectedError;
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
+    message = error.status === 404 ? "404" : errRes.errorTitle;
     details =
       error.status === 404
-        ? "The requested page could not be found."
+        ? errRes.pageNotFound
         : error.statusText || details;
   } else if (error && error instanceof Error) {
     details = error.message;

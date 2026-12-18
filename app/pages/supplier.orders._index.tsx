@@ -1,7 +1,13 @@
 import { Check, ClipboardList, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { useTranslation, getLocalizedOrderStatus } from "~/shared/lib/i18n";
+import {
+  formatLocalizedCurrency,
+  formatLocalizedDate,
+  getLocalizedOrderStatus,
+  useTranslation,
+  type TranslateFn,
+} from "~/shared/lib/i18n";
 import { type CustomerOrderStatus } from "~/entities/horeca";
 import { getLoggedInUser, getOrdersForSupplier } from "~/shared/lib/indexed-db";
 import {
@@ -47,7 +53,7 @@ const statusDotColors: Record<CustomerOrderStatus, string> = {
   Cancelled: "bg-[#ef4444]",
 };
 
-function getSupplierOrderStatusFilters(t: (k: string, f?: string) => string) {
+function getSupplierOrderStatusFilters(t: TranslateFn) {
   return (Object.keys(orderStatusClasses) as CustomerOrderStatus[]).map(
     (status) => ({ value: status, label: getLocalizedOrderStatus(status, t) }),
   );
@@ -57,7 +63,7 @@ const orderOverviewValues = ["new", "in-progress", "closed"] as const;
 type OrderOverview = (typeof orderOverviewValues)[number];
 
 function getOrderOverviewFilters(
-  t: (k: string, f?: string) => string,
+  t: TranslateFn,
 ): Array<{ value: OrderOverview; label: string }> {
   return [
     { value: "new", label: t("orders.newOrdersGroup", "New orders") },
@@ -81,16 +87,8 @@ function isOrderOverview(value: string | null): value is OrderOverview {
   return orderOverviewValues.some((filter) => filter === value);
 }
 
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("hy-AM", {
-    style: "currency",
-    currency: "AMD",
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
-
 export default function SupplierOrdersPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchValue, setSearchValue] = useState(searchParams.get("search") ?? "");
   const [selectedFilters, setSelectedFilters] = useState<SearchFilterValue[]>([]);
@@ -123,13 +121,7 @@ export default function SupplierOrdersPage() {
               {order.orderNum || order.id}
             </span>
             <p className="mt-0.5 text-xs text-[#5e6270] dark:text-slate-400">
-              {order.date && !isNaN(new Date(order.date).getTime())
-                ? new Date(order.date).toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })
-                : "—"}
+              {order.date ? formatLocalizedDate(order.date, language) : "—"}
             </p>
           </div>
         ),
@@ -168,12 +160,12 @@ export default function SupplierOrdersPage() {
         header: t("orders.total"),
         cell: (order) => (
           <span className="font-semibold text-[#22252e] tabular-nums dark:text-white">
-            {formatCurrency(order.total)}
+            {formatLocalizedCurrency(order.total, language)}
           </span>
         ),
       },
     ],
-    [t],
+    [t, language],
   );
 
   useEffect(() => {
@@ -258,7 +250,13 @@ export default function SupplierOrdersPage() {
 
   const normalizedSearchValue = searchValue.trim().toLowerCase();
   const filteredOrders = customerFilteredOrders.filter((order) => {
-    const matchesSearch = [order.orderNum, order.id, order.customerName, order.status]
+    const matchesSearch = [
+      order.orderNum,
+      order.id,
+      order.customerName,
+      order.status,
+      getLocalizedOrderStatus(order.status, t),
+    ]
       .join(" ")
       .toLowerCase()
       .includes(normalizedSearchValue);
@@ -383,9 +381,9 @@ export default function SupplierOrdersPage() {
             <button
               type="button"
               onClick={() => selectQuickStatusTab("All")}
-              className="inline-flex h-[38px] shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-sm font-medium text-[#22252e] transition hover:bg-[#f7f8fa] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 py-1.5 text-sm font-medium text-[#22252e] transition hover:bg-[#f7f8fa] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{t("orders.allFilters", "All filters")}</span>
             </button>
 
@@ -398,14 +396,14 @@ export default function SupplierOrdersPage() {
               <button
                 type="button"
                 onClick={() => selectQuickStatusTab("All")}
-                className={`inline-flex h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition ${
+                className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
                   activeStatusFilter === "All"
                     ? "border-[#2563eb] bg-[#2563eb] text-white shadow-2xs"
                     : "border-[#e6e8ee] bg-white text-[#22252e] hover:bg-[#f7f8fa] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 }`}
               >
                 {activeStatusFilter === "All" ? (
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 ) : null}
                 <span>{t("common.all", "All")}</span>
               </button>
@@ -417,7 +415,7 @@ export default function SupplierOrdersPage() {
                     key={status}
                     type="button"
                     onClick={() => selectQuickStatusTab(status)}
-                    className={`inline-flex h-[38px] shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition ${
+                    className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
                       isActive
                         ? "border-[#2563eb] bg-[#2563eb] text-white shadow-2xs"
                         : "border-[#e6e8ee] bg-white text-[#22252e] hover:border-[#d5d9e2] hover:bg-[#f7f8fa] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"

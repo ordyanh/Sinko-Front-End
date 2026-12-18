@@ -1,4 +1,5 @@
 import type { SettingsSection } from "~/shared/lib/settings-sections";
+import { useTranslation } from "~/shared/lib/i18n";
 
 type SettingsSectionPanelProps = {
   section: SettingsSection;
@@ -7,6 +8,8 @@ type SettingsSectionPanelProps = {
 export default function SettingsSectionPanel({
   section,
 }: SettingsSectionPanelProps) {
+  const { t } = useTranslation();
+
   return (
     <section className="space-y-4">
       <header className="space-y-2">
@@ -20,12 +23,12 @@ export default function SettingsSectionPanel({
 
       <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-          Section Preview
+          {t("settings.sectionPreview")}
         </p>
         <p className="mt-3 text-sm leading-6 text-slate-600">
-          This section now uses route-based rendering. You can continue building
-          this area with forms, lists, and actions specific to{" "}
-          {section.label.toLowerCase()}.
+          {t("settings.sectionPreviewDesc", {
+            section: section.label.toLowerCase(),
+          })}
         </p>
       </div>
     </section>

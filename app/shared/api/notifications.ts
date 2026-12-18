@@ -1,4 +1,5 @@
 import { apiRequest } from "./http";
+import { getLocaleForLanguage, getStoredLanguage, type Language } from "~/shared/lib/i18n";
 
 export type NotificationItemDto = {
   id: string;
@@ -179,7 +180,12 @@ export function getNotificationTheme(
     combinedText.includes("առաջարկ") ||
     combinedText.includes("նոր պատվեր")
   ) {
-    const isOffer = statusNum === 8 || typeNum === 21 || combinedText.includes("offer") || combinedText.includes("предложение");
+    const isOffer =
+      statusNum === 8 ||
+      typeNum === 21 ||
+      combinedText.includes("offer") ||
+      combinedText.includes("предложение") ||
+      combinedText.includes("առաջարկ");
     return {
       kind: "pending",
       badgeLabel: isOffer
@@ -337,9 +343,13 @@ export function localizeNotification(
       .replace("{client}", by);
   } else if (
     /^Order\s+#?([A-Za-z0-9-]+)?\s+(?:was|has been|is)\s+cancelled\.?$/i.test(message) ||
-    /^Заказ\s+#?([A-Za-z0-9-]+)?\s+(?:был\s+)?отменен\.?$/i.test(message)
+    /^Заказ\s+#?([A-Za-z0-9-]+)?\s+(?:был\s+)?отменен\.?$/i.test(message) ||
+    /^#?([A-Za-z0-9-]+)?\s+պատվերը չեղարկվել է[:\.]?$/i.test(message)
   ) {
-    const match = message.match(/^Order\s+#?([A-Za-z0-9-]+)?/i) || message.match(/^Заказ\s+#?([A-Za-z0-9-]+)?/i);
+    const match =
+      message.match(/^Order\s+#?([A-Za-z0-9-]+)?/i) ||
+      message.match(/^Заказ\s+#?([A-Za-z0-9-]+)?/i) ||
+      message.match(/^#?([A-Za-z0-9-]+)?\s+պատվերը/i);
     const num = match?.[1] || effectiveOrderNum;
     message = tr("notifications.orderCancelledDesc", "Order #{orderNum} is cancelled.").replace("{orderNum}", num);
   }
@@ -391,13 +401,19 @@ export function localizeNotification(
     title = tr("notifications.priceOfferTitle", "Price offer for order");
   }
 
-  const priceOfferMatch = message.match(/^Supplier\s+(.+?)\s+sent (?:you a price offer|new prices) for order\s*#?([A-Za-z0-9-]+)?\.?$/i);
+  const priceOfferMatch =
+    message.match(/^Supplier\s+(.+?)\s+sent (?:you a price offer|new prices) for order\s*#?([A-Za-z0-9-]+)?\.?$/i) ||
+    message.match(/^Поставщик(?:\s+[«"]?(.+?)[»"]?)?\s+отправил новые цены по заказу\s*#?([A-Za-z0-9-]+)?\.?$/i) ||
+    message.match(/^(?:(.+?)\s+)?[Մմ]ատակարարն ուղարկել է նոր գներ\s*#?([A-Za-z0-9-]+)?\s*պատվերի համար[:\.]?$/i);
   if (priceOfferMatch) {
     const num = priceOfferMatch[2] || effectiveOrderNum;
     message = tr("notifications.priceOfferDesc", "Supplier sent new prices for order #{orderNum}.").replace("{orderNum}", num);
   }
 
-  const priceQtyMatch = message.match(/^Supplier\s+(.+?)\s+updated prices and quantities for order\s*#?([A-Za-z0-9-]+)?\.?$/i);
+  const priceQtyMatch =
+    message.match(/^Supplier\s+(.+?)\s+updated prices and quantities for order\s*#?([A-Za-z0-9-]+)?\.?$/i) ||
+    message.match(/^Поставщик\s+[«"]?(.+?)[»"]?\s+обновил цены и количество по заказу\s*#?([A-Za-z0-9-]+)?\.?$/i) ||
+    message.match(/^«?(.+?)»?\s+մատակարարը թարմացրել է գները և քանակները\s*#?([A-Za-z0-9-]+)?\s*պատվերի համար[:\.]?$/i);
   if (priceQtyMatch) {
     const supplier = priceQtyMatch[1].trim();
     const num = priceQtyMatch[2] || effectiveOrderNum;
@@ -406,7 +422,10 @@ export function localizeNotification(
       .replace("{orderNum}", num);
   }
 
-  const qtyAdjMatch = message.match(/^Supplier\s+(.+?)\s+adjusted item quantities for order\s*#?([A-Za-z0-9-]+)?\.?$/i);
+  const qtyAdjMatch =
+    message.match(/^Supplier\s+(.+?)\s+adjusted item quantities for order\s*#?([A-Za-z0-9-]+)?\.?$/i) ||
+    message.match(/^Поставщик\s+[«"]?(.+?)[»"]?\s+скорректировал количество товаров в заказе\s*#?([A-Za-z0-9-]+)?\.?$/i) ||
+    message.match(/^«?(.+?)»?\s+մատակարարը փոփոխել է ապրանքների քանակները\s*#?([A-Za-z0-9-]+)?\s*պատվերի համար[:\.]?$/i);
   if (qtyAdjMatch) {
     const supplier = qtyAdjMatch[1].trim();
     const num = qtyAdjMatch[2] || effectiveOrderNum;
@@ -415,7 +434,10 @@ export function localizeNotification(
       .replace("{orderNum}", num);
   }
 
-  const newPriceReqMatch = message.match(/^New price offer request from\s+(.+?)\s+for order\s*#?([A-Za-z0-9-]+)?\.?$/i);
+  const newPriceReqMatch =
+    message.match(/^New price offer request from\s+(.+?)\s+for order\s*#?([A-Za-z0-9-]+)?\.?$/i) ||
+    message.match(/^Новый запрос ценового предложения от\s+(.+?)\s+по заказу\s*#?([A-Za-z0-9-]+)?\.?$/i) ||
+    message.match(/^Նոր գնային հարցում\s+(.+?)-ից\s*#?([A-Za-z0-9-]+)?\s*պատվերի համար[:\.]?$/i);
   if (newPriceReqMatch) {
     const rest = newPriceReqMatch[1].trim();
     const num = newPriceReqMatch[2] || effectiveOrderNum;
@@ -425,13 +447,16 @@ export function localizeNotification(
   }
 
   // 7. Offer Accepted / Rejected
-  if (/^(?:Offer Accepted|Предложение принято|Առաջարկն ընդունվել է)$/i.test(title.trim())) {
+  if (/^(?:Offer Accepted|Предложение принято(?:\s+клиентом)?|Առաջարկն ընդունվել է)$/i.test(title.trim())) {
     title = tr("notifications.offerAcceptedTitle", "Offer Accepted");
-  } else if (/^(?:Offer Rejected|Предложение отклонено|Առաջարկը մերժվել է)$/i.test(title.trim())) {
+  } else if (/^(?:Offer Rejected|Предложение отклонено|Клиент запросил изменения|Առաջարկը մերժվել է)$/i.test(title.trim())) {
     title = tr("notifications.offerRejectedTitle", "Offer Rejected");
   }
 
-  const offerAccMatch = message.match(/^(?:Restaurant|Client\s+(.+?))\s+accepted\s+(?:the|your price)\s+offer for order\s*#?([A-Za-z0-9-]+)?\.?$/i);
+  const offerAccMatch =
+    message.match(/^(?:Restaurant|Client\s+(.+?))\s+accepted\s+(?:the|your price)\s+offer for order\s*#?([A-Za-z0-9-]+)?\.?$/i) ||
+    message.match(/^Клиент(?:\s+(.+?))?\s+принял предложение по заказу\s*#?([A-Za-z0-9-]+)?\.?$/i) ||
+    message.match(/^(?:Հաճախորդն|(.+?)-ն)\s+ընդունել է առաջարկը\s*#?([A-Za-z0-9-]+)?\s*պատվերի համար[:\.]?$/i);
   if (offerAccMatch) {
     const client = offerAccMatch[1]?.trim() || tr("common.customer", "Client");
     const num = offerAccMatch[2] || effectiveOrderNum;
@@ -440,7 +465,10 @@ export function localizeNotification(
       .replace("{orderNum}", num);
   }
 
-  const offerRejMatch = message.match(/^(?:Restaurant|Client\s+(.+?))\s+rejected\s+(?:the|your price)\s+offer for order\s*#?([A-Za-z0-9-]+)?\.?$/i);
+  const offerRejMatch =
+    message.match(/^(?:Restaurant|Client\s+(.+?))\s+rejected\s+(?:the|your price)\s+offer for order\s*#?([A-Za-z0-9-]+)?\.?$/i) ||
+    message.match(/^Клиент(?:\s+(.+?))?\s+отклонил предложение по заказу\s*#?([A-Za-z0-9-]+)?\.?$/i) ||
+    message.match(/^(?:Հաճախորդը|(.+?)-ը)\s+մերժել է առաջարկը\s*#?([A-Za-z0-9-]+)?\s*պատվերի համար[:\.]?$/i);
   if (offerRejMatch) {
     const client = offerRejMatch[1]?.trim() || tr("common.customer", "Client");
     const num = offerRejMatch[2] || effectiveOrderNum;
@@ -451,28 +479,38 @@ export function localizeNotification(
 
   // 8. New Order from Client / Restaurant
   const newOrderTitleMatch = title.match(/^New order received from\s+(.+?)\.?$/i);
-  if (newOrderTitleMatch) {
+  if (newOrderTitleMatch || /^(?:Новый заказ от клиента|New order from client|Նոր պատվեր հաճախորդից)$/i.test(title.trim())) {
     title = tr("notifications.newOrderFromRestaurantTitle", "New order from client");
-  } else if (/^New order received$/i.test(title.trim())) {
+  } else if (/^(?:New order received|Новый заказ|Նոր պատվեր)$/i.test(title.trim())) {
     title = tr("notifications.statusNewOrder", "New order");
   }
 
-  const newOrderMsgMatch = message.match(/^New order\s*#?([A-Za-z0-9-]+)?\s+received from\s+(.+?)\.?$/i);
+  const newOrderMsgMatch =
+    message.match(/^New order\s*#?([A-Za-z0-9-]+)?\s+received from\s+(.+?)\.?$/i) ||
+    message.match(/^(.+?)\s+оформил новый заказ\s*#?([A-Za-z0-9-]+)?\.?$/i) ||
+    message.match(/^(.+?)-ը ձևակերպել է նոր\s*#?([A-Za-z0-9-]+)?\s*պատվերը[:\.]?$/i);
   if (newOrderMsgMatch) {
-    const num = newOrderMsgMatch[1] || effectiveOrderNum;
-    const client = newOrderMsgMatch[2].trim();
+    const isEnglishOrder = /^New order/i.test(message);
+    const num = (isEnglishOrder ? newOrderMsgMatch[1] : newOrderMsgMatch[2]) || effectiveOrderNum;
+    const client = (isEnglishOrder ? newOrderMsgMatch[2] : newOrderMsgMatch[1]).trim();
     message = tr("notifications.newOrderFromRestaurantDesc", "{companyName} placed a new order #{orderNum}.")
       .replace("{companyName}", client)
       .replace("{orderNum}", num);
   }
 
-  const orderAssignedMatch = message.match(/^Order\s*#?([A-Za-z0-9-]+)?\s+has been assigned to you\.?$/i);
+  const orderAssignedMatch =
+    message.match(/^Order\s*#?([A-Za-z0-9-]+)?\s+has been assigned to you\.?$/i) ||
+    message.match(/^Вам назначен заказ\s*#?([A-Za-z0-9-]+)?\.?$/i) ||
+    message.match(/^#?([A-Za-z0-9-]+)?\s+պատվերը նշանակվել է Ձեզ[:\.]?$/i);
   if (orderAssignedMatch) {
     const num = orderAssignedMatch[1] || effectiveOrderNum;
     message = tr("notifications.orderAssignedDesc", "Order #{orderNum} has been assigned to you.").replace("{orderNum}", num);
   }
 
-  const orderAvailMatch = message.match(/^New order received from\s+(.+?)\.\s*Order\s*#?([A-Za-z0-9-]+)?\s+is available for acceptance\.?$/i);
+  const orderAvailMatch =
+    message.match(/^New order received from\s+(.+?)\.\s*Order\s*#?([A-Za-z0-9-]+)?\s+is available for acceptance\.?$/i) ||
+    message.match(/^Поступил новый заказ от\s+(.+?)\.\s*Заказ\s*#?([A-Za-z0-9-]+)?\s+доступен для принятия\.?$/i) ||
+    message.match(/^Ստացվել է նոր պատվեր\s+(.+?)-ից:\s*#?([A-Za-z0-9-]+)?\s+պատվերը հասանելի է ընդունման համար[:\.]?$/i);
   if (orderAvailMatch) {
     const client = orderAvailMatch[1].trim();
     const num = orderAvailMatch[2] || effectiveOrderNum;
@@ -482,32 +520,38 @@ export function localizeNotification(
   }
 
   // 9. Order Status Update
-  const statusUpdateTitleMatch = title.match(/^Order\s+#?([A-Za-z0-9-]+)?\s+Status Update$/i);
+  const statusUpdateTitleMatch =
+    title.match(/^Order\s+#?([A-Za-z0-9-]+)?\s+Status Update$/i) ||
+    title.match(/^Обновление статуса заказа\s+#?([A-Za-z0-9-]+)?$/i) ||
+    title.match(/^#?([A-Za-z0-9-]+)?\s+պատվերի կարգավիճակի թարմացում$/i);
   if (statusUpdateTitleMatch) {
     const num = statusUpdateTitleMatch[1] || effectiveOrderNum;
     title = tr("notifications.orderStatusUpdateTitle", "Order #{orderNum} Status Update").replace("{orderNum}", num);
   }
 
-  const statusUpdateMsgMatch = message.match(/^Status of your order\s*#?([A-Za-z0-9-]+)?\s+changed to:\s*(.+?)\.?$/i);
+  const statusUpdateMsgMatch =
+    message.match(/^Status of your order\s*#?([A-Za-z0-9-]+)?\s+changed to:\s*(.+?)\.?$/i) ||
+    message.match(/^Статус вашего заказа\s*#?([A-Za-z0-9-]+)?\s+изменен на:\s*(.+?)\.?$/i) ||
+    message.match(/^Ձեր\s*#?([A-Za-z0-9-]+)?\s*պատվերի կարգավիճակը փոխվել է՝\s*(.+?)[:\.]?$/i);
   if (statusUpdateMsgMatch) {
     const num = statusUpdateMsgMatch[1] || effectiveOrderNum;
     const rawStatus = statusUpdateMsgMatch[2].trim();
     const statusLower = rawStatus.toLowerCase();
     let localizedStatus = rawStatus;
 
-    if (statusLower.includes("accept") || statusLower.includes("confirm")) {
+    if (statusLower.includes("accept") || statusLower.includes("confirm") || statusLower.includes("подтвержд") || statusLower.includes("հաստատվ")) {
       localizedStatus = tr("notifications.statusConfirmed", "Confirmed");
-    } else if (statusLower.includes("prepar") || statusLower.includes("progress")) {
+    } else if (statusLower.includes("prepar") || statusLower.includes("progress") || statusLower.includes("обработк") || statusLower.includes("մշակվ")) {
       localizedStatus = tr("notifications.statusInProgress", "In progress");
-    } else if (statusLower.includes("ship")) {
+    } else if (statusLower.includes("ship") || statusLower.includes("в пути") || statusLower.includes("ճանապարհ")) {
       localizedStatus = tr("notifications.statusShipped", "Shipped");
-    } else if (statusLower.includes("deliver")) {
+    } else if (statusLower.includes("deliver") || statusLower.includes("доставл") || statusLower.includes("առաքվ")) {
       localizedStatus = tr("notifications.statusDelivered", "Delivered");
-    } else if (statusLower.includes("reject")) {
+    } else if (statusLower.includes("reject") || statusLower.includes("отказ") || statusLower.includes("отклон") || statusLower.includes("մերժվ")) {
       localizedStatus = tr("notifications.statusRejected", "Rejected");
-    } else if (statusLower.includes("cancel")) {
+    } else if (statusLower.includes("cancel") || statusLower.includes("отмен") || statusLower.includes("չեղարկ")) {
       localizedStatus = tr("notifications.statusCancelled", "Cancelled");
-    } else if (statusLower.includes("waiting") || statusLower.includes("offer")) {
+    } else if (statusLower.includes("waiting") || statusLower.includes("offer") || statusLower.includes("предложен") || statusLower.includes("առաջարկ")) {
       localizedStatus = tr("notifications.priceOfferTitle", "Price offer");
     }
 
@@ -516,17 +560,21 @@ export function localizeNotification(
       .replace("{status}", localizedStatus);
   }
 
-  // 10. Fallback titles
-  if (/^Order confirmed by supplier$/i.test(title.trim())) {
+  // 10. Fallback titles (EN / RU / HY)
+  if (/^(?:Order confirmed by supplier|Заказ подтвержден поставщиком|Պատվերը հաստատվել է մատակարարի կողմից)$/i.test(title.trim())) {
     title = tr("notifications.orderConfirmedTitle", "Order confirmed by supplier");
-  } else if (/^Order is being prepared$/i.test(title.trim())) {
+  } else if (/^(?:Order is being prepared|Заказ собирается|Պատվերը պատրաստվում է)$/i.test(title.trim())) {
     title = tr("notifications.orderPreparingTitle", "Order is being prepared");
-  } else if (/^Order is on the way$/i.test(title.trim())) {
+  } else if (/^(?:Order is on the way|Заказ в пути|Պատվերը ճանապարհին է)$/i.test(title.trim())) {
     title = tr("notifications.orderShippedTitle", "Order is on the way");
-  } else if (/^Order delivered$/i.test(title.trim())) {
+  } else if (/^(?:Order delivered|Заказ доставлен|Պատվերն առաքված է|Պատվերը առաքված է)$/i.test(title.trim())) {
     title = tr("notifications.orderDeliveredTitle", "Order delivered");
-  } else if (/^Order rejected$/i.test(title.trim())) {
+  } else if (/^(?:Order rejected|Заказ отклонен|Պատվերը մերժված է)$/i.test(title.trim())) {
     title = tr("notifications.orderRejectedTitle", "Order rejected");
+  } else if (/^(?:Обновление|Update|Թարմացում)$/i.test(title.trim())) {
+    title = tr("notifications.statusUpdate", "Update");
+  } else if (/^(?:Уведомление|Notification|Ծանուցում)$/i.test(title.trim())) {
+    title = tr("notifications.title", "Notifications");
   }
 
   return { title, message };
@@ -671,6 +719,7 @@ export function normalizeNotification(raw: any): NotificationItemDto {
 export function formatNotificationTime(
   input?: string | number | Date | null,
   t?: (key: string, fallback?: string) => string,
+  language?: Language,
 ): string {
   if (!input) return "";
   const date = input instanceof Date ? input : new Date(input);
@@ -682,16 +731,17 @@ export function formatNotificationTime(
     return t ? t("notifications.justNow", "Just now") : "Just now";
   }
 
+  const locale = getLocaleForLanguage(language ?? getStoredLanguage());
   const isToday =
     date.getDate() === now.getDate() &&
     date.getMonth() === now.getMonth() &&
     date.getFullYear() === now.getFullYear();
 
   if (isToday) {
-    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   }
 
-  return date.toLocaleDateString([], { month: "short", day: "numeric" });
+  return date.toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
 
 export async function getNotifications(): Promise<NotificationItemDto[]> {

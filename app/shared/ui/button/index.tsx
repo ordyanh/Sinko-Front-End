@@ -1,6 +1,7 @@
 import React from "react";
 import { Button as HeadlessButton } from "@headlessui/react";
 import { LoaderCircle } from "lucide-react";
+import { useTranslation } from "~/shared/lib/i18n";
 
 export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "ghost" | "navy" | "danger";
@@ -18,9 +19,9 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps["size"]>, string> = {
-  sm: "min-h-9 px-4 py-2 text-[13px] font-semibold rounded-full",
-  md: "min-h-11 px-5 py-2.5 text-sm font-semibold rounded-full",
-  lg: "min-h-[52px] px-7 py-3 text-[15px] font-semibold rounded-full",
+  sm: "min-h-9 px-3.5 py-2 text-xs leading-4 font-semibold rounded-full",
+  md: "min-h-11 px-5 py-2.5 text-[13px] leading-[18px] font-semibold rounded-full",
+  lg: "min-h-12 px-[22px] py-3 text-sm leading-5 font-semibold rounded-full",
 };
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -36,6 +37,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const isDisabled = disabled || loading;
 
     return (
@@ -43,7 +45,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref as React.Ref<HTMLButtonElement>}
         disabled={isDisabled}
         aria-busy={loading}
-        className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${variantClasses[variant]} ${sizeClasses[size]} ${className} ${isDisabled ? "cursor-not-allowed opacity-60" : ""}`}
+        className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 text-center transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${variantClasses[variant]} ${sizeClasses[size]} ${className} ${isDisabled ? "cursor-not-allowed opacity-60" : ""}`}
         {...props}
       >
         {loading ? (
@@ -52,7 +54,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
               className="h-4 w-4 animate-spin"
               aria-hidden="true"
             />
-            <span>{children ?? "Loading..."}</span>
+            <span>{children ?? t("common.loading")}</span>
           </>
         ) : (
           children

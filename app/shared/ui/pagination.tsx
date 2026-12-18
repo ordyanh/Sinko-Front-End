@@ -66,7 +66,7 @@ export default function Pagination({
 
   return (
     <nav
-      aria-label="Pagination Navigation"
+      aria-label={t("common.paginationNavigation")}
       className={`flex flex-col gap-3 rounded-[20px] border border-[#e6e8ee] bg-white px-5 py-3.5 shadow-[0_6px_18px_rgba(15,23,42,0.04)] sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-slate-800 dark:bg-[#131b2a] ${className}`}
     >
       <div className="flex flex-wrap items-center gap-3 text-[13px] text-[#5e6270] dark:text-slate-400">

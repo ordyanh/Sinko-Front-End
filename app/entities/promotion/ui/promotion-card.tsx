@@ -1,6 +1,10 @@
 import { ArrowUpRight, CalendarDays, Gift, Tag } from "lucide-react";
 import { Link } from "react-router";
-import { type MarketplacePromotion } from "../model/promotion";
+import {
+  getLocalizedPromotionBenefit,
+  getLocalizedPromotionType,
+  type MarketplacePromotion,
+} from "../model/promotion";
 import { useTranslation } from "~/shared/lib/i18n";
 
 const toneClasses: Record<MarketplacePromotion["tone"], { surface: string; halo: string; chip: string }> = {
@@ -106,12 +110,8 @@ export function PromotionBanner({
   const bannerStyles = getBannerStyles(promotion?.brandColorFallback, promotion?.tone);
   const formattedEndDate = formatEndDate(promotion?.endDate, dateLocale);
 
-  const promotionTypeLabel =
-    promotion.type === "BuyXGetY"
-      ? t("promotions.buyXGetY")
-      : promotion.type === "FixedPrice"
-        ? t("promotions.fixedPrice")
-        : t("promotions.percentageDiscount");
+  const promotionTypeLabel = getLocalizedPromotionType(promotion.type, t);
+  const benefitText = getLocalizedPromotionBenefit(promotion, t, language);
 
   return (
     <div
@@ -153,7 +153,7 @@ export function PromotionBanner({
             {promotionTypeLabel}
           </span>
           <h2 className="mt-3 text-xl font-bold leading-tight tracking-[-0.04em]">{promotion.title}</h2>
-          <p className="mt-2 text-2xl font-extrabold leading-none tracking-[-0.055em]">{promotion.benefitLabel}</p>
+          <p className="mt-2 text-2xl font-extrabold leading-none tracking-[-0.055em]">{benefitText}</p>
           {formattedEndDate ? (
             <p className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-white/75">
               <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />

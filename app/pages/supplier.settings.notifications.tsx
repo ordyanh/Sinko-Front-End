@@ -107,8 +107,8 @@ export default function SupplierNotificationsPage() {
       }
 
       showToast({
-        title: `${title} ${checked ? t("common.active") : t("common.inactive")}`,
-        description: t("settings.languageUpdatedDesc"),
+        title: `${title} — ${checked ? t("common.active") : t("common.inactive")}`,
+        description: t("settings.changesSavedDesc"),
         variant: "success",
       });
     };
@@ -155,6 +155,13 @@ export default function SupplierNotificationsPage() {
                 checked={notifications[setting.key]}
                 onSave={handleSaveSetting(setting.key, setting.title)}
                 isSubmitting={submittingKey === setting.key}
+                statusLabel={
+                  accountType === "horeca"
+                    ? notifications[setting.key]
+                      ? t("common.active")
+                      : t("common.inactive")
+                    : undefined
+                }
               />
             ))}
           </div>

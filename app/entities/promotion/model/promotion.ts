@@ -1,5 +1,12 @@
 import { getHorecaMarketplaceProducts, marketplaceProducts } from "~/entities/product";
 import { getAllSupplierPromotions, getLoggedInUser, getSupplierUsers, type StoredSupplierPromotion } from "~/shared/lib/indexed-db";
+import {
+  formatLocalizedCurrency,
+  getResource,
+  getStoredLanguage,
+  type Language,
+  type TranslateFn,
+} from "~/shared/lib/i18n";
 
 type PromotionProduct = { id: string; supplier?: string };
 type PromotionSellingOption = { id: string; price: number };
@@ -129,7 +136,7 @@ function marketplacePromotionFromStored(
   const benefitLabel = promotion.type === "BuyXGetY"
     ? `Buy ${triggerQuantity}, choose ${giftQuantity} free`
     : promotion.type === "FixedPrice"
-      ? `${new Intl.NumberFormat("en-US").format(fixedPrice)} դրամ fixed price`
+      ? `${formatLocalizedCurrency(fixedPrice)} fixed price`
       : `${discountPercent}% off`;
   const conditions = promotion.type === "BuyXGetY"
     ? `Buy ${triggerQuantity} qualifying units and choose ${giftQuantity} configured free item${giftQuantity === 1 ? "" : "s"} per order.`
@@ -198,6 +205,62 @@ export const promotionTypeLabels: Record<PromotionType, string> = {
   Percentage: "Percentage discount",
   BuyXGetY: "Buy X, get Y",
 };
+
+export function getLocalizedPromotionType(
+  type: PromotionType,
+  t: TranslateFn,
+): string {
+  switch (type) {
+    case "BuyXGetY":
+      return t("promotions.buyXGetY");
+    case "FixedPrice":
+      return t("promotions.fixedPrice");
+    case "Percentage":
+      return t("promotions.percentageDiscount");
+    default:
+      return type;
+  }
+}
+
+export function getLocalizedPromotionBenefit(
+  promotion: MarketplacePromotion,
+  t: TranslateFn,
+  language?: Language,
+): string {
+  if (promotion.type === "BuyXGetY") {
+    return t("promotions.benefitBuyXGetY", {
+      buy: promotion.buyQuantity ?? 1,
+      gift: promotion.giftQuantity ?? 1,
+    });
+  }
+  if (promotion.type === "FixedPrice" && promotion.fixedPrice !== undefined) {
+    return t("promotions.benefitFixedPrice", {
+      price: formatLocalizedCurrency(promotion.fixedPrice, language),
+    });
+  }
+  if (promotion.type === "Percentage" && promotion.discountPercent !== undefined) {
+    return t("promotions.benefitPercentOff", {
+      percent: promotion.discountPercent,
+    });
+  }
+  return promotion.benefitLabel;
+}
+
+export function getLocalizedPromotionConditions(
+  promotion: MarketplacePromotion,
+  t: TranslateFn,
+): string {
+  if (promotion.type === "BuyXGetY") {
+    return t("promotions.conditionsBuyXGetY", {
+      buy: promotion.buyQuantity ?? 1,
+      gift: promotion.giftQuantity ?? 1,
+    });
+  }
+  if (promotion.type === "FixedPrice") {
+    return t("promotions.conditionsFixedPrice");
+  }
+  return t("promotions.conditionsPercentage");
+}
 
 export function getPromotionProductIds(promotion: MarketplacePromotion) {
   return promotion.type === "BuyXGetY"
@@ -317,21 +380,22 @@ export function validatePromotionCart({
 }: PromotionCartValidationInput): PromotionReward[] {
   const activeRewards = getPromotionRewards(lines, selectedGiftProductIds);
 
+  const promosRes = getResource(getStoredLanguage()).promotions;
   for (const [promotionId, selectedGiftProductId] of Object.entries(selectedGiftProductIds)) {
     const promotion = currentMarketplacePromotions.find((item) => item.id === promotionId);
     if (!promotion || promotion.type !== "BuyXGetY") {
-      throw new Error("This free-gift promotion is no longer available.");
+      throw new Error(promosRes.errGiftUnavailable);
     }
     if (!isPromotionActive(promotion, now)) {
-      throw new Error(`“${promotion.title}” is no longer active.`);
+      throw new Error(promosRes.errNoLongerActive.replace("{title}", promotion.title));
     }
     if (promotion.eligibleHorecaAccountIds?.length && (!horecaAccountId || !promotion.eligibleHorecaAccountIds.includes(horecaAccountId))) {
-      throw new Error("This promotion is not available to your company.");
+      throw new Error(promosRes.errNotEligible);
     }
 
     const choice = getPromotionGiftChoices(promotion).find((item) => item.productId === selectedGiftProductId);
     if (!choice) {
-      throw new Error("The selected free item is not part of this promotion.");
+      throw new Error(promosRes.errGiftNotPart);
     }
 
     const paidQuantity = lines
@@ -346,7 +410,7 @@ export function validatePromotionCart({
     // into the marketplace. At submit time the paid product must still belong
     // to that same supplier; never trust the client-side gift label.
     if (!paidSupplier || paidSupplier !== promotion.supplierName) {
-      throw new Error("The qualifying product and free item must belong to the promotion supplier.");
+      throw new Error(promosRes.errSameSupplier);
     }
   }
 

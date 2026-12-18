@@ -82,7 +82,7 @@ export default function Home() {
       pillLabel: t("nav.cart", "Procurement Cart"),
       highlightBadge: t("landing.step2Badge", "Pepsi 1.5L × 8 · 7,200 AMD"),
       footerStat: t("landing.step2Stat", "Consolidated checkout"),
-      metricChip: "1 click",
+      metricChip: t("landing.step2Chip"),
       icons: [ShoppingCart, Store, Clock3],
     },
     {
@@ -108,7 +108,7 @@ export default function Home() {
       pillLabel: t("nav.employees", "Team access"),
       highlightBadge: t("landing.step4Badge", "Role-based permissions"),
       footerStat: t("landing.step4Stat", "Activity log included"),
-      metricChip: "Team",
+      metricChip: t("landing.step4Chip"),
       icons: [Users, ShieldCheck, LayoutGrid],
     },
     {
@@ -121,7 +121,7 @@ export default function Home() {
       pillLabel: t("nav.promotions", "Promotions"),
       highlightBadge: t("landing.step5Badge", "Buy X, Get Y · Free reward"),
       footerStat: t("landing.step5Stat", "Direct wholesale deals"),
-      metricChip: "Deals",
+      metricChip: t("landing.step5Chip"),
       icons: [Gift, Sparkles, TrendingUp],
     },
   ];
@@ -291,7 +291,7 @@ export default function Home() {
               {/* Frosted Glass Order Preview */}
               <div className="relative z-10 mt-4 rounded-[20px] border border-white/20 bg-white/20 px-4 py-3 backdrop-blur-md">
                 <div className="flex items-center justify-between gap-2 text-sm font-semibold text-white">
-                  <span className="truncate">Pepsi 1.5L × 8</span>
+                  <span className="truncate">Pepsi 1.5{t("products.unitLiterShort")} × 8</span>
                   <span className="shrink-0 tabular-nums">7,200 {t("common.amd", "AMD")}</span>
                 </div>
                 <div className="mt-1 flex items-center gap-1.5 text-xs text-white/80">

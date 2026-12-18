@@ -2,7 +2,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, type SubmitHandler } from "react-hook-form";
 import type { BaseEmployee } from "~/entities/employee";
 import {
-  supplierEmployeeRoleLabels,
   supplierEmployeeRoleValues,
   type SupplierEmployeeRole,
 } from "~/entities/supplier/model/supplier";
@@ -14,7 +13,11 @@ import {
 } from "../model/schema";
 import Button from "~/shared/ui/button";
 import { FieldError, Input, Select } from "~/shared/ui/form";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  getLocalizedEmployeeRole,
+  getLocalizedRegion,
+  useTranslation,
+} from "~/shared/lib/i18n";
 
 interface CreateEditSupplierEmployeeFormProps {
   onSubmit: SubmitHandler<SupplierEmployeeFormValues>;
@@ -57,7 +60,7 @@ export const CreateEditSupplierEmployeeForm = ({
         <Input
           id="firstName"
           label={t("employees.firstName")}
-          placeholder="Arman"
+          placeholder={t("employees.firstNamePlaceholder")}
           errorMessage={errors.firstName?.message}
           {...register("firstName")}
           aria-invalid={errors.firstName ? "true" : "false"}
@@ -66,7 +69,7 @@ export const CreateEditSupplierEmployeeForm = ({
         <Input
           id="lastName"
           label={t("employees.lastName")}
-          placeholder="Hakobyan"
+          placeholder={t("employees.lastNamePlaceholder")}
           errorMessage={errors.lastName?.message}
           {...register("lastName")}
           aria-invalid={errors.lastName ? "true" : "false"}
@@ -108,7 +111,7 @@ export const CreateEditSupplierEmployeeForm = ({
               >
                 {supplierEmployeeRoleValues.map((roleValue) => (
                   <option key={roleValue} value={roleValue}>
-                    {supplierEmployeeRoleLabels[roleValue]}
+                    {getLocalizedEmployeeRole(roleValue, t)}
                   </option>
                 ))}
               </Select>
@@ -150,7 +153,7 @@ export const CreateEditSupplierEmployeeForm = ({
               >
                 {regions.map((region) => (
                   <option key={region.id} value={region.id}>
-                    {region.name}
+                    {getLocalizedRegion(region.name, t)}
                   </option>
                 ))}
               </Select>

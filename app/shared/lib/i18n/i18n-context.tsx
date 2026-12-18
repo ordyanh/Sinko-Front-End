@@ -10,8 +10,36 @@ import type { Language, TranslationResources } from "./types";
 import { getResource, resources } from "./resources";
 import { updateCompanyLanguage } from "~/shared/api";
 
-const STORAGE_KEY = "synco_app_lang_pref_v1";
-const DEFAULT_LANGUAGE: Language = "hy";
+export const LANGUAGE_STORAGE_KEY = "synco_app_lang_pref_v1";
+const LEGACY_LANGUAGE_STORAGE_KEY = "synco_language";
+export const DEFAULT_LANGUAGE: Language = "hy";
+
+export function getStoredLanguage(): Language {
+  if (typeof window === "undefined") return DEFAULT_LANGUAGE;
+  try {
+    const stored =
+      window.localStorage.getItem(LANGUAGE_STORAGE_KEY) ||
+      window.localStorage.getItem(LEGACY_LANGUAGE_STORAGE_KEY);
+    if (stored === "en" || stored === "ru" || stored === "hy") {
+      return stored;
+    }
+  } catch {
+    // storage disabled
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+export function getLocaleForLanguage(language: Language): string {
+  if (language === "hy") return "hy-AM";
+  if (language === "ru") return "ru-RU";
+  return "en-US";
+}
+
+export function getBackendLangId(language: Language): number {
+  if (language === "hy") return 1;
+  if (language === "ru") return 3;
+  return 2;
+}
 
 type TranslationKeyPath = string;
 type TranslationParams = Record<string, string | number | undefined | null>;
@@ -56,11 +84,15 @@ export function I18nProvider({
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const stored = localStorage.getItem(STORAGE_KEY) as Language | null;
-      if (stored && (stored === "en" || stored === "ru" || stored === "hy")) {
-        if (stored !== language) {
-          setLanguageState(stored);
-        }
+      const stored = getStoredLanguage();
+      if (stored !== language) {
+        setLanguageState(stored);
+      }
+      try {
+        window.localStorage.setItem(LANGUAGE_STORAGE_KEY, stored);
+        window.localStorage.setItem(LEGACY_LANGUAGE_STORAGE_KEY, stored);
+      } catch {
+        // ignore
       }
     }
   }, []);
@@ -75,7 +107,8 @@ export function I18nProvider({
     setLanguageState(nextLang);
     if (typeof window !== "undefined") {
       try {
-        localStorage.setItem(STORAGE_KEY, nextLang);
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLang);
+        localStorage.setItem(LEGACY_LANGUAGE_STORAGE_KEY, nextLang);
       } catch {
         // storage disabled or quota exceeded
       }
@@ -110,6 +143,9 @@ export function I18nProvider({
       } else if (fallbackOrParams && typeof fallbackOrParams === "object") {
         params = fallbackOrParams;
         fallback = undefined;
+      } else {
+        fallback = undefined;
+        params = paramsArg;
       }
 
       const activeRes = getResource(language);
@@ -171,6 +207,9 @@ export function useTranslation() {
         } else if (fallbackOrParams && typeof fallbackOrParams === "object") {
           params = fallbackOrParams;
           fallback = undefined;
+        } else {
+          fallback = undefined;
+          params = paramsArg;
         }
 
         let result = resolveValueByPath(fallbackRes, path) ?? fallback ?? path;

@@ -16,9 +16,9 @@ import {
 } from "~/entities/product";
 import {
   getHorecaMarketplacePromotions,
+  getLocalizedPromotionType,
   getPromotionalPrice,
   getPromotionRewards,
-  promotionTypeLabels,
   setMarketplacePromotions,
   validatePromotionCart,
   type MarketplacePromotion,
@@ -58,12 +58,17 @@ function CartButton({
   itemCount: number;
   onClick: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
       onClick={onClick}
       className="relative inline-flex h-10 w-10 lg:h-12 lg:w-12 items-center justify-center rounded-full border border-[#e6e8ee] bg-white text-primary shadow-[0_6px_18px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-[#fbd0dd] hover:bg-[#fff3f6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-slate-800 dark:bg-[#131b2a]"
-      aria-label={`Open cart${itemCount > 0 ? `, ${itemCount} items` : ""}`}
+      aria-label={
+        itemCount > 0
+          ? t("cart.openCartWithCount", { count: itemCount })
+          : t("cart.openCart")
+      }
     >
       <ShoppingCart className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
       {itemCount > 0 ? (
@@ -76,7 +81,7 @@ function CartButton({
 }
 
 export default function HorecaPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const [isPreparingDashboard, setIsPreparingDashboard] = useState(true);
@@ -252,7 +257,7 @@ export default function HorecaPage() {
   async function completeOrder(deliveryAddressId: string) {
     const customer = await getLoggedInUser();
     if (!customer || customer.role !== "horeca") {
-      throw new Error("You need to be signed in as a HoReCa account to place an order.");
+      throw new Error(t("orders.signInAsHorecaToOrder"));
     }
     const firstSupplierId = cartLines[0]?.product.supplierId;
     const deliveryAddressSnapshot = await getApprovedActiveDeliveryAddressForOrder(deliveryAddressId, firstSupplierId);
@@ -273,7 +278,7 @@ export default function HorecaPage() {
       const supplierAccountId = group.lines[0]?.product.supplierId;
       const supplier = suppliers.find((candidate) => candidate.id === supplierAccountId);
       if (!supplierAccountId || !supplier) {
-        throw new Error(`We couldn't identify the supplier for ${group.supplier}.`);
+        throw new Error(t("orders.couldNotIdentifySupplier", { supplier: group.supplier }));
       }
 
       const orderNum = generateOrderNum(placedAt);
@@ -489,7 +494,7 @@ export default function HorecaPage() {
                   {t("nav.suppliers")} · {itemCount} {t("cart.items", "items")}
                 </span>
                 <span className="block truncate text-sm font-bold text-white tabular-nums">
-                  {formatMarketplacePrice(cartTotal)}
+                  {formatMarketplacePrice(cartTotal, language)}
                 </span>
               </span>
             </button>
@@ -497,13 +502,13 @@ export default function HorecaPage() {
               <button
                 type="button"
                 onClick={() => setIsCartOpen(true)}
-                className="hidden h-9 items-center rounded-full border border-white/15 bg-white/10 px-4 text-xs font-semibold text-white transition hover:bg-white/15 sm:inline-flex"
+                className="hidden min-h-9 items-center justify-center rounded-full border border-white/15 bg-white/10 px-4 py-2 text-center text-xs font-semibold text-white transition hover:bg-white/15 sm:inline-flex"
               >
                 {t("cart.yourOrder", "Preview")}
               </button>
               <Link
                 to="/horeca/cart"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-5 text-xs font-bold text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.35)] transition hover:brightness-105"
+                className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-primary px-5 py-2 text-center text-xs font-bold text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.35)] transition hover:brightness-105"
               >
                 <span>{t("cart.checkout", "Checkout")}</span>
               </Link>
@@ -551,7 +556,7 @@ export default function HorecaPage() {
                           marketplaceProducts.find((product) => product.id === reward.productId))?.supplier === supplier,
                     );
                     return (
-                      <section key={supplier} aria-label={`${supplier} products`}>
+                      <section key={supplier} aria-label={t("common.productsOf", { name: supplier })}>
                         <div className="mb-3 flex items-center justify-between">
                           <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#22252e]">
                             {supplier}
@@ -579,12 +584,12 @@ export default function HorecaPage() {
                                 <div className="min-w-0 flex-1">
                                   <p className="truncate text-sm font-semibold text-[#22252e]">{product.title}</p>
                                   <p className="mt-0.5 text-xs text-[#5e6270]">
-                                    {getMarketplaceOptionLabel(option)} · {formatMarketplacePrice(unitPrice)} · {getMarketplaceMinimumOrderLabel(option)}
+                                    {getMarketplaceOptionLabel(option, t)} · {formatMarketplacePrice(unitPrice, language)} · {getMarketplaceMinimumOrderLabel(option, t)}
                                   </p>
                                   {pricePromotion ? (
                                     <p className="mt-1 text-xs font-bold text-[#b83259]">
-                                      {promotionTypeLabels[pricePromotion.type]} ·{" "}
-                                      <span className="line-through tabular-nums">{formatMarketplacePrice(option.price)}</span>
+                                      {getLocalizedPromotionType(pricePromotion.type, t)} ·{" "}
+                                      <span className="line-through tabular-nums">{formatMarketplacePrice(option.price, language)}</span>
                                     </p>
                                   ) : null}
                                   <div className="mt-2.5 flex items-center justify-between gap-2">
@@ -593,7 +598,7 @@ export default function HorecaPage() {
                                         type="button"
                                         onClick={() => setCartLineQuantity(product, option, quantity - 1)}
                                         className="inline-flex h-6 w-6 items-center justify-center rounded-full text-primary transition hover:bg-[#fff3f6]"
-                                        aria-label={`Decrease ${product.title} quantity`}
+                                        aria-label={`${t("common.decreaseQuantity")}: ${product.title}`}
                                       >
                                         <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                                       </button>
@@ -604,7 +609,7 @@ export default function HorecaPage() {
                                         type="button"
                                         onClick={() => setCartLineQuantity(product, option, quantity + 1)}
                                         className="inline-flex h-6 w-6 items-center justify-center rounded-full text-primary transition hover:bg-[#fff3f6]"
-                                        aria-label={`Increase ${product.title} quantity`}
+                                        aria-label={`${t("common.increaseQuantity")}: ${product.title}`}
                                       >
                                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                                       </button>
@@ -612,11 +617,11 @@ export default function HorecaPage() {
                                     <div className="flex items-center gap-2">
                                       <span className="text-right">
                                         <span className="block text-sm font-bold text-[#22252e] tabular-nums">
-                                          {formatMarketplacePrice(unitPrice * quantity)}
+                                          {formatMarketplacePrice(unitPrice * quantity, language)}
                                         </span>
                                         {pricePromotion ? (
                                           <span className="block text-xs text-[#8a8f9e] line-through tabular-nums">
-                                            {formatMarketplacePrice(option.price * quantity)}
+                                            {formatMarketplacePrice(option.price * quantity, language)}
                                           </span>
                                         ) : null}
                                       </span>
@@ -624,7 +629,7 @@ export default function HorecaPage() {
                                         type="button"
                                         onClick={() => setCartLineQuantity(product, option, 0)}
                                         className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#8a8f9e] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
-                                        aria-label={`Remove ${product.title} from cart`}
+                                        aria-label={t("common.removeItem", { name: product.title })}
                                       >
                                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                                       </button>
@@ -664,7 +669,7 @@ export default function HorecaPage() {
                                     <div className="min-w-0">
                                       <p className="truncate text-sm font-semibold text-[#22252e]">{giftProduct.title}</p>
                                       <p className="mt-0.5 text-xs text-[#5e6270]">
-                                        {getMarketplaceOptionLabel(giftOption)} · {reward.quantity} {t("cart.items", "items")}
+                                        {getMarketplaceOptionLabel(giftOption, t)} · {reward.quantity} {t("cart.items", "items")}
                                       </p>
                                     </div>
                                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#ecfdf3] px-2.5 py-0.5 text-[11px] font-bold text-[#15803d]">
@@ -678,7 +683,7 @@ export default function HorecaPage() {
                                       type="button"
                                       onClick={() => removePromotionGift(reward.promotion.id, reward.quantity)}
                                       className="inline-flex items-center gap-1 rounded-full border border-[#fbd0dd] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#b83259] transition hover:bg-[#fff3f6]"
-                                      aria-label={`Remove ${giftProduct.title}`}
+                                      aria-label={t("common.removeItem", { name: giftProduct.title })}
                                     >
                                       <Trash2 className="h-3 w-3" aria-hidden="true" />
                                       {t("cart.removeReward", "Remove reward")}
@@ -691,7 +696,7 @@ export default function HorecaPage() {
                         </ul>
                         <div className="mt-3.5 flex justify-between border-t border-[#eef0f5] pt-3 text-xs text-[#5e6270]">
                           <span>{supplier}</span>
-                          <span className="font-bold text-[#22252e] tabular-nums">{formatMarketplacePrice(supplierTotal)}</span>
+                          <span className="font-bold text-[#22252e] tabular-nums">{formatMarketplacePrice(supplierTotal, language)}</span>
                         </div>
                       </section>
                     );
@@ -716,13 +721,13 @@ export default function HorecaPage() {
                   {t("cart.productsTotal", "Products total")} {giftItemCount > 0 ? `· ${giftItemCount} ${t("common.free", "free")}` : ""}
                 </span>
                 <span className="text-lg font-extrabold text-[#22252e] tabular-nums">
-                  {formatMarketplacePrice(cartTotal)}
+                  {formatMarketplacePrice(cartTotal, language)}
                 </span>
               </div>
               <Link
                 to="/horeca/cart"
                 onClick={() => setIsCartOpen(false)}
-                className="inline-flex h-11 w-full items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95"
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95"
               >
                 {t("cart.reviewAndCompleteOrder", "Review and complete order")}
               </Link>
@@ -743,13 +748,17 @@ export default function HorecaPage() {
             </DialogTitle>
             <p className="mt-2 text-sm leading-6 text-[#5e6270]">
               {earnedReward
-                ? `${earnedReward.quantity} free unit${earnedReward.quantity === 1 ? "" : "s"} from “${earnedReward.promotion.title}” is now separate from your paid quantity in the cart.`
+                ? t("promotions.rewardBannerText", {
+                    quantity: earnedReward.quantity,
+                    unit: earnedReward.quantity === 1 ? t("common.unit") : t("common.units"),
+                    title: earnedReward.promotion.title,
+                  })
                 : ""}
             </p>
             <button
               type="button"
               onClick={() => setEarnedReward(null)}
-              className="mt-5 h-11 w-full rounded-full bg-primary px-5 text-sm font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95"
+              className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary px-5 py-2.5 text-center text-sm font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95"
             >
               {t("cart.continueShopping", "Continue shopping")}
             </button>

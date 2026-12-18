@@ -23,7 +23,12 @@ import {
   type SearchFilterValue,
 } from "~/shared/ui";
 import Modal from "~/shared/ui/modal";
-import { useTranslation } from "~/shared/lib/i18n";
+import {
+  formatLocalizedCurrency,
+  getLocalizedCategoryName,
+  getLocalizedUnitName,
+  useTranslation,
+} from "~/shared/lib/i18n";
 import {
   deleteSupplierProduct,
   getLoggedInUser,
@@ -46,10 +51,15 @@ type SupplierProduct = {
   id: string;
   name: string;
   category: string;
+  categoryNames: string[];
   createdAt: string;
   price: number;
   sellingOptions: Array<{
-    label: string;
+    id: string;
+    quantity: number;
+    unitType: string;
+    piecesPerPackage?: number;
+    customUnit?: string;
     price: number;
     minimumOrderQuantity: number;
   }>;
@@ -64,14 +74,6 @@ type CatalogNotice = {
   description: string;
 };
 
-function formatAmd(value: number) {
-  return new Intl.NumberFormat("hy-AM", {
-    style: "currency",
-    currency: "AMD",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
 const productStatusDotColors: Record<string, string> = {
   Active: "bg-[#15803d]",
   Draft: "bg-[#0284c7]",
@@ -80,10 +82,28 @@ const productStatusDotColors: Record<string, string> = {
 };
 
 export default function SupplierProductsPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const formatAmd = (value: number) => formatLocalizedCurrency(value, language);
   const navigate = useNavigate();
   const [accountId, setAccountId] = useState<string | null>(null);
   const [products, setProducts] = useState<SupplierProduct[]>([]);
+
+  const formatProductCategory = (product: SupplierProduct) =>
+    product.categoryNames.length > 0
+      ? product.categoryNames.map((c) => getLocalizedCategoryName(c, t)).join(", ")
+      : t("products.noCategory");
+
+  const formatSellingOptionLabel = (option: SupplierProduct["sellingOptions"][number]) => {
+    const unitLabel =
+      option.unitType === "Custom selling unit"
+        ? option.customUnit || t("products.customUnit")
+        : getLocalizedUnitName(option.unitType, t);
+    const pcsSuffix =
+      option.unitType === "Package" && option.piecesPerPackage
+        ? ` (${option.piecesPerPackage} ${t("products.pcsShort")})`
+        : "";
+    return `${option.quantity} ${unitLabel}${pcsSuffix}`;
+  };
 
   const columns: TableColumn<SupplierProduct>[] = [
     {
@@ -111,17 +131,25 @@ export default function SupplierProductsPage() {
         </div>
       ),
     },
-    { id: "category", header: t("products.category"), cell: (product) => product.category },
+    {
+      id: "category",
+      header: t("products.category"),
+      cell: (product) => formatProductCategory(product),
+    },
     {
       id: "selling-options",
       header: t("products.packaging"),
       cell: (product) => (
         <div className="space-y-1 py-0.5">
           {product.sellingOptions.map((option) => (
-            <p key={option.label} className="text-xs text-[#5e6270]">
-              <span className="font-semibold text-[#22252e]">{option.label}</span>
+            <p key={option.id} className="text-xs text-[#5e6270]">
+              <span className="font-semibold text-[#22252e]">
+                {formatSellingOptionLabel(option)}
+              </span>
               <span className="ml-1.5 tabular-nums">{formatAmd(option.price)}</span>
-              <span className="ml-1.5 text-[#8a8f9e]">min. {option.minimumOrderQuantity}</span>
+              <span className="ml-1.5 text-[#8a8f9e]">
+                {t("products.minShort")} {option.minimumOrderQuantity}
+              </span>
             </p>
           ))}
         </div>
@@ -203,7 +231,16 @@ export default function SupplierProductsPage() {
       id: "category",
       label: t("products.category"),
       options: Array.from(new Set(products.map((product) => product.category))).map(
-        (category) => ({ value: category, label: category }),
+        (category) => ({
+          value: category,
+          label:
+            category === "Uncategorized"
+              ? t("products.noCategory")
+              : category
+                  .split(", ")
+                  .map((c) => getLocalizedCategoryName(c, t))
+                  .join(", "),
+        }),
       ),
     },
   ];
@@ -227,27 +264,40 @@ export default function SupplierProductsPage() {
 
         const categoriesById = new Map(categories.map((category) => [category.id, category.name]));
         setProducts(
-          storedProducts.map((product) => ({
-            id: product.id,
-            name: product.name,
-            category: (product.categoryIds || []).map((id) => categoriesById.get(id)).filter(Boolean).join(", ") || "Uncategorized",
-            createdAt: product.createdAt || "",
-            price: (product.sellingOptions && product.sellingOptions[0]?.price) ?? 0,
-            sellingOptions: (product.sellingOptions || []).map((option) => ({
-              label: `${option.quantity} ${option.unitType}${option.unitType === "Package" && option.piecesPerPackage ? ` (${option.piecesPerPackage} pcs)` : ""}`,
-              price: option.price,
-              minimumOrderQuantity: option.minimumOrderQuantity,
-            })),
-            code: product.code,
-            image: product.imageUrl ?? "",
-            status: product.status,
-            storedProduct: product,
-          })),
+          storedProducts.map((product) => {
+            const categoryNames = (product.categoryIds || [])
+              .map((id) => categoriesById.get(id))
+              .filter((c): c is string => Boolean(c));
+            return {
+              id: product.id,
+              name: product.name,
+              category: categoryNames.join(", ") || "Uncategorized",
+              categoryNames,
+              createdAt: product.createdAt || "",
+              price: (product.sellingOptions && product.sellingOptions[0]?.price) ?? 0,
+              sellingOptions: (product.sellingOptions || []).map((option, idx) => ({
+                id: option.id || `${product.id}-opt-${idx}`,
+                quantity: option.quantity,
+                unitType: option.unitType,
+                piecesPerPackage: option.piecesPerPackage,
+                customUnit: option.customUnit,
+                price: option.price,
+                minimumOrderQuantity: option.minimumOrderQuantity,
+              })),
+              code: product.code,
+              image: product.imageUrl ?? "",
+              status: product.status,
+              storedProduct: product,
+            };
+          }),
         );
       } catch (err) {
         console.error("Failed to load supplier products:", err);
         if (isCurrent) {
-          setCatalogNotice({ title: t("products.productsUnavailable"), description: t("products.productsUnavailable") });
+          setCatalogNotice({
+            title: "__PRODUCTS_UNAVAILABLE__",
+            description: "__PRODUCTS_UNAVAILABLE__",
+          });
         }
       }
     })();
@@ -259,7 +309,13 @@ export default function SupplierProductsPage() {
 
   const normalizedSearchValue = searchValue.trim().toLowerCase();
   const filteredProducts = products.filter((product) => {
-    const matchesSearch = [product.id, product.name, product.category, product.code ?? ""]
+    const matchesSearch = [
+      product.id,
+      product.name,
+      product.category,
+      formatProductCategory(product),
+      product.code ?? "",
+    ]
       .join(" ")
       .toLowerCase()
       .includes(normalizedSearchValue);
@@ -374,22 +430,32 @@ export default function SupplierProductsPage() {
         ]);
         const categoriesById = new Map(categories.map((c) => [c.id, c.name]));
         setProducts(
-          storedProducts.map((product) => ({
-            id: product.id,
-            name: product.name,
-            category: (product.categoryIds || []).map((id) => categoriesById.get(id)).filter(Boolean).join(", ") || "Uncategorized",
-            createdAt: product.createdAt || "",
-            price: (product.sellingOptions && product.sellingOptions[0]?.price) ?? 0,
-            sellingOptions: (product.sellingOptions || []).map((option) => ({
-              label: `${option.quantity} ${option.unitType}${option.unitType === "Package" && option.piecesPerPackage ? ` (${option.piecesPerPackage} pcs)` : ""}`,
-              price: option.price,
-              minimumOrderQuantity: option.minimumOrderQuantity,
-            })),
-            code: product.code,
-            image: product.imageUrl ?? "",
-            status: product.status,
-            storedProduct: product,
-          })),
+          storedProducts.map((product) => {
+            const categoryNames = (product.categoryIds || [])
+              .map((id) => categoriesById.get(id))
+              .filter((c): c is string => Boolean(c));
+            return {
+              id: product.id,
+              name: product.name,
+              category: categoryNames.join(", ") || "Uncategorized",
+              categoryNames,
+              createdAt: product.createdAt || "",
+              price: (product.sellingOptions && product.sellingOptions[0]?.price) ?? 0,
+              sellingOptions: (product.sellingOptions || []).map((option, idx) => ({
+                id: option.id || `${product.id}-opt-${idx}`,
+                quantity: option.quantity,
+                unitType: option.unitType,
+                piecesPerPackage: option.piecesPerPackage,
+                customUnit: option.customUnit,
+                price: option.price,
+                minimumOrderQuantity: option.minimumOrderQuantity,
+              })),
+              code: product.code,
+              image: product.imageUrl ?? "",
+              status: product.status,
+              storedProduct: product,
+            };
+          }),
         );
       }
       setImportMessageVisible(true);
@@ -421,11 +487,14 @@ export default function SupplierProductsPage() {
         ),
       );
       setCatalogNotice({
-        title: `${product.name} is now ${nextStatus.toLowerCase()}`,
+        title:
+          nextStatus === "Active"
+            ? t("products.nowActiveTitle", { name: product.name })
+            : t("products.nowUnlistedTitle", { name: product.name }),
         description:
           nextStatus === "Active"
-            ? "Buyers can see and order this product again."
-            : "This product is hidden from the buyer catalog but remains available to you.",
+            ? t("products.nowActiveDesc")
+            : t("products.nowUnlistedDesc"),
       });
     } catch {
       setCatalogNotice({
@@ -449,7 +518,7 @@ export default function SupplierProductsPage() {
       );
       setCatalogNotice({
         title: t("products.productDeleted"),
-        description: `${productToDelete.name} has been removed from your catalog.`,
+        description: productToDelete.name,
       });
       closeDeleteModal();
     } catch {
@@ -515,7 +584,7 @@ export default function SupplierProductsPage() {
               });
               setPage(1);
             }}
-            className={`inline-flex h-8 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold transition ${
+            className={`inline-flex min-h-8 shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
               isActive
                 ? "border-primary bg-primary text-primary-content shadow-[0_6px_16px_rgba(37,99,235,0.22)]"
                 : "border-[#e6e8ee] bg-white text-[#3f4451] hover:border-[#cfd5e2] hover:bg-[#f7f8fa]"
@@ -552,9 +621,9 @@ export default function SupplierProductsPage() {
           <button
             type="button"
             onClick={() => navigate("/supplier/products/new")}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             {t("dashboard.addProduct")}
           </button>
         }
@@ -566,9 +635,9 @@ export default function SupplierProductsPage() {
                 setImportStep("upload");
                 setIsImportModalOpen(true);
               }}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-[13px] font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 py-2.5 text-center text-[13px] font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa]"
             >
-              <Upload className="h-4 w-4 text-[#5e6270]" aria-hidden="true" />
+              <Upload className="h-4 w-4 shrink-0 text-[#5e6270]" aria-hidden="true" />
               {t("products.importExcelTitle")}
             </button>
           ) : undefined
@@ -586,16 +655,22 @@ export default function SupplierProductsPage() {
                     aria-hidden="true"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold">{catalogNotice.title}</p>
+                    <p className="text-sm font-semibold">
+                      {catalogNotice.title === "__PRODUCTS_UNAVAILABLE__"
+                        ? t("products.productsUnavailable")
+                        : catalogNotice.title}
+                    </p>
                     <p className="mt-0.5 text-[13px] text-[#0369a1]">
-                      {catalogNotice.description}
+                      {catalogNotice.description === "__PRODUCTS_UNAVAILABLE__"
+                        ? t("products.productsUnavailable")
+                        : catalogNotice.description}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setCatalogNotice(null)}
                     className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#0369a1] transition hover:bg-[#e0f2fe]"
-                    aria-label="Dismiss catalog status"
+                    aria-label={t("common.dismiss")}
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -620,7 +695,7 @@ export default function SupplierProductsPage() {
                     type="button"
                     onClick={() => setImportMessageVisible(false)}
                     className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#15803d] transition hover:bg-[#dcfce7]"
-                    aria-label="Dismiss import status"
+                    aria-label={t("common.dismiss")}
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -691,7 +766,7 @@ export default function SupplierProductsPage() {
       >
         {importStep === "upload" ? (
           <div className="flex flex-col gap-5">
-            <div className="flex items-center gap-2" aria-label="Import progress">
+            <div className="flex items-center gap-2" aria-label={t("products.importProgress")}>
               <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
                 <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-content">
                   1
@@ -757,7 +832,7 @@ export default function SupplierProductsPage() {
                 type="button"
                 onClick={closeImportModal}
                 disabled={isImportLoading}
-                className="h-10 rounded-full border border-[#e6e8ee] bg-white px-5 text-sm font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa] disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 py-2 text-center text-sm font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa] disabled:opacity-50"
               >
                 {t("common.cancel")}
               </button>
@@ -765,16 +840,16 @@ export default function SupplierProductsPage() {
                 type="button"
                 onClick={handleAnalyzeFile}
                 disabled={!selectedFile || isImportLoading}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 text-center text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isImportLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                {isImportLoading && <Loader2 className="h-4 w-4 shrink-0 animate-spin" />}
                 {t("products.verifyFile")}
               </button>
             </div>
           </div>
         ) : importStep === "mapping" ? (
           <div className="flex flex-col gap-5">
-            <div className="flex items-center gap-2" aria-label="Import progress">
+            <div className="flex items-center gap-2" aria-label={t("products.importProgress")}>
               <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#15803d]">
                 <span className="grid h-6 w-6 place-items-center rounded-full bg-[#15803d] text-[11px] font-bold text-white">
                   <CheckCircle2 className="h-3.5 w-3.5" />
@@ -1020,26 +1095,26 @@ export default function SupplierProductsPage() {
                 type="button"
                 onClick={() => setImportStep("upload")}
                 disabled={isImportLoading}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-sm font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa] disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 py-2 text-center text-sm font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa] disabled:opacity-50"
               >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {t("products.chooseAnotherFile")}
               </button>
               <button
                 type="button"
                 onClick={handleApplyMapping}
                 disabled={isImportLoading || !columnMapping.nameColumn || !columnMapping.priceColumn}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 text-center text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isImportLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                {isImportLoading && <Loader2 className="h-4 w-4 shrink-0 animate-spin" />}
                 {t("products.showPreview")}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
             </div>
           </div>
         ) : (
           <div className="flex flex-col gap-5">
-            <div className="flex items-center gap-2" aria-label="Import progress">
+            <div className="flex items-center gap-2" aria-label={t("products.importProgress")}>
               <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#15803d]">
                 <span className="grid h-6 w-6 place-items-center rounded-full bg-[#15803d] text-[11px] font-bold text-white">
                   <CheckCircle2 className="h-3.5 w-3.5" />
@@ -1167,18 +1242,18 @@ export default function SupplierProductsPage() {
                 type="button"
                 onClick={() => setImportStep("mapping")}
                 disabled={isImportLoading}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 text-sm font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa] disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 py-2 text-center text-sm font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa] disabled:opacity-50"
               >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {t("products.backToColumns")}
               </button>
               <button
                 type="button"
                 onClick={handleStartImport}
                 disabled={isImportLoading || importPreviewData.filter((x) => x.isValid).length === 0}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 text-center text-sm font-semibold text-primary-content transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isImportLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                {isImportLoading && <Loader2 className="h-4 w-4 shrink-0 animate-spin" />}
                 {t("products.importCountProducts", { count: importPreviewData.filter((x) => x.isValid).length })}
               </button>
             </div>
@@ -1212,7 +1287,7 @@ export default function SupplierProductsPage() {
                   {productToDelete.name}
                 </p>
                 <p className="mt-0.5 text-xs text-[#5e6270]">
-                  {productToDelete.id} · {productToDelete.category}
+                  {productToDelete.id} · {formatProductCategory(productToDelete)}
                 </p>
               </div>
             </div>
@@ -1231,14 +1306,14 @@ export default function SupplierProductsPage() {
               <button
                 type="button"
                 onClick={closeDeleteModal}
-                className="h-10 rounded-full border border-[#e6e8ee] bg-white px-5 text-sm font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
+                className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 py-2 text-center text-sm font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
               >
                 {t("common.cancel")}
               </button>
               <button
                 type="button"
                 onClick={handleDeleteProduct}
-                className="h-10 rounded-full bg-[#dc2626] px-5 text-sm font-semibold text-white transition hover:bg-[#b91c1c]"
+                className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#dc2626] px-5 py-2 text-center text-sm font-semibold text-white transition hover:bg-[#b91c1c]"
               >
                 {t("products.deleteConfirm")}
               </button>

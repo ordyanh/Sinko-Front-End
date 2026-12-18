@@ -1637,7 +1637,12 @@ export async function saveSupplierPromotion(
   try {
     const isLive = promotion.status === "Active";
     if (isLive) {
-      const activeLang = typeof window !== "undefined" ? (localStorage.getItem("synco_language") || "hy") : "hy";
+      const activeLang =
+        typeof window !== "undefined"
+          ? localStorage.getItem("synco_app_lang_pref_v1") ||
+            localStorage.getItem("synco_language") ||
+            "hy"
+          : "hy";
       let notifTitle = `Նոր ակցիա: ${promotion.name}`;
       let notifMsg = `${promotion.supplierName || "Մատակարար"}-ը գործարկել է «${promotion.name}» ակցիան:`;
       if (activeLang === "ru") {

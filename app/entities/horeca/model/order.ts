@@ -1,4 +1,10 @@
 import type { CustomerOrderStatus } from "./customer";
+import {
+  formatLocalizedCurrency,
+  formatLocalizedDate,
+  formatLocalizedDateTime,
+  type Language,
+} from "~/shared/lib/i18n";
 
 export type HorecaOrderStatus = CustomerOrderStatus;
 
@@ -123,40 +129,21 @@ export const offerToneClasses: Record<OfferTone, string> = {
   neutral: "text-slate-500",
 };
 
-// Grouping is formatted with a fixed locale: currency-style "hy-AM" resolves
-// differently on the server than in the browser and breaks hydration.
-export function formatAmd(amount: number) {
-  return `${new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 0,
-  }).format(amount)} \u058F`;
+export function formatAmd(amount: number, language?: Language) {
+  return formatLocalizedCurrency(amount, language);
 }
 
-export function formatAmdDelta(amount: number) {
+export function formatAmdDelta(amount: number, language?: Language) {
   const sign = amount > 0 ? "+" : "−";
-  return `${sign}${formatAmd(Math.abs(amount))}`;
+  return `${sign}${formatAmd(Math.abs(amount), language)}`;
 }
 
-export function formatOrderDate(date?: string | null) {
-  if (!date) return "—";
-  const parsed = new Date(date);
-  if (isNaN(parsed.getTime())) return "—";
-  return parsed.toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+export function formatOrderDate(date?: string | null, language?: Language) {
+  return formatLocalizedDate(date, language);
 }
 
-export function formatOrderDateTime(date?: string | null) {
-  if (!date) return "—";
-  const parsed = new Date(date);
-  if (isNaN(parsed.getTime())) return "—";
-  return parsed.toLocaleString("en-US", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+export function formatOrderDateTime(date?: string | null, language?: Language) {
+  return formatLocalizedDateTime(date, language);
 }
 
 export const mockHorecaOrders: HorecaOrder[] = [];

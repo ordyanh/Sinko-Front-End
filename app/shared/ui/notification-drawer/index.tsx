@@ -86,10 +86,10 @@ export default function NotificationDrawer({
                 <button
                   type="button"
                   onClick={onMarkAllRead}
-                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-3.5 text-xs font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa] hover:text-[#22252e] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-3.5 py-2 text-center text-xs font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa] hover:text-[#22252e] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   title={t("notifications.markAllRead", "Mark all as read")}
                 >
-                  <CheckCheck className="h-4 w-4 text-primary" />
+                  <CheckCheck className="h-4 w-4 shrink-0 text-primary" />
                   <span className="hidden sm:inline">{t("notifications.markAllRead", "Mark all as read")}</span>
                 </button>
               ) : null}

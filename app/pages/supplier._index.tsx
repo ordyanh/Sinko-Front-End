@@ -145,7 +145,7 @@ function OrderStatusDonut({
 }
 
 export default function SupplierPage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [orderCounts, setOrderCounts] = useState<OrderCounts>({
     new: 0,
     inProgress: 0,
@@ -177,7 +177,7 @@ export default function SupplierPage() {
               id: n.id || `${n.title}-${index}`,
               title: n.title,
               detail: n.message,
-              time: formatNotificationTime(n.createdAt || n.creationDate, t),
+              time: formatNotificationTime(n.createdAt || n.creationDate, t, language),
               unread: !n.isRead,
               icon: n.title.toLowerCase().includes("order") ? ShoppingBag : BellRing,
               href: n.orderId ? `/supplier/orders/${n.orderId}` : "/supplier/orders",
@@ -213,7 +213,7 @@ export default function SupplierPage() {
       window.removeEventListener(ORDERS_UPDATED_EVENT, refreshOrderCounts);
       window.removeEventListener(NOTIFICATION_RECEIVED_EVENT, refreshOrderCounts);
     };
-  }, [t]);
+  }, [t, language]);
 
   const totalOrders =
     orderCounts.new + orderCounts.inProgress + orderCounts.closed;

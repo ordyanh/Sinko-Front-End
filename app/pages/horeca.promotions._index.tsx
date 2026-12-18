@@ -116,7 +116,7 @@ export default function HorecaPromotionsPage() {
                       key={tab.id}
                       type="button"
                       onClick={() => setSelectedType(tab.id)}
-                      className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition ${
+                      className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                         active
                           ? "border-primary bg-primary text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.22)]"
                           : "border-[#e6e8ee] bg-white text-[#3f4451] hover:border-[#fbd0dd] hover:bg-[#fff3f6]"

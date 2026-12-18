@@ -29,7 +29,7 @@ type NotificationToastProps = {
 };
 
 export function NotificationToastCard({ toast, onClose, onOpenOrder }: NotificationToastProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [progress, setProgress] = useState(100);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -147,7 +147,7 @@ export function NotificationToastCard({ toast, onClose, onOpenOrder }: Notificat
             </div>
 
             <span className="shrink-0 text-[11px] font-medium text-slate-400">
-              {formatNotificationTime(toast.createdAt || toast.creationDate, t) || t("notifications.justNow")}
+              {formatNotificationTime(toast.createdAt || toast.creationDate, t, language) || t("notifications.justNow")}
             </span>
           </div>
 

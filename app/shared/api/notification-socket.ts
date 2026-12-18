@@ -1,4 +1,5 @@
 import { getClientAuthToken } from "../lib/auth-token";
+import { getResource, getStoredLanguage } from "../lib/i18n";
 import {
   normalizeNotification,
   sanitizeOrderText,
@@ -266,17 +267,18 @@ class NotificationSocketManager {
       raw.DeepLink ??
       (orderId ? `/orders/${orderId}` : undefined);
 
+    const notifRes = getResource(getStoredLanguage()).notifications;
     const rawTitle =
       raw.title ??
       raw.Title ??
-      (raw.type === "NEW_ORDER" ? "Новый заказ" : "Уведомление");
+      (raw.type === "NEW_ORDER" ? notifRes.statusNewOrder : notifRes.title);
 
     const rawMessage =
       raw.message ??
       raw.Message ??
       raw.detail ??
       raw.Detail ??
-      (orderNum ? `Заказ #${orderNum}` : "У вас новое обновление в системе");
+      (orderNum ? `#${orderNum}` : notifRes.statusUpdate);
 
     const cleanTitle = sanitizeOrderText(rawTitle, orderNum, orderId);
     const cleanMessage = sanitizeOrderText(rawMessage, orderNum, orderId);

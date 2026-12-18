@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from "@headlessui/react";
 import { X } from "lucide-react";
+import { useTranslation } from "~/shared/lib/i18n";
 
 export type ModalProps = {
   title: string;
@@ -33,6 +34,7 @@ export default function Modal({
   size = "md",
   children,
 }: ModalProps) {
+  const { t } = useTranslation();
   return (
     <Dialog open={isOpen} onClose={onClose} className="relative z-50">
       <DialogBackdrop
@@ -50,7 +52,7 @@ export default function Modal({
               type="button"
               onClick={onClose}
               className="absolute right-5 top-5 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#e6e8ee] bg-white text-[#5e6270] transition hover:border-[#d5d9e2] hover:bg-[#f7f8fa] hover:text-[#22252e] focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-              aria-label="Close dialog"
+              aria-label={t("common.close")}
             >
               <X size={18} aria-hidden="true" />
             </button>

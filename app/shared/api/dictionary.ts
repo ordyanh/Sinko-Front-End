@@ -16,42 +16,52 @@ export type DictionaryUnitOption = {
   symbol: string;
 };
 
-const DEFAULT_CATEGORIES: DictionaryCategoryOption[] = [
-  { id: 1, name: "Dairy Products (Կաթնամթերք)" },
-  { id: 2, name: "Meat & Poultry (Միս և թռչնամիս)" },
-  { id: 3, name: "Produce & Vegetables (Բանջարեղեն և մրգեր)" },
-  { id: 4, name: "Beverages & Drinks (Խմիչքներ)" },
-  { id: 5, name: "Bakery & Pastry (Հացաբուլկեղեն)" },
-  { id: 6, name: "Groceries & Spices (Նպարեղեն և համեմունքներ)" },
-  { id: 7, name: "Frozen Foods (Սառեցված սնունդ)" },
-  { id: 8, name: "Packaging & Supplies (Փաթեթավորում)" },
-];
+import { getResource, getStoredLanguage, type Language } from "~/shared/lib/i18n";
 
-export async function getDictionaryCategories(langId = 2): Promise<DictionaryCategoryOption[]> {
+function getDefaultCategories(langId: number): DictionaryCategoryOption[] {
+  const lang: Language = langId === 1 ? "hy" : langId === 3 ? "ru" : "en";
+  const cats = getResource(lang).categories;
+  return [
+    { id: 1, name: cats.dairy },
+    { id: 2, name: cats.meat },
+    { id: 3, name: cats.produce },
+    { id: 4, name: cats.beverages },
+    { id: 5, name: cats.bakery },
+    { id: 6, name: cats.groceries },
+    { id: 7, name: cats.frozen },
+    { id: 8, name: cats.packaging },
+  ];
+}
+
+export async function getDictionaryCategories(langId?: number): Promise<DictionaryCategoryOption[]> {
+  const effectiveLangId =
+    langId ?? (getStoredLanguage() === "hy" ? 1 : getStoredLanguage() === "ru" ? 3 : 2);
   try {
-    const query = new URLSearchParams({ langId: String(langId) });
+    const query = new URLSearchParams({ langId: String(effectiveLangId) });
     const payload = await apiRequest<unknown>(
       `/api/Dictionary/categories?${query.toString()}`,
     );
 
     const categories = extractDictionaryItems(payload)
-      .map(toDictionaryCategoryOption)
+      .map((item) => toDictionaryCategoryOption(item, effectiveLangId))
       .filter((option): option is DictionaryCategoryOption => Boolean(option));
 
-    return categories.length > 0 ? categories : DEFAULT_CATEGORIES;
+    return categories.length > 0 ? categories : getDefaultCategories(effectiveLangId);
   } catch {
-    return DEFAULT_CATEGORIES;
+    return getDefaultCategories(effectiveLangId);
   }
 }
 
-export async function getDictionaryRegions(langId = 1): Promise<DictionaryRegionOption[]> {
-  const query = new URLSearchParams({ langId: String(langId) });
+export async function getDictionaryRegions(langId?: number): Promise<DictionaryRegionOption[]> {
+  const effectiveLangId =
+    langId ?? (getStoredLanguage() === "hy" ? 1 : getStoredLanguage() === "ru" ? 3 : 2);
+  const query = new URLSearchParams({ langId: String(effectiveLangId) });
   const payload = await apiRequest<unknown>(
     `/api/Dictionary/regions?${query.toString()}`,
   );
 
   const regions = extractDictionaryItems(payload)
-    .map(toDictionaryRegionOption)
+    .map((item) => toDictionaryRegionOption(item, effectiveLangId))
     .filter((option): option is DictionaryRegionOption => Boolean(option));
 
   return regions;

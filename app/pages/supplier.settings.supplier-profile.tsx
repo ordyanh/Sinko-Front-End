@@ -4,7 +4,7 @@ import Button from "~/shared/ui/button";
 import Select from "~/shared/ui/form/select";
 import { DashboardPageContent, SettingsTabs } from "~/shared/ui";
 import { useToast } from "~/shared/ui/toast";
-import { useTranslation } from "~/shared/lib/i18n";
+import { getLocalizedCategoryName, useTranslation } from "~/shared/lib/i18n";
 import {
   createSupplierCategory,
   getLoggedInUser,
@@ -45,7 +45,7 @@ export default function SupplierProfilePage() {
       setIsLoading(false);
     })().catch(() => {
       if (!isCurrent) return;
-      setError("We couldn't load your supplier profile.");
+      setError("__LOAD_SUPPLIER_PROFILE_ERROR__");
       setIsLoading(false);
     });
 
@@ -84,7 +84,7 @@ export default function SupplierProfilePage() {
       setCategoryIds([...new Set(resolvedCategoryIds)]);
       setError(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Couldn't add that category.");
+      setError(cause instanceof Error ? cause.message : t("products.addCategoryError"));
     }
   }
 
@@ -101,11 +101,11 @@ export default function SupplierProfilePage() {
       });
       showToast({
         title: t("settings.supplierProfileTitle"),
-        description: t("settings.languageUpdatedDesc"),
+        description: t("settings.changesSavedDesc"),
         variant: "success",
       });
     } catch {
-      setError("We couldn't save your supplier profile. Please try again.");
+      setError(t("settings.saveSupplierProfileError"));
     } finally {
       setIsSaving(false);
     }
@@ -128,7 +128,7 @@ export default function SupplierProfilePage() {
 
         <SettingsTabs accountType="supplier" />
 
-        <div className="max-w-3xl space-y-6">
+        <div className="space-y-6">
           <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
             <div className="flex items-start gap-3.5">
               <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#eff6ff] text-primary">
@@ -157,7 +157,7 @@ export default function SupplierProfilePage() {
               >
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
-                    {category.name}
+                    {getLocalizedCategoryName(category.name, t)}
                   </option>
                 ))}
               </Select>
@@ -198,7 +198,9 @@ export default function SupplierProfilePage() {
 
           {error ? (
             <p role="alert" className="rounded-[14px] border border-[#fecaca] bg-[#fef2f2] px-4 py-2.5 text-sm font-medium text-[#dc2626]">
-              {error}
+              {error === "__LOAD_SUPPLIER_PROFILE_ERROR__"
+                ? t("settings.loadSupplierProfileError")
+                : error}
             </p>
           ) : null}
 

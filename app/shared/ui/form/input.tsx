@@ -1,6 +1,7 @@
 import React from "react";
 import { Input as HeadlessInput } from "@headlessui/react";
 import { Eye, EyeOff } from "lucide-react";
+import { useTranslation } from "~/shared/lib/i18n";
 import FieldError from "./field-error";
 
 export type InputProps = Omit<
@@ -46,6 +47,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const isAriaInvalid =
       props["aria-invalid"] === true || props["aria-invalid"] === "true";
     const isInvalid = error || Boolean(errorMessage) || isAriaInvalid;
@@ -82,7 +84,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               type="button"
               onClick={() => setIsPasswordVisible((current) => !current)}
               className="synko-input-icon-btn absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-500 transition hover:text-slate-800"
-              aria-label={isPasswordVisible ? "Hide password" : "Show password"}
+              aria-label={isPasswordVisible ? t("common.hidePassword") : t("common.showPassword")}
               aria-pressed={isPasswordVisible}
             >
               {isPasswordVisible ? (
