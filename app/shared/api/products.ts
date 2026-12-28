@@ -304,9 +304,24 @@ export async function uploadProductImage(
           return fd;
         })();
 
+  const signal =
+    typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+      ? AbortSignal.timeout(30000)
+      : undefined;
+
   return apiRequest<{ message?: string; imageUrl: string }>(`/api/Products/${targetId}/image`, {
     method: "POST",
     body: formData,
+    signal,
+  });
+}
+
+export async function deleteProductImage(
+  id: string | number,
+): Promise<{ message?: string }> {
+  const targetId = normalizeNumericId(id);
+  return apiRequest<{ message?: string }>(`/api/Products/${targetId}/image`, {
+    method: "DELETE",
   });
 }
 

@@ -2,13 +2,15 @@ import {
   ArrowLeft,
   ChevronDown,
   ImagePlus,
+  Loader2,
   Package,
   Plus,
+  RefreshCw,
   Save,
   Trash2,
 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Input from "~/shared/ui/form/input";
 import Select from "~/shared/ui/form/select";
 import { DashboardHeaderActions, DashboardPageContent } from "~/shared/ui";
@@ -18,6 +20,11 @@ import {
   getLocalizedUnitName,
   useTranslation,
 } from "~/shared/lib/i18n";
+import {
+  compressProductImage,
+  formatImageFileSize,
+  ProductImageValidationError,
+} from "~/shared/lib/image-compression";
 import {
   IndividualPricesSection,
   type IndividualPrice,
@@ -102,6 +109,17 @@ export default function SupplierProductDetailPage() {
   ]);
   const [sellingOptionsError, setSellingOptionsError] = useState<string | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [savedServerImageUrl, setSavedServerImageUrl] = useState<string | null>(null);
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
+  const [imageRemoved, setImageRemoved] = useState(false);
+  const [isCompressingImage, setIsCompressingImage] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const [imageMeta, setImageMeta] = useState<{
+    originalSize: number;
+    compressedSize: number;
+    wasCompressed: boolean;
+  } | null>(null);
+  const objectPreviewUrlRef = useRef<string | null>(null);
   const [createdAt, setCreatedAt] = useState<string | null>(null);
   const [productError, setProductError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -140,6 +158,11 @@ export default function SupplierProductDetailPage() {
           setCategoryIds(product.categoryIds || []);
           setStatus(product.status);
           setImagePreviewUrl(product.imageUrl ?? null);
+          setSavedServerImageUrl(product.imageUrl ?? null);
+          setSelectedImageFile(null);
+          setImageRemoved(false);
+          setImageMeta(null);
+          setImageError(null);
           setCreatedAt(product.createdAt);
           setSellingOptions(
             product.sellingOptions.map((option) => ({
@@ -218,24 +241,73 @@ export default function SupplierProductDetailPage() {
     }
   }
 
-  function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
+  useEffect(() => {
+    return () => {
+      if (objectPreviewUrlRef.current) {
+        URL.revokeObjectURL(objectPreviewUrlRef.current);
+        objectPreviewUrlRef.current = null;
+      }
+    };
+  }, []);
+
+  async function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = () => setImagePreviewUrl(typeof reader.result === "string" ? reader.result : null);
-    reader.readAsDataURL(file);
+    setImageError(null);
+    setIsCompressingImage(true);
+
+    try {
+      const processed = await compressProductImage(file);
+      if (objectPreviewUrlRef.current) {
+        URL.revokeObjectURL(objectPreviewUrlRef.current);
+      }
+      const nextPreviewUrl = URL.createObjectURL(processed.file);
+      objectPreviewUrlRef.current = nextPreviewUrl;
+
+      setSelectedImageFile(processed.file);
+      setImageRemoved(false);
+      setImagePreviewUrl(nextPreviewUrl);
+      setImageMeta({
+        originalSize: processed.originalSize,
+        compressedSize: processed.compressedSize,
+        wasCompressed: processed.wasCompressed,
+      });
+    } catch (error) {
+      if (error instanceof ProductImageValidationError) {
+        if (error.code === "INVALID_FORMAT") {
+          setImageError(t("products.imageInvalidFormat"));
+        } else if (error.code === "TOO_LARGE") {
+          setImageError(t("products.imageTooLarge"));
+        } else {
+          setImageError(t("products.imageUploadError"));
+        }
+      } else {
+        setImageError(t("products.imageUploadError"));
+      }
+    } finally {
+      setIsCompressingImage(false);
+    }
   }
 
   function removeImage() {
+    if (objectPreviewUrlRef.current) {
+      URL.revokeObjectURL(objectPreviewUrlRef.current);
+      objectPreviewUrlRef.current = null;
+    }
     setImagePreviewUrl(null);
+    setSelectedImageFile(null);
+    setImageMeta(null);
+    setImageError(null);
+    setImageRemoved(Boolean(savedServerImageUrl));
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const targetAccountId = accountId || "supplier";
-    if (!title.trim()) return;
+    if (!title.trim() || isCompressingImage) return;
 
     const hasInvalidOption = sellingOptions.some(
       (option) =>
@@ -252,33 +324,44 @@ export default function SupplierProductDetailPage() {
     }
 
     setSellingOptionsError(null);
+    setProductError(null);
     setIsSaving(true);
     try {
-      await saveSupplierProduct({
-        id: isNewProduct ? createSupplierProductId() : productId ?? createSupplierProductId(),
-        accountId: targetAccountId,
-        name: title.trim(),
-        description: description.trim(),
-        categoryIds,
-        code: code.trim() || undefined,
-        imageUrl: imagePreviewUrl ?? undefined,
-        status,
-        createdAt: createdAt ?? new Date().toISOString().slice(0, 10),
-        sellingOptions: sellingOptions.map((option) => ({
-          id: option.id,
-          quantity: Number(option.quantity),
-          unitType: option.unitType,
-          piecesPerPackage: option.unitType === "Package" ? Number(option.piecesPerPackage) : undefined,
-          customUnit: option.unitType === "Custom selling unit" ? option.customUnit.trim() : undefined,
-          price: Number(option.price),
-          compareAtPrice: option.compareAtPrice ? Number(option.compareAtPrice) : undefined,
-          minimumOrderQuantity: Number(option.minimumOrderQuantity),
-          companyPrices: option.companyPrices,
-        })),
-      });
+      await saveSupplierProduct(
+        {
+          id: isNewProduct ? createSupplierProductId() : productId ?? createSupplierProductId(),
+          accountId: targetAccountId,
+          name: title.trim(),
+          description: description.trim(),
+          categoryIds,
+          code: code.trim() || undefined,
+          imageUrl: imageRemoved ? undefined : (savedServerImageUrl ?? undefined),
+          status,
+          createdAt: createdAt ?? new Date().toISOString().slice(0, 10),
+          sellingOptions: sellingOptions.map((option) => ({
+            id: option.id,
+            quantity: Number(option.quantity),
+            unitType: option.unitType,
+            piecesPerPackage: option.unitType === "Package" ? Number(option.piecesPerPackage) : undefined,
+            customUnit: option.unitType === "Custom selling unit" ? option.customUnit.trim() : undefined,
+            price: Number(option.price),
+            compareAtPrice: option.compareAtPrice ? Number(option.compareAtPrice) : undefined,
+            minimumOrderQuantity: Number(option.minimumOrderQuantity),
+            companyPrices: option.companyPrices,
+          })),
+        },
+        {
+          imageFile: selectedImageFile,
+          removeImage: imageRemoved,
+        },
+      );
       navigate("/supplier/products");
-    } catch {
-      setProductError(t("products.saveProductError"));
+    } catch (error) {
+      setProductError(
+        error instanceof Error && error.message
+          ? error.message
+          : t("products.saveProductError"),
+      );
     } finally {
       setIsSaving(false);
     }
@@ -334,7 +417,7 @@ export default function SupplierProductDetailPage() {
             <button
               type="submit"
               form="product-editor"
-              disabled={isSaving}
+              disabled={isSaving || isCompressingImage}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95 disabled:opacity-50"
             >
               <Save className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -578,29 +661,70 @@ export default function SupplierProductDetailPage() {
               </div>
 
               {imagePreviewUrl ? (
-                <div className="relative overflow-hidden rounded-[18px] border border-[#e6e8ee] bg-[#f7f8fa]">
-                  <img
-                    src={imagePreviewUrl}
-                    alt={t("products.productMedia")}
-                    className="aspect-4/3 w-full object-cover"
-                  />
-                  <button
-                    type="button"
-                    onClick={removeImage}
-                    className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#dc2626] shadow-[0_4px_12px_rgba(15,23,42,0.12)] transition hover:bg-[#fef2f2]"
-                    aria-label={t("common.delete")}
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                <div className="space-y-3">
+                  <div className="relative overflow-hidden rounded-[18px] border border-[#e6e8ee] bg-[#f7f8fa]">
+                    <img
+                      src={imagePreviewUrl}
+                      alt={t("products.productMedia")}
+                      className="aspect-4/3 w-full object-cover"
+                    />
+                    <div className="absolute right-3 top-3 flex items-center gap-2">
+                      <label
+                        className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-white/95 px-3 text-xs font-semibold text-[#22252e] shadow-[0_4px_12px_rgba(15,23,42,0.12)] transition hover:bg-[#eff6ff] hover:text-primary"
+                        title={t("products.replaceProductImage")}
+                      >
+                        {isCompressingImage ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        <span>{t("products.replaceProductImage")}</span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          className="sr-only"
+                          disabled={isCompressingImage}
+                          onChange={handleImageChange}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={removeImage}
+                        disabled={isCompressingImage}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#dc2626] shadow-[0_4px_12px_rgba(15,23,42,0.12)] transition hover:bg-[#fef2f2]"
+                        aria-label={t("common.delete")}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                  {imageMeta ? (
+                    <p className="text-xs font-medium text-[#5e6270]">
+                      {imageMeta.wasCompressed
+                        ? t("products.imageCompressedInfo", {
+                            original: formatImageFileSize(imageMeta.originalSize),
+                            compressed: formatImageFileSize(imageMeta.compressedSize),
+                          })
+                        : t("products.imageSizeInfo", {
+                            size: formatImageFileSize(imageMeta.compressedSize),
+                          })}
+                    </p>
+                  ) : null}
                 </div>
               ) : (
                 <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[18px] border-2 border-dashed border-[#d6dae4] bg-[#f7f8fa] px-5 py-9 text-center transition hover:border-primary/50 hover:bg-[#eff6ff]/50">
-                  <ImagePlus
-                    className="h-7 w-7 text-primary"
-                    aria-hidden="true"
-                  />
+                  {isCompressingImage ? (
+                    <Loader2 className="h-7 w-7 animate-spin text-primary" aria-hidden="true" />
+                  ) : (
+                    <ImagePlus
+                      className="h-7 w-7 text-primary"
+                      aria-hidden="true"
+                    />
+                  )}
                   <span className="text-sm font-semibold text-[#22252e]">
-                    {t("products.uploadProductImage")}
+                    {isCompressingImage
+                      ? t("products.compressingImage")
+                      : t("products.uploadProductImage")}
                   </span>
                   <span className="text-xs text-[#5e6270]">
                     {t("products.productImageFormats")}
@@ -609,10 +733,19 @@ export default function SupplierProductDetailPage() {
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     className="sr-only"
+                    disabled={isCompressingImage}
                     onChange={handleImageChange}
                   />
                 </label>
               )}
+              {imageError ? (
+                <p
+                  role="alert"
+                  className="mt-3 rounded-[12px] border border-[#fecaca] bg-[#fef2f2] px-3.5 py-2 text-xs font-medium text-[#dc2626]"
+                >
+                  {imageError}
+                </p>
+              ) : null}
             </section>
 
             <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">

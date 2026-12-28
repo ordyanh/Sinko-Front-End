@@ -32,6 +32,8 @@ import {
   getSupplierCatalog,
   getProductById,
   upsertProduct,
+  uploadProductImage,
+  deleteProductImage,
   updateProductStatus,
   deleteProduct,
   getHorecaOrders,
@@ -1120,9 +1122,15 @@ export async function getSupplierProduct(
   return localProduct;
 }
 
+export type SaveSupplierProductOptions = {
+  imageFile?: File | null;
+  removeImage?: boolean;
+};
+
 export async function saveSupplierProduct(
   product: StoredSupplierProduct,
-): Promise<void> {
+  options?: SaveSupplierProductOptions,
+): Promise<StoredSupplierProduct> {
   const primaryOption = product.sellingOptions[0];
   const rawId = parseInt(String(product.id).replace(/\D/g, ""), 10);
   const isLocalId =
@@ -1165,6 +1173,17 @@ export async function saveSupplierProduct(
   const unit = mapUnitTypeToBackend(primaryOption?.unitType);
   const oldId = product.id;
 
+  // Never send temporary blob: URLs or pending file previews in the JSON upsert body;
+  // binary image uploads/deletions go through the dedicated VARBINARY endpoints below.
+  const sanitizedImageUrl =
+    options?.imageFile || options?.removeImage
+      ? null
+      : product.imageUrl && !product.imageUrl.startsWith("blob:")
+        ? product.imageUrl
+        : null;
+
+  let resolvedServerId: number | null = numericId;
+
   try {
     const upsertRes = await upsertProduct({
       id: numericId,
@@ -1177,7 +1196,7 @@ export async function saveSupplierProduct(
       status,
       inStock: product.status !== "Inactive",
       description: product.description || "",
-      imageUrl: product.imageUrl || null,
+      imageUrl: sanitizedImageUrl,
       packageOptions: product.sellingOptions
         .map((opt) => Number(opt.quantity))
         .filter((q) => q > 0),
@@ -1204,9 +1223,29 @@ export async function saveSupplierProduct(
     const serverId = upsertRes?.productId ?? upsertRes?.ProductId ?? upsertRes?.id;
     if (serverId) {
       product.id = String(serverId);
+      const parsedServerId = parseInt(String(serverId).replace(/\D/g, ""), 10);
+      if (!isNaN(parsedServerId) && parsedServerId > 0) {
+        resolvedServerId = parsedServerId;
+      }
     }
   } catch (backendError) {
     console.warn("Backend product upsert error (continuing with local save):", backendError);
+    if (options?.imageFile) {
+      throw backendError;
+    }
+  }
+
+  // Upload or delete product photo stored as VARBINARY(MAX) in SQL Server
+  if (resolvedServerId && resolvedServerId > 0) {
+    if (options?.imageFile) {
+      const uploadResult = await uploadProductImage(resolvedServerId, options.imageFile);
+      product.imageUrl = uploadResult?.imageUrl || `/api/Products/${resolvedServerId}/image`;
+    } else if (options?.removeImage) {
+      await deleteProductImage(resolvedServerId);
+      product.imageUrl = undefined;
+    }
+  } else if (options?.removeImage) {
+    product.imageUrl = undefined;
   }
 
   const database = await openDatabase();
@@ -1221,6 +1260,7 @@ export async function saveSupplierProduct(
   store.put(product);
   await transactionComplete(transaction);
   database.close();
+  return product;
 }
 
 export async function deleteSupplierProduct(

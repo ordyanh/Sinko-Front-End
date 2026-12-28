@@ -446,7 +446,14 @@ export type TranslationResources = {
     customUnitName: string;
     productMedia: string;
     uploadProductImage: string;
+    replaceProductImage: string;
     productImageFormats: string;
+    compressingImage: string;
+    imageCompressedInfo: string;
+    imageSizeInfo: string;
+    imageInvalidFormat: string;
+    imageTooLarge: string;
+    imageUploadError: string;
     productStatus: string;
     active: string;
     draft: string;
