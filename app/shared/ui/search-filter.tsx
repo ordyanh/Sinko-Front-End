@@ -309,7 +309,7 @@ export default function SearchFilter({
             onChange={handleInputChange}
             onKeyDown={handleInputKeyDown}
             placeholder={appliedFilters.length || draftFilter ? t("common.search") : effectivePlaceholder}
-            className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-900 dark:placeholder:text-slate-500"
+            className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100 dark:placeholder:text-slate-400"
           />
         </label>
 

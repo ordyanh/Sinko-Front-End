@@ -47,20 +47,30 @@ function mapDtoToDashboardNotification(n: NotificationItemDto): DashboardNotific
   const typeLower = (n.type || "").toLowerCase();
 
   let Icon: LucideIcon = Bell;
-  let accentClassName = n.isRead ? "bg-slate-100 text-slate-700" : "bg-sky-100 text-sky-700";
+  let accentClassName = n.isRead
+    ? "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+    : "bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300";
 
   if (titleLower.includes("order") || typeLower.includes("order")) {
     Icon = ShoppingBag;
-    accentClassName = n.isRead ? "bg-slate-100 text-slate-700" : "bg-emerald-100 text-emerald-700";
+    accentClassName = n.isRead
+      ? "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+      : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300";
   } else if (titleLower.includes("delivery") || typeLower.includes("delivery") || titleLower.includes("ship")) {
     Icon = Truck;
-    accentClassName = n.isRead ? "bg-slate-100 text-slate-700" : "bg-indigo-100 text-indigo-700";
+    accentClassName = n.isRead
+      ? "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+      : "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300";
   } else if (titleLower.includes("price") || titleLower.includes("offer") || titleLower.includes("promo")) {
     Icon = Megaphone;
-    accentClassName = n.isRead ? "bg-slate-100 text-slate-700" : "bg-amber-100 text-amber-700";
+    accentClassName = n.isRead
+      ? "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+      : "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300";
   } else if (titleLower.includes("confirm") || titleLower.includes("ready") || titleLower.includes("done")) {
     Icon = CheckCircle2;
-    accentClassName = n.isRead ? "bg-slate-100 text-slate-700" : "bg-emerald-100 text-emerald-700";
+    accentClassName = n.isRead
+      ? "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+      : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300";
   }
 
   return {

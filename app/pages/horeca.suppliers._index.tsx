@@ -31,32 +31,36 @@ type DirectorySupplier = {
 
 const supplierCardThemes = [
   {
-    gradient: "from-[#ebf2ee] via-[#f7fbf9] to-white",
+    gradient:
+      "from-[#ebf2ee] via-[#f7fbf9] to-white dark:from-[#122620] dark:via-[#142026] dark:to-[#131b2a]",
     accentText: "text-[#15803d]",
     iconBg: "bg-[#15803d] text-white",
-    pillBg: "bg-[#ebf2ee] text-[#15803d]",
-    countBg: "bg-[#dce9e1] text-[#15803d]",
+    pillBg: "bg-[#ebf2ee] text-[#15803d] dark:bg-emerald-500/20",
+    countBg: "bg-[#dce9e1] text-[#15803d] dark:bg-emerald-500/20",
   },
   {
-    gradient: "from-[#f4f0ec] via-[#fbf9f7] to-white",
+    gradient:
+      "from-[#f4f0ec] via-[#fbf9f7] to-white dark:from-[#261d14] dark:via-[#1c1b24] dark:to-[#131b2a]",
     accentText: "text-[#92400e]",
     iconBg: "bg-[#9a5b13] text-white",
-    pillBg: "bg-[#f4f0ec] text-[#92400e]",
-    countBg: "bg-[#ebe3da] text-[#92400e]",
+    pillBg: "bg-[#f4f0ec] text-[#92400e] dark:bg-amber-500/20",
+    countBg: "bg-[#ebe3da] text-[#92400e] dark:bg-amber-500/20",
   },
   {
-    gradient: "from-[#f2ecfc] via-[#faf8fe] to-white",
+    gradient:
+      "from-[#f2ecfc] via-[#faf8fe] to-white dark:from-[#1f1833] dark:via-[#18192c] dark:to-[#131b2a]",
     accentText: "text-[#6d28d9]",
     iconBg: "bg-[#7c3aed] text-white",
-    pillBg: "bg-[#f2ecfc] text-[#6d28d9]",
-    countBg: "bg-[#e9ddfb] text-[#6d28d9]",
+    pillBg: "bg-[#f2ecfc] text-[#6d28d9] dark:bg-violet-500/20",
+    countBg: "bg-[#e9ddfb] text-[#6d28d9] dark:bg-violet-500/20",
   },
   {
-    gradient: "from-[#eaf4f7] via-[#f6fbfc] to-white",
+    gradient:
+      "from-[#eaf4f7] via-[#f6fbfc] to-white dark:from-[#102630] dark:via-[#141f2b] dark:to-[#131b2a]",
     accentText: "text-[#0e7490]",
     iconBg: "bg-[#0e7490] text-white",
-    pillBg: "bg-[#eaf4f7] text-[#0e7490]",
-    countBg: "bg-[#d6edf2] text-[#0e7490]",
+    pillBg: "bg-[#eaf4f7] text-[#0e7490] dark:bg-cyan-500/20",
+    countBg: "bg-[#d6edf2] text-[#0e7490] dark:bg-cyan-500/20",
   },
 ];
 
@@ -88,7 +92,7 @@ function SupplierCard({
   return (
     <Link
       to={`/horeca/suppliers/${supplier.id}`}
-      className={`group flex h-full flex-col overflow-hidden rounded-[22px] border border-[#e6e8ee]/90 bg-gradient-to-b ${theme.gradient} p-5 shadow-[0_1px_2px_rgba(15,23,41,0.04),0_8px_24px_rgba(15,23,41,0.06)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(15,23,41,0.09)]`}
+      className={`group flex h-full flex-col overflow-hidden rounded-[22px] border border-[#e6e8ee]/90 bg-gradient-to-b ${theme.gradient} p-5 shadow-[0_1px_2px_rgba(15,23,41,0.04),0_8px_24px_rgba(15,23,41,0.06)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(15,23,41,0.09)] dark:border-slate-700/80 dark:shadow-[0_8px_24px_rgba(0,0,0,0.3)]`}
     >
       <div className="flex items-start gap-3">
         <div
@@ -141,7 +145,7 @@ function SupplierCard({
           return (
             <div
               key={product?.id ?? `thumb-${idx}`}
-              className="flex aspect-square items-center justify-center overflow-hidden rounded-[12px] border border-[#eef0f5] bg-white p-1"
+              className="flex aspect-square items-center justify-center overflow-hidden rounded-[12px] border border-[#eef0f5] bg-white p-1 dark:border-slate-700/70"
             >
               {product?.image ? (
                 <img
@@ -316,10 +320,10 @@ export default function HorecaSuppliersPage() {
   return (
     <DashboardPageContent className="space-y-6 pb-12">
       {/* Rose Blush Suppliers Banner */}
-      <section className="relative overflow-hidden rounded-[24px] border border-[#f9dce5] bg-gradient-to-br from-[#fff1f5] via-[#fdf5f8] to-[#fbf9fa] px-6 py-7 shadow-[0_8px_24px_rgba(15,23,42,0.04)] sm:px-8 sm:py-8">
+      <section className="relative overflow-hidden rounded-[24px] border border-[#f9dce5] bg-gradient-to-br from-[#fff1f5] via-[#fdf5f8] to-[#fbf9fa] px-6 py-7 shadow-[0_8px_24px_rgba(15,23,42,0.04)] sm:px-8 sm:py-8 dark:from-[#261423] dark:via-[#1a1829] dark:to-[#131b2a] dark:shadow-[0_12px_32px_rgba(0,0,0,0.32)]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-[#fcd4de]/45 blur-3xl"
+          className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-[#fcd4de]/45 blur-3xl dark:bg-[#e85d86]/20"
         />
 
         <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-start">

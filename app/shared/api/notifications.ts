@@ -66,12 +66,12 @@ export function getNotificationTheme(
       kind: "promotion",
       badgeLabel: tr("notifications.statusPromotion", "Промо-акция"),
       badgeClass: "bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 text-white font-extrabold shadow-sm border-transparent",
-      borderClass: "border-purple-300/90 bg-gradient-to-br from-purple-50/90 via-fuchsia-50/40 to-white shadow-purple-100",
+      borderClass: "border-purple-300/90 bg-gradient-to-br from-purple-50/90 via-fuchsia-50/40 to-white shadow-purple-100 dark:border-purple-500/45 dark:from-[#231636] dark:via-[#1c152e] dark:to-[#131b2a] dark:shadow-purple-950/40",
       barClass: "bg-gradient-to-b from-purple-600 via-fuchsia-500 to-pink-500",
-      bgClass: "bg-gradient-to-r from-purple-50/80 to-fuchsia-50/50",
-      textClass: "text-purple-900",
-      iconBg: "bg-gradient-to-tr from-purple-600 via-fuchsia-600 to-pink-500 text-white shadow-md shadow-purple-200",
-      actionButtonClass: "bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-md shadow-purple-200 font-bold",
+      bgClass: "bg-gradient-to-r from-purple-50/80 to-fuchsia-50/50 dark:from-purple-950/50 dark:to-fuchsia-950/35",
+      textClass: "text-purple-900 dark:text-purple-200",
+      iconBg: "bg-gradient-to-tr from-purple-600 via-fuchsia-600 to-pink-500 text-white shadow-md shadow-purple-200 dark:shadow-purple-950/50",
+      actionButtonClass: "bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-md shadow-purple-200 dark:shadow-purple-950/50 font-bold",
     };
   }
 
@@ -92,12 +92,12 @@ export function getNotificationTheme(
       badgeLabel: isCancelled
         ? tr("notifications.statusCancelled", "Отменен")
         : tr("notifications.statusRejected", "Отказ"),
-      badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
-      borderClass: "border-rose-400/80 shadow-rose-100",
+      badgeClass: "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-500/20 dark:text-rose-200 dark:border-rose-500/35",
+      borderClass: "border-rose-400/80 shadow-rose-100 dark:border-rose-500/45 dark:shadow-rose-950/40",
       barClass: "bg-rose-500",
-      bgClass: "bg-rose-50/50",
-      textClass: "text-rose-700",
-      iconBg: "bg-rose-100 text-rose-600",
+      bgClass: "bg-rose-50/50 dark:bg-rose-950/35",
+      textClass: "text-rose-700 dark:text-rose-300",
+      iconBg: "bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300",
       actionButtonClass: "bg-rose-600 hover:bg-rose-700 text-white",
     };
   }
@@ -125,12 +125,12 @@ export function getNotificationTheme(
       badgeLabel: isDelivered
         ? tr("notifications.statusDelivered", "Доставлен")
         : tr("notifications.statusConfirmed", "Подтвержден"),
-      badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
-      borderClass: "border-emerald-400/80 shadow-emerald-100",
+      badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-500/35",
+      borderClass: "border-emerald-400/80 shadow-emerald-100 dark:border-emerald-500/45 dark:shadow-emerald-950/40",
       barClass: "bg-emerald-500",
-      bgClass: "bg-emerald-50/50",
-      textClass: "text-emerald-700",
-      iconBg: "bg-emerald-100 text-emerald-600",
+      bgClass: "bg-emerald-50/50 dark:bg-emerald-950/35",
+      textClass: "text-emerald-700 dark:text-emerald-300",
+      iconBg: "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300",
       actionButtonClass: "bg-emerald-600 hover:bg-emerald-700 text-white",
     };
   }
@@ -155,12 +155,12 @@ export function getNotificationTheme(
       badgeLabel: isShipped
         ? tr("notifications.statusShipped", "В пути")
         : tr("notifications.statusInProgress", "В обработке"),
-      badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
-      borderClass: "border-sky-400/80 shadow-sky-100",
+      badgeClass: "bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-500/20 dark:text-sky-200 dark:border-sky-500/35",
+      borderClass: "border-sky-400/80 shadow-sky-100 dark:border-sky-500/45 dark:shadow-sky-950/40",
       barClass: "bg-sky-500",
-      bgClass: "bg-sky-50/50",
-      textClass: "text-sky-700",
-      iconBg: "bg-sky-100 text-sky-600",
+      bgClass: "bg-sky-50/50 dark:bg-sky-950/35",
+      textClass: "text-sky-700 dark:text-sky-300",
+      iconBg: "bg-sky-100 text-sky-600 dark:bg-sky-500/20 dark:text-sky-300",
       actionButtonClass: "bg-sky-600 hover:bg-sky-700 text-white",
     };
   }
@@ -191,12 +191,12 @@ export function getNotificationTheme(
       badgeLabel: isOffer
         ? tr("notifications.priceOfferTitle", "Предложение")
         : tr("notifications.statusNewOrder", "Новый заказ"),
-      badgeClass: "bg-amber-100 text-amber-800 border-amber-200",
-      borderClass: "border-amber-400/80 shadow-amber-100",
+      badgeClass: "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-500/35",
+      borderClass: "border-amber-400/80 shadow-amber-100 dark:border-amber-500/45 dark:shadow-amber-950/40",
       barClass: "bg-amber-500",
-      bgClass: "bg-amber-50/50",
-      textClass: "text-amber-800",
-      iconBg: "bg-amber-100 text-amber-700",
+      bgClass: "bg-amber-50/50 dark:bg-amber-950/35",
+      textClass: "text-amber-800 dark:text-amber-300",
+      iconBg: "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
       actionButtonClass: "bg-amber-600 hover:bg-amber-700 text-white",
     };
   }
@@ -205,13 +205,13 @@ export function getNotificationTheme(
   return {
     kind: "info",
     badgeLabel: tr("notifications.statusUpdate", "Информация"),
-    badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
-    borderClass: "border-slate-300",
+    badgeClass: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700",
+    borderClass: "border-slate-300 dark:border-slate-700",
     barClass: "bg-slate-400",
-    bgClass: "bg-slate-50",
-    textClass: "text-slate-700",
-    iconBg: "bg-slate-100 text-slate-600",
-    actionButtonClass: "bg-slate-800 hover:bg-slate-900 text-white",
+    bgClass: "bg-slate-50 dark:bg-slate-800/70",
+    textClass: "text-slate-700 dark:text-slate-200",
+    iconBg: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+    actionButtonClass: "bg-slate-800 hover:bg-slate-900 text-white dark:bg-slate-700 dark:hover:bg-slate-600",
   };
 }
 

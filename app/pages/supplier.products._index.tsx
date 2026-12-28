@@ -593,7 +593,7 @@ export default function SupplierProductsPage() {
             {statusTab !== "All" ? (
               <span
                 className={`h-2 w-2 rounded-full ${
-                  isActive ? "bg-white" : productStatusDotColors[statusTab] ?? "bg-[#8a8f9e]"
+                  isActive ? "bg-primary-content" : productStatusDotColors[statusTab] ?? "bg-[#8a8f9e]"
                 }`}
                 aria-hidden="true"
               />

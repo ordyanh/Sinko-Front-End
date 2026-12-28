@@ -447,14 +447,14 @@ export default function HorecaProductsPage() {
   return (
     <DashboardPageContent className="space-y-6 pb-12">
       {/* Rose Blush Supplier Market Banner */}
-      <section className="relative overflow-hidden rounded-[24px] border border-[#f9dce5] bg-gradient-to-br from-[#fff1f5] via-[#fdf5f8] to-[#fbf9fa] px-6 py-7 shadow-[0_8px_24px_rgba(15,23,42,0.04)] sm:px-8 sm:py-8">
+      <section className="relative overflow-hidden rounded-[24px] border border-[#f9dce5] bg-gradient-to-br from-[#fff1f5] via-[#fdf5f8] to-[#fbf9fa] px-6 py-7 shadow-[0_8px_24px_rgba(15,23,42,0.04)] sm:px-8 sm:py-8 dark:from-[#261423] dark:via-[#1a1829] dark:to-[#131b2a] dark:shadow-[0_12px_32px_rgba(0,0,0,0.32)]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-[#fcd4de]/45 blur-3xl"
+          className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-[#fcd4de]/45 blur-3xl dark:bg-[#e85d86]/20"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-16 left-1/3 h-48 w-48 rounded-full bg-[#f7b2c7]/30 blur-3xl"
+          className="pointer-events-none absolute -bottom-16 left-1/3 h-48 w-48 rounded-full bg-[#f7b2c7]/30 blur-3xl dark:bg-[#e85d86]/15"
         />
 
         <div className="relative flex flex-col justify-between gap-5 md:flex-row md:items-end">

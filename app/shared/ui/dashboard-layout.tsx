@@ -321,7 +321,7 @@ export default function DashboardLayout({
       <DashboardHeaderActionsContext.Provider value={setPageHeaderActions}>
         <div
           data-account-type={accountType}
-          className="flex h-dvh w-full overflow-hidden bg-[#f7f7fa] text-[#22252e] dark:bg-[#0b0f17] dark:text-slate-100"
+          className="flex h-dvh w-full overflow-hidden bg-[#f7f7fa] text-[#22252e] dark:bg-[#071938] dark:text-slate-100"
         >
           {/* Desktop Floating Icon Rail (Figma 288:302 / 360:1043) */}
           <aside

@@ -71,7 +71,7 @@ export default function SwitchField({
           className={`group relative inline-flex shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#15803d]/20 disabled:cursor-not-allowed disabled:opacity-60 ${trackSizeClasses[size]} ${checked ? "bg-[#15803d]" : "bg-[#d5d9e2] dark:bg-slate-700"}`}
         >
           <span
-            className={`inline-block transform rounded-full bg-white shadow transition-transform duration-200 ${thumbSizeClasses[size]} ${thumbTranslateClasses[size]} translate-x-0.5`}
+            className={`inline-block transform rounded-full bg-[#ffffff] shadow transition-transform duration-200 ${thumbSizeClasses[size]} ${thumbTranslateClasses[size]} translate-x-0.5`}
           />
         </HeadlessSwitch>
       </div>

@@ -73,15 +73,15 @@ export function NotificationToastCard({ toast, onClose, onOpenOrder }: Notificat
       case "promotion":
         return <Gift className="h-5 w-5 text-white animate-bounce" />;
       case "confirmed":
-        return <CheckCircle2 className="h-5 w-5 text-emerald-600" />;
+        return <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />;
       case "rejected":
-        return <XCircle className="h-5 w-5 text-rose-600" />;
+        return <XCircle className="h-5 w-5 text-rose-600 dark:text-rose-300" />;
       case "progress":
-        return <Truck className="h-5 w-5 text-sky-600" />;
+        return <Truck className="h-5 w-5 text-sky-600 dark:text-sky-300" />;
       case "pending":
-        return <ShoppingBag className="h-5 w-5 text-amber-600" />;
+        return <ShoppingBag className="h-5 w-5 text-amber-600 dark:text-amber-300" />;
       default:
-        return <Bell className="h-5 w-5 text-slate-600" />;
+        return <Bell className="h-5 w-5 text-slate-600 dark:text-slate-300" />;
     }
   };
 
@@ -162,7 +162,7 @@ export function NotificationToastCard({ toast, onClose, onOpenOrder }: Notificat
           </p>
 
           {/* Action Row */}
-          <div className="mt-3 flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <div className="mt-3 flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
             {hasOrderLink ? (
               <button
                 type="button"
@@ -203,7 +203,7 @@ export function NotificationToastCard({ toast, onClose, onOpenOrder }: Notificat
       </div>
 
       {/* Auto-close Progress Bar at the bottom */}
-      <div className="absolute bottom-0 inset-x-0 h-1 bg-slate-100 overflow-hidden">
+      <div className="absolute bottom-0 inset-x-0 h-1 bg-slate-100 overflow-hidden dark:bg-slate-800">
         <div
           className={`h-full transition-all ease-linear ${theme.barClass}`}
           style={{ width: `${progress}%` }}

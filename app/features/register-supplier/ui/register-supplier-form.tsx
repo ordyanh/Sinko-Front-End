@@ -155,7 +155,7 @@ export default function RegisterSupplierForm() {
   return (
     <main
       data-account-type="supplier"
-      className="min-h-dvh bg-[#f5f8fd] px-4 py-10 text-[#22252e] sm:px-6 dark:bg-[#0b0f17] dark:text-slate-100"
+      className="min-h-dvh bg-[#f5f8fd] px-4 py-10 text-[#22252e] sm:px-6 dark:bg-[#071938] dark:text-slate-100"
     >
       <div className="relative mx-auto w-full max-w-[680px]">
         <div className="mb-7 flex justify-center">

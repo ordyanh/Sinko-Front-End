@@ -129,7 +129,7 @@ export default function Home() {
   const currentStep = howItWorksSteps[activeStep] ?? howItWorksSteps[0];
 
   return (
-    <main className="min-h-dvh bg-[#f2f3f6] text-[#22252e] dark:bg-[#0b0f17] dark:text-slate-100">
+    <main className="min-h-dvh bg-[#f2f3f6] text-[#22252e] dark:bg-[#071938] dark:text-slate-100">
       {/* =====================================================================
           Section 1: Hero Panel (Figma 113:2 / 113:3)
          ===================================================================== */}
@@ -358,7 +358,7 @@ export default function Home() {
       {/* =====================================================================
           Section 2: Stats / Value Statement (Figma 113:230)
          ===================================================================== */}
-      <section className="bg-white px-5 py-20 sm:px-10 lg:px-[112px] lg:py-28 dark:bg-[#0f1623]">
+      <section className="bg-white px-5 py-20 sm:px-10 lg:px-[112px] lg:py-28 dark:bg-[#0c2146]">
         <div className="mx-auto max-w-[1216px]">
           <div className="max-w-[780px]">
             <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#1d4ed8] dark:text-blue-400">
@@ -401,7 +401,7 @@ export default function Home() {
          ===================================================================== */}
       <section
         id="how-it-works"
-        className="bg-white px-5 pb-24 pt-6 sm:px-10 lg:px-[112px] lg:pb-[120px] dark:bg-[#0f1623]"
+        className="bg-white px-5 pb-24 pt-6 sm:px-10 lg:px-[112px] lg:pb-[120px] dark:bg-[#0c2146]"
       >
         <div className="mx-auto max-w-[1216px]">
           <h2 className="text-[32px] font-semibold leading-tight tracking-[-0.02em] text-[#22252e] sm:text-[40px] dark:text-white">
@@ -560,7 +560,7 @@ export default function Home() {
               </a>
               <a
                 href="/login"
-                className="inline-flex min-h-[58px] w-full items-center justify-center rounded-full bg-white px-6 py-4 text-base font-bold text-[#22252e] transition hover:bg-[#f2f3f6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-[58px] w-full items-center justify-center rounded-full bg-white px-6 py-4 text-base font-bold text-[#22252e] transition hover:bg-[#f2f3f6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white dark:border dark:border-slate-700"
               >
                 {t("nav.logIn")}
               </a>

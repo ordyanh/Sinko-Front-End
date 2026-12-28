@@ -476,7 +476,7 @@ export default function HorecaOrdersPage() {
             {tab.id !== "All" ? (
               <span
                 className={`h-2 w-2 rounded-full ${
-                  isActive ? "bg-white" : statusDotColors[tab.id] ?? "bg-[#8a8f9e]"
+                  isActive ? "bg-primary-content" : statusDotColors[tab.id] ?? "bg-[#8a8f9e]"
                 }`}
                 aria-hidden="true"
               />

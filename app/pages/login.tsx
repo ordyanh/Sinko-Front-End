@@ -110,7 +110,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-[#f7f8fa] px-4 py-10 text-[#22252e] dark:bg-[#0b0f17] dark:text-slate-100">
+    <main className="flex min-h-dvh items-center justify-center bg-[#f7f8fa] px-4 py-10 text-[#22252e] dark:bg-[#071938] dark:text-slate-100">
       <div className="mx-auto w-full max-w-[520px]">
         {/* Centered SYNKO Logo (Figma 113:1371) */}
         <div className="mb-7 flex justify-center">

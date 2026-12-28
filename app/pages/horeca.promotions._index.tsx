@@ -76,10 +76,10 @@ export default function HorecaPromotionsPage() {
     <DashboardPageContent className="pb-12">
       {/* Unified White Card with Top Rose Blush Header Band (Figma 362:1886) */}
       <div className="overflow-hidden rounded-[24px] border border-[#e6e8ee] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
-        <section className="relative overflow-hidden border-b border-[#eef0f5] bg-gradient-to-br from-[#fff1f5] via-[#fdf5f8] to-[#fbf9fa] px-6 py-7 sm:px-8 sm:py-8">
+        <section className="relative overflow-hidden border-b border-[#eef0f5] bg-gradient-to-br from-[#fff1f5] via-[#fdf5f8] to-[#fbf9fa] px-6 py-7 sm:px-8 sm:py-8 dark:border-slate-800 dark:from-[#261423] dark:via-[#1a1829] dark:to-[#131b2a]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-[#fcd4de]/45 blur-3xl"
+            className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-[#fcd4de]/45 blur-3xl dark:bg-[#e85d86]/20"
           />
 
           <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

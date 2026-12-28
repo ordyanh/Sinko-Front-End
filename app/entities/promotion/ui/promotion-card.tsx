@@ -462,7 +462,10 @@ export function PromotionBanner({
             className="pointer-events-none absolute -right-2.5 top-0 h-5 w-5 -translate-y-1/2 rounded-full bg-[var(--synko-surface)]"
           />
 
-          <span className="inline-flex max-w-[52%] shrink-0 items-center rounded-[10px] bg-white px-3 py-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-[#181b22] shadow-2xs sm:px-3.5 sm:text-[11px]">
+          <span
+            style={{ backgroundColor: "#ffffff", color: "#181b22" }}
+            className="inline-flex max-w-[52%] shrink-0 items-center rounded-[10px] px-3 py-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] shadow-2xs sm:px-3.5 sm:text-[11px]"
+          >
             <span className="truncate">{promotionTypeLabel}</span>
           </span>
 
@@ -530,8 +533,8 @@ export function PromotionBanner({
           className="absolute left-0 top-0 z-10 rounded-br-[20px] pb-2.5 pr-3 pl-0.5 pt-0.5"
         >
           <span
-            style={{ color: pillAccentTextColor }}
-            className="inline-flex max-w-[180px] items-center rounded-full bg-white px-3.5 py-1 text-[11px] font-bold shadow-2xs"
+            style={{ backgroundColor: "#ffffff", color: pillAccentTextColor }}
+            className="inline-flex max-w-[180px] items-center rounded-full px-3.5 py-1 text-[11px] font-bold shadow-2xs"
           >
             <span className="truncate">{promotionTypeLabel}</span>
           </span>

@@ -322,7 +322,7 @@ export default function SupplierPromotionsPage() {
           >
             {statusTab !== "All" ? (
               <span
-                className={`h-2 w-2 rounded-full ${isActive ? "bg-white" : statusDotColors[statusTab]}`}
+                className={`h-2 w-2 rounded-full ${isActive ? "bg-primary-content" : statusDotColors[statusTab]}`}
                 aria-hidden="true"
               />
             ) : null}

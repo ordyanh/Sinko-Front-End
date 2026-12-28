@@ -423,7 +423,7 @@ export default function SupplierOrdersPage() {
                   >
                     <span
                       className={`h-2 w-2 shrink-0 rounded-full ${
-                        isActive ? "bg-white" : statusDotColors[status]
+                        isActive ? "bg-primary-content" : statusDotColors[status]
                       }`}
                       aria-hidden="true"
                     />

@@ -299,8 +299,8 @@ export default function HorecaProductDetailPage() {
                       aria-pressed={active}
                       className={`relative flex items-center gap-3 rounded-[16px] border p-3 text-left transition ${
                         active
-                          ? "border-[#7c3aed] bg-white shadow-sm ring-1 ring-[#c4b5fd]"
-                          : "border-[#e9d5ff] bg-white/70 hover:border-[#c4b5fd]"
+                          ? "border-[#7c3aed] bg-white shadow-sm ring-1 ring-[#c4b5fd] dark:border-violet-400 dark:ring-violet-500/40"
+                          : "border-[#e9d5ff] bg-white/70 hover:border-[#c4b5fd] dark:border-violet-500/30 dark:bg-[#131b2a]/85 dark:hover:border-violet-400/60"
                       }`}
                     >
                       {giftProduct.image ? (

@@ -47,24 +47,27 @@ type SupplierCardPalette = {
 
 const supplierPalettes: SupplierCardPalette[] = [
   {
-    gradient: "from-[#ebf2ee] via-[#f7fbf9] to-white",
+    gradient:
+      "from-[#ebf2ee] via-[#f7fbf9] to-white dark:from-[#122620] dark:via-[#142026] dark:to-[#131b2a]",
     accentText: "text-[#15803d]",
     iconBg: "bg-[#15803d] text-white",
-    countTileBg: "bg-[#dce9e1]",
+    countTileBg: "bg-[#dce9e1] dark:bg-emerald-500/20",
     countTileText: "text-[#15803d]",
   },
   {
-    gradient: "from-[#f4f0ec] via-[#fbf9f7] to-white",
+    gradient:
+      "from-[#f4f0ec] via-[#fbf9f7] to-white dark:from-[#261d14] dark:via-[#1c1b24] dark:to-[#131b2a]",
     accentText: "text-[#92400e]",
     iconBg: "bg-[#9a5b13] text-white",
-    countTileBg: "bg-[#ebe3da]",
+    countTileBg: "bg-[#ebe3da] dark:bg-amber-500/20",
     countTileText: "text-[#92400e]",
   },
   {
-    gradient: "from-[#f2ecfc] via-[#faf8fe] to-white",
+    gradient:
+      "from-[#f2ecfc] via-[#faf8fe] to-white dark:from-[#1f1833] dark:via-[#18192c] dark:to-[#131b2a]",
     accentText: "text-[#6d28d9]",
     iconBg: "bg-[#7c3aed] text-white",
-    countTileBg: "bg-[#e9ddfb]",
+    countTileBg: "bg-[#e9ddfb] dark:bg-violet-500/20",
     countTileText: "text-[#6d28d9]",
   },
 ];
@@ -100,7 +103,7 @@ function FeaturedSupplierCard({
   return (
     <Link
       to={supplier.id ? `/horeca/suppliers/${supplier.id}` : "/horeca/suppliers"}
-      className={`group flex flex-col overflow-hidden rounded-[22px] border border-[#e6e8ee]/90 bg-gradient-to-b ${palette.gradient} p-5 shadow-[0_1px_2px_rgba(15,23,41,0.04),0_8px_24px_rgba(15,23,41,0.06)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(15,23,41,0.09)]`}
+      className={`group flex flex-col overflow-hidden rounded-[22px] border border-[#e6e8ee]/90 bg-gradient-to-b ${palette.gradient} p-5 shadow-[0_1px_2px_rgba(15,23,41,0.04),0_8px_24px_rgba(15,23,41,0.06)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(15,23,41,0.09)] dark:border-slate-700/80 dark:shadow-[0_8px_24px_rgba(0,0,0,0.3)]`}
     >
       <div className="flex items-start gap-3">
         <div
@@ -145,7 +148,7 @@ function FeaturedSupplierCard({
         </span>
       </div>
 
-      <div className="mt-3.5 flex items-center gap-2 rounded-[12px] bg-[#eff6ff] px-3 py-2 text-[11.5px] font-semibold text-[#2563eb]">
+      <div className="mt-3.5 flex items-center gap-2 rounded-[12px] bg-[#eff6ff] px-3 py-2 text-[11.5px] font-semibold text-[#2563eb] dark:border dark:border-blue-500/25">
         <Truck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span className="truncate">{t("dashboard.nextDeliveryTomorrow")}</span>
       </div>
@@ -157,7 +160,7 @@ function FeaturedSupplierCard({
             return (
               <div
                 key={product?.id ?? `placeholder-${idx}`}
-                className="flex aspect-square items-center justify-center overflow-hidden rounded-[12px] border border-[#eef0f5] bg-white p-1"
+                className="flex aspect-square items-center justify-center overflow-hidden rounded-[12px] border border-[#eef0f5] bg-white p-1 dark:border-slate-700/70"
               >
                 {product?.image ? (
                   <img
@@ -334,14 +337,14 @@ export default function HorecaDashboardPage() {
     <DashboardPageContent className="space-y-9 pb-12">
       {/* Outer White Hero Frame + Inner Rose Blush Banner */}
       <section className="rounded-[28px] border border-[#e6e8ee] bg-white p-3.5 shadow-[0_12px_32px_rgba(15,23,42,0.04)]">
-        <div className="relative overflow-hidden rounded-[22px] border border-[#f9dce5] bg-gradient-to-br from-[#fff1f5] via-[#fdf5f8] to-[#fbf9fa] px-6 py-7 sm:px-9 sm:py-9">
+        <div className="relative overflow-hidden rounded-[22px] border border-[#f9dce5] bg-gradient-to-br from-[#fff1f5] via-[#fdf5f8] to-[#fbf9fa] px-6 py-7 sm:px-9 sm:py-9 dark:from-[#261423] dark:via-[#1a1829] dark:to-[#131b2a]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full bg-[#fcd4de]/45 blur-3xl"
+            className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full bg-[#fcd4de]/45 blur-3xl dark:bg-[#e85d86]/20"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-[#f7b2c7]/30 blur-3xl"
+            className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-[#f7b2c7]/30 blur-3xl dark:bg-[#e85d86]/15"
           />
 
           <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
@@ -374,7 +377,7 @@ export default function HorecaDashboardPage() {
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-3.5 self-start rounded-[20px] border border-white/90 bg-white/85 px-5 py-4 shadow-[0_10px_28px_rgba(15,23,42,0.06)] backdrop-blur-md lg:self-center">
+            <div className="flex shrink-0 items-center gap-3.5 self-start rounded-[20px] border border-white/90 bg-white/85 px-5 py-4 shadow-[0_10px_28px_rgba(15,23,42,0.06)] backdrop-blur-md lg:self-center dark:border-slate-700/80 dark:bg-[#131b2a]/90 dark:shadow-[0_12px_30px_rgba(0,0,0,0.35)]">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#fff3f6] text-primary">
                 <Sparkles className="h-5 w-5" aria-hidden="true" />
               </span>
