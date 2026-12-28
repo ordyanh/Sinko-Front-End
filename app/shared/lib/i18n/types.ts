@@ -281,6 +281,9 @@ export type TranslationResources = {
     activityType: string;
     otherActivityType: string;
     otherActivityTypePlaceholder: string;
+    accountingSoftware: string;
+    accountingSoftwareHint: string;
+    accountingSoftwareNone: string;
     categories: string;
     categoriesSelectPlaceholder: string;
     createHorecaAccount: string;
@@ -368,6 +371,16 @@ export type TranslationResources = {
     ofOrders: string;
     ordersTotal: string;
     quickOverviewSubtitle: string;
+    needsYourResponse: string;
+    newOrderSingular: string;
+    reviewNewOrder: string;
+    reviewNewOrders: string;
+    orderPipeline: string;
+    ordersCount: string;
+    newShort: string;
+    inProgressShort: string;
+    completedShort: string;
+    notificationsCount: string;
   };
   products: {
     title: string;
@@ -724,6 +737,12 @@ export type TranslationResources = {
     signInAsHorecaToOrder: string;
     saveCompanyPricesError: string;
     couldNotIdentifySupplier: string;
+    exportColumn: string;
+    exportToSoftware: string;
+    exportingToSoftware: string;
+    exportSuccessTitle: string;
+    exportSuccessDesc: string;
+    exportFailedTitle: string;
   };
   employees: {
     title: string;
@@ -808,6 +827,8 @@ export type TranslationResources = {
     availableToReceiveOrders: string;
     directSupplier: string;
     clientCompany: string;
+    searchCategories: string;
+    noCategoriesFound: string;
   };
   customers: {
     title: string;
@@ -1065,6 +1086,19 @@ export type TranslationResources = {
     errSameSupplier: string;
     rewardBannerText: string;
     homePlusPromotions: string;
+    bannerStyle: string;
+    bannerStyleDesc: string;
+    styleEditorial: string;
+    styleEditorialDesc: string;
+    styleSale: string;
+    styleSaleDesc: string;
+    styleCoupon: string;
+    styleCouponDesc: string;
+    styleFramed: string;
+    styleFramedDesc: string;
+    untilShort: string;
+    closePreview: string;
+    slideOf: string;
   };
   cart: {
     title: string;
@@ -1269,6 +1303,13 @@ export type TranslationResources = {
     langEnglish: string;
     sectionPreview: string;
     sectionPreviewDesc: string;
+    accountingSoftware: string;
+    accountingSoftwareSubtitle: string;
+    accountingSoftwareLabel: string;
+    accountingSoftwareUpdated: string;
+    accountingSoftwareUpdatedDesc: string;
+    accountingSoftwareClearedDesc: string;
+    accountingSoftwareUpdateFailed: string;
   };
   landing: {
     badge: string;

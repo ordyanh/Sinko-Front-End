@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import {
   horecaActivityOptions,
+  horecaSoftwareOptions,
   horecaRegistrationSchema,
   type HorecaRegistrationFormValues,
   type HorecaRegistrationValues,
@@ -59,6 +60,7 @@ export default function RegisterHorecaForm() {
       confirmPassword: "",
       activityType: "Hotel",
       otherActivityType: "",
+      softWareName: "",
     },
   });
 
@@ -126,6 +128,7 @@ export default function RegisterHorecaForm() {
     payload.set("confirmPassword", values.confirmPassword);
     payload.set("activityType", values.activityType);
     payload.set("otherActivityType", values.otherActivityType?.trim() ?? "");
+    payload.set("softWareName", values.softWareName?.trim() ?? "");
 
     fetcher.submit(payload, { method: "post", action: "/register-horeca" });
   };
@@ -347,6 +350,47 @@ export default function RegisterHorecaForm() {
                     />
                   </div>
                 ) : null}
+
+                <div className="sm:col-span-2">
+                  <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                    <label
+                      className="block text-sm font-semibold text-[#22252e] dark:text-slate-200"
+                      htmlFor="softWareName"
+                    >
+                      {t("auth.accountingSoftware")}
+                    </label>
+                    <span className="text-xs font-medium text-[#8a8f9e] dark:text-slate-400">
+                      {t("common.optional")}
+                    </span>
+                  </div>
+                  <p
+                    id="softWareName-hint"
+                    className="mb-2 text-xs leading-5 text-[#5e6270] dark:text-slate-400"
+                  >
+                    {t("auth.accountingSoftwareHint")}
+                  </p>
+                  <Controller
+                    control={control}
+                    name="softWareName"
+                    render={({ field }) => (
+                      <Select
+                        id="softWareName"
+                        aria-describedby="softWareName-hint"
+                        value={field.value ?? ""}
+                        onValueChange={(value) => field.onChange(String(value))}
+                        error={Boolean(errors.softWareName)}
+                      >
+                        <option value="">{t("auth.accountingSoftwareNone")}</option>
+                        {horecaSoftwareOptions.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                  <FieldError message={errors.softWareName?.message} />
+                </div>
 
                 <div>
                   <Input

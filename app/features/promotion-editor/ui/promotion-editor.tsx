@@ -25,12 +25,14 @@ import {
   getPromotionTone,
   PromotionBanner,
   type MarketplacePromotion,
+  type PromotionBannerStyle,
   type PromotionDisplay,
 } from "~/entities/promotion";
 import { DashboardHeaderActions, DashboardPageContent } from "~/shared/ui";
 import { useToast } from "~/shared/ui/toast";
 import {
   formatLocalizedCurrency,
+  formatLocalizedDate,
   getLocalizedActivityType,
   getLocalizedUnitName,
   useTranslation,
@@ -292,6 +294,7 @@ export default function PromotionEditor({
   const [newTargetOptionError, setNewTargetOptionError] = useState("");
   const [applyOnIndividualPricing, setApplyOnIndividualPricing] = useState(false);
   const [display, setDisplay] = useState<PromotionDisplay>("both");
+  const [bannerStyle, setBannerStyle] = useState<PromotionBannerStyle>("editorial");
   const [isBannerEnabled, setIsBannerEnabled] = useState(true);
   const [visualUrl, setVisualUrl] = useState("");
   const [visualError, setVisualError] = useState("");
@@ -379,6 +382,38 @@ export default function PromotionEditor({
         : t("promotions.setDiscount");
   // This object is derived at render time from the live form state. It has no
   // saved ID and is never passed to the IndexedDB-backed mock.
+  const bannerStyleOptions: Array<{
+    value: PromotionBannerStyle;
+    title: string;
+    description: string;
+    swatchClass: string;
+  }> = [
+    {
+      value: "editorial",
+      title: t("promotions.styleEditorial"),
+      description: t("promotions.styleEditorialDesc"),
+      swatchClass: "bg-gradient-to-r from-[#581b0a] to-[#a23a16]",
+    },
+    {
+      value: "sale",
+      title: t("promotions.styleSale"),
+      description: t("promotions.styleSaleDesc"),
+      swatchClass: "bg-gradient-to-r from-[#061430] via-[#1d4ed8] to-[#dff24c]",
+    },
+    {
+      value: "coupon",
+      title: t("promotions.styleCoupon"),
+      description: t("promotions.styleCouponDesc"),
+      swatchClass: "bg-gradient-to-b from-[#142e1f] via-[#142e1f] to-[#e95050]",
+    },
+    {
+      value: "frame",
+      title: t("promotions.styleFramed"),
+      description: t("promotions.styleFramedDesc"),
+      swatchClass: "border-[3px] border-[#e85d86] bg-[#161c2c]",
+    },
+  ];
+
   const previewPromotion: MarketplacePromotion = {
     id: "promotion-preview",
     supplierName: supplierName || t("promotions.yourCompany"),
@@ -393,6 +428,7 @@ export default function PromotionEditor({
     benefitLabel: previewBenefitLabel,
     conditions: t("promotions.previewOnlyNotice"),
     display,
+    bannerStyle,
     isBannerEnabled,
     visualUrl: visualUrl || undefined,
     fixedPrice: previewPromotionType === "FixedPrice" && Number.isFinite(previewFixedPrice)
@@ -503,6 +539,7 @@ export default function PromotionEditor({
       setApplyOnIndividualPricing(promotion.applyOnIndividualPricing);
       setIsBannerEnabled(promotion.isBannerEnabled);
       setDisplay(promotion.display);
+      setBannerStyle(promotion.bannerStyle ?? "editorial");
       setBannerImage(promotion.bannerImage);
       setVisualUrl(promotion.bannerImage?.dataUrl ?? "");
       setBrandColorFallback(promotion.brandColorFallback);
@@ -974,6 +1011,7 @@ export default function PromotionEditor({
       applyOnIndividualPricing,
       isBannerEnabled,
       display,
+      bannerStyle,
       bannerImage,
       brandColorFallback,
       createdAt: now,
@@ -1035,6 +1073,7 @@ export default function PromotionEditor({
           JSON.stringify(eligibleCustomerIds),
           isBannerEnabled,
           display,
+          bannerStyle,
           hasSelectedProducts,
           catalogProducts.length,
         ].join("|")}
@@ -1513,6 +1552,50 @@ export default function PromotionEditor({
 
                   <div className="border-t border-slate-100 pt-5">
                     <p className="text-sm font-semibold text-slate-900">
+                      {t("promotions.bannerStyle")}
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-slate-500">
+                      {t("promotions.bannerStyleDesc")}
+                    </p>
+                    <div className="mt-3 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+                      {bannerStyleOptions.map(({ value, title, description: desc, swatchClass }) => {
+                        const isSelected = bannerStyle === value;
+                        return (
+                          <button
+                            key={value}
+                            type="button"
+                            onClick={() => setBannerStyle(value)}
+                            aria-pressed={isSelected}
+                            className={`relative flex flex-col rounded-2xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                              isSelected
+                                ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                                : "border-slate-200 bg-white hover:border-primary/40 hover:bg-slate-50"
+                            }`}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`h-9 w-full rounded-xl shadow-2xs ${swatchClass}`}
+                            />
+                            <span className="mt-2.5 block text-xs font-bold text-slate-900">
+                              {title}
+                            </span>
+                            <span className="mt-0.5 block text-[11px] leading-4 text-slate-500">
+                              {desc}
+                            </span>
+                            {isSelected ? (
+                              <Check
+                                className="absolute right-2.5 top-2.5 h-3.5 w-3.5 rounded-full bg-white p-0.5 text-primary shadow-xs"
+                                aria-label={t("common.select")}
+                              />
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="border-t border-slate-100 pt-5">
+                    <p className="text-sm font-semibold text-slate-900">
                       {t("promotions.bannerVisual")}{" "}
                       <span className="font-normal text-slate-500">({t("common.optional")})</span>
                     </p>
@@ -1663,6 +1746,29 @@ export default function PromotionEditor({
                   </dt>
                   <dd className="mt-1.5 text-sm font-semibold text-slate-900">
                     {promotionTypeLabel}
+                  </dd>
+                </div>
+
+                <div className="py-4">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    {t("promotions.validity")}
+                  </dt>
+                  <dd className="mt-1.5 text-sm font-semibold text-slate-900 tabular-nums">
+                    {startDate
+                      ? formatLocalizedDate(startDate, language, {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })
+                      : "—"}{" "}
+                    –{" "}
+                    {hasEndDate && endDate
+                      ? formatLocalizedDate(endDate, language, {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })
+                      : t("promotions.noEndDate")}
                   </dd>
                 </div>
 
@@ -1834,16 +1940,25 @@ export default function PromotionEditor({
         onClose={() => setIsPreviewOpen(false)}
         size="lg"
       >
-        <div className="mx-auto max-w-sm">
+        <div className="mx-auto max-w-[460px] space-y-4">
           {!isBannerEnabled ? (
-            <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-5 text-amber-900">
+            <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-5 text-amber-900">
               {t("promotions.previewBannersOffNotice")}
             </p>
           ) : null}
           <PromotionBanner promotion={previewPromotion} />
-          <p className="mt-4 text-center text-xs leading-5 text-slate-500">
-            {t("promotions.previewFooterText")}
-          </p>
+          <div className="rounded-xl border border-[#fde68a] bg-[#fffbeb] px-4 py-2.5 text-xs font-medium text-[#b45309]">
+            {t("promotions.previewOnlyNotice")}
+          </div>
+          <div className="flex justify-end border-t border-slate-100 pt-3">
+            <button
+              type="button"
+              onClick={() => setIsPreviewOpen(false)}
+              className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#e6e8ee] bg-white px-5 py-2 text-[13px] font-semibold text-[#3f4451] transition hover:bg-[#f7f8fa]"
+            >
+              {t("promotions.closePreview")}
+            </button>
+          </div>
         </div>
       </Modal>
 

@@ -320,8 +320,14 @@ export default function HorecaDashboardPage() {
   function scrollOffers(direction: "prev" | "next") {
     const el = offersScrollerRef.current;
     if (!el) return;
-    const offset = direction === "next" ? 360 : -360;
-    el.scrollBy({ left: offset, behavior: "smooth" });
+    const offset = direction === "next" ? 432 : -432;
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({
+      left: offset,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
   }
 
   return (
@@ -410,7 +416,12 @@ export default function HorecaDashboardPage() {
 
       {/* Section 1: Suppliers' Offers */}
       {homePromotions.length > 0 ? (
-        <section className="space-y-4">
+        <section
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={t("dashboard.offersFromSuppliers")}
+          className="space-y-4"
+        >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b83259]">
@@ -452,14 +463,20 @@ export default function HorecaDashboardPage() {
 
           <div
             ref={offersScrollerRef}
-            className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2"
+            className="synko-carousel-track flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2"
           >
-            {homePromotions.map((promotion) => (
+            {homePromotions.map((promotion, idx) => (
               <div
                 key={promotion.id}
-                className="w-[310px] shrink-0 snap-start sm:w-[340px] lg:w-[360px]"
+                role="group"
+                aria-roledescription="slide"
+                aria-label={t("promotions.slideOf", {
+                  index: idx + 1,
+                  total: homePromotions.length,
+                })}
+                className="w-[320px] shrink-0 snap-start sm:w-[388px] lg:w-[416px]"
               >
-                <PromotionCard promotion={promotion} />
+                <PromotionCard promotion={promotion} index={idx} />
               </div>
             ))}
           </div>

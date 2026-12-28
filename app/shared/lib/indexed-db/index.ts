@@ -70,6 +70,8 @@ import {
   deleteEmployee as deleteBackendEmployee,
   getSupplierProfile as getBackendSupplierProfile,
   saveSupplierProfile as saveBackendSupplierProfile,
+  normalizeSoftWareName,
+  type SoftWareName,
   type BackendProductDto,
   type BackendOrderDto,
   type BackendPromotionDto,
@@ -91,6 +93,7 @@ import {
 export type {
   AccountRole,
   LoggedInUser,
+  PromotionBannerStyle,
   SeedUser,
   StoredEmployee,
   StoredSupplierCategory,
@@ -1356,6 +1359,10 @@ function mapBackendPromotionToStored(
         : (bp.discoveryLocation || bp.DiscoveryLocation) === "Promotions"
           ? "promotion-list"
           : "both",
+    bannerStyle:
+      ((bp as any).bannerStyle || (bp as any).BannerStyle) as
+        | StoredSupplierPromotion["bannerStyle"]
+        | undefined,
     bannerImage: bannerImgUrl
       ? {
           dataUrl: bannerImgUrl,
@@ -1414,6 +1421,7 @@ export async function getSupplierPromotions(
             targetOptionId: existing.targetOptionId ?? base.targetOptionId,
             giftChoices:
               existing.giftChoices?.length ? existing.giftChoices : base.giftChoices,
+            bannerStyle: base.bannerStyle ?? existing.bannerStyle,
             bannerImage: base.bannerImage ?? existing.bannerImage,
           };
         }
@@ -1689,14 +1697,40 @@ export async function saveSupplierPromotion(
 
 /** Returns promotions for the marketplace projection. */
 export async function getAllSupplierPromotions(): Promise<StoredSupplierPromotion[]> {
+  let localById = new Map<string, StoredSupplierPromotion>();
+  let localAll: StoredSupplierPromotion[] = [];
+  try {
+    const database = await openDatabase();
+    const transaction = database.transaction(SUPPLIER_PROMOTIONS_STORE, "readonly");
+    const store = transaction.objectStore(SUPPLIER_PROMOTIONS_STORE);
+    const all = (await requestResult(store.getAll())) as StoredSupplierPromotion[];
+    database.close();
+    if (Array.isArray(all) && all.length > 0) {
+      localAll = all;
+      localById = new Map(all.map((item) => [item.id, item]));
+    }
+  } catch {
+    // ignore
+  }
+
+  const mergeLocalVisuals = (promo: StoredSupplierPromotion): StoredSupplierPromotion => {
+    const local = localById.get(promo.id);
+    if (!local) return promo;
+    return {
+      ...promo,
+      bannerStyle: promo.bannerStyle ?? local.bannerStyle,
+      bannerImage: promo.bannerImage ?? local.bannerImage,
+    };
+  };
+
   try {
     const backendPromos = await getMarketplacePromotions();
     if (Array.isArray(backendPromos) && backendPromos.length > 0) {
-      return backendPromos.map((p) =>
-        mapBackendPromotionToStored(p, p.supplierId || "supplier"),
-      ).sort((first, second) =>
-        second.updatedAt.localeCompare(first.updatedAt),
-      );
+      return backendPromos
+        .map((p) => mergeLocalVisuals(mapBackendPromotionToStored(p, p.supplierId || "supplier")))
+        .sort((first, second) =>
+          second.updatedAt.localeCompare(first.updatedAt),
+        );
     }
   } catch (err) {
     console.warn("getMarketplacePromotions error, trying active promotions fallback:", err);
@@ -1705,30 +1739,17 @@ export async function getAllSupplierPromotions(): Promise<StoredSupplierPromotio
   try {
     const activePromos = await getActivePromotions();
     if (Array.isArray(activePromos) && activePromos.length > 0) {
-      return activePromos.map((p) =>
-        mapBackendPromotionToStored(p, p.supplierId || "supplier"),
-      ).sort((first, second) =>
-        second.updatedAt.localeCompare(first.updatedAt),
-      );
+      return activePromos
+        .map((p) => mergeLocalVisuals(mapBackendPromotionToStored(p, p.supplierId || "supplier")))
+        .sort((first, second) =>
+          second.updatedAt.localeCompare(first.updatedAt),
+        );
     }
   } catch {
     // fallback
   }
 
-  try {
-    const database = await openDatabase();
-    const transaction = database.transaction(SUPPLIER_PROMOTIONS_STORE, "readonly");
-    const store = transaction.objectStore(SUPPLIER_PROMOTIONS_STORE);
-    const all = (await requestResult(store.getAll())) as StoredSupplierPromotion[];
-    database.close();
-    if (Array.isArray(all) && all.length > 0) {
-      return all;
-    }
-  } catch {
-    // ignore
-  }
-
-  return [];
+  return localAll;
 }
 
 // -----------------------------------------------------------------------------
@@ -2690,6 +2711,10 @@ export async function signInWithSeedUser(
       authRes.assignedServiceAreas ??
       authRes.AssignedServiceAreas ??
       [];
+    const softWareName =
+      role === "horeca"
+        ? normalizeSoftWareName(authRes.softWareName ?? authRes.SoftWareName)
+        : null;
 
     const authenticatedUser: SeedUser = {
       id: userId,
@@ -2704,6 +2729,7 @@ export async function signInWithSeedUser(
       permissions,
       accessibleModules,
       assignedServiceAreas,
+      softWareName,
     };
 
     users.put(authenticatedUser);
@@ -2786,6 +2812,34 @@ export async function getLoggedInUser(): Promise<LoggedInUser | null> {
   }
 
   return safeUser;
+}
+
+export async function updateCurrentUserSoftWareName(
+  softWareName: SoftWareName | null,
+): Promise<void> {
+  if (!isBrowser()) return;
+  try {
+    const database = await openDatabase();
+    const tx = database.transaction([SESSION_STORE, USERS_STORE], "readwrite");
+    const activeSession = (await requestResult(
+      tx.objectStore(SESSION_STORE).get(ACTIVE_USER_KEY),
+    )) as SessionRecord | undefined;
+    if (activeSession?.userId) {
+      const existing = (await requestResult(
+        tx.objectStore(USERS_STORE).get(activeSession.userId),
+      )) as SeedUser | undefined;
+      if (existing) {
+        tx.objectStore(USERS_STORE).put({
+          ...existing,
+          softWareName,
+        });
+      }
+    }
+    await transactionComplete(tx);
+    database.close();
+  } catch {
+    // ignore IndexedDB cache update failures
+  }
 }
 
 export async function getHorecaUsers(): Promise<LoggedInUser[]> {

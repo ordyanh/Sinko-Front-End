@@ -274,14 +274,32 @@
 }
 
 @utility btn-danger {
-  background-color: #ffffff;
-  border: 1px solid #fecdd3;
-  color: #b42318;
+  background-color: #b42318;
+  border: 1px solid transparent;
+  color: #ffffff;
+  box-shadow: 0 2px 6px 0 rgba(180, 35, 24, 0.18);
 
   &:hover:not(:disabled) {
-    background-color: #fef3f2;
-    border-color: #fda4af;
+    background-color: #912018;
+    transform: translateY(-0.5px);
   }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+}
+
+.dark .btn-danger,
+[data-theme="dark"] .btn-danger {
+  background-color: #dc2626;
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px 0 rgba(220, 38, 38, 0.28);
+}
+
+.dark .btn-danger:hover:not(:disabled),
+[data-theme="dark"] .btn-danger:hover:not(:disabled) {
+  background-color: #b91c1c;
 }
 
 @utility btn-ghost {
@@ -422,8 +440,20 @@ h2 {
 }
 
 .dark .text-\[\#b45309\],
-[data-theme="dark"] .text-\[\#b45309\] {
+[data-theme="dark"] .text-\[\#b45309\],
+.dark .text-\[\#92400e\],
+[data-theme="dark"] .text-\[\#92400e\] {
   color: #fcd34d !important;
+}
+
+.dark .border-\[\#fde68a\],
+[data-theme="dark"] .border-\[\#fde68a\] {
+  border-color: rgba(245, 158, 11, 0.34) !important;
+}
+
+.dark .border-\[\#bbf7d0\],
+[data-theme="dark"] .border-\[\#bbf7d0\] {
+  border-color: rgba(34, 197, 94, 0.32) !important;
 }
 
 .dark .text-\[\#6d28d9\],
@@ -456,7 +486,8 @@ h2 {
   .synko-pill,
   .btn-primary,
   .btn-secondary,
-  .btn-navy {
+  .btn-navy,
+  .btn-danger {
     border: 1px solid ButtonBorder;
   }
 }
@@ -1266,4 +1297,42 @@ h2 {
 .dark .leaflet-control-attribution a,
 [data-theme="dark"] .leaflet-control-attribution a {
   color: #38bdf8 !important;
+}
+
+/* ==========================================================================
+   SYNKO Campaign Promotion Banners & Accessible Carousels
+   ========================================================================== */
+
+.synko-banner-serif {
+  font-family: "Playfair Display", "Noto Sans Armenian", Georgia, "Times New Roman", serif;
+}
+
+.synko-banner-condensed {
+  font-family: "Oswald", "Inter", "Noto Sans Armenian", ui-sans-serif, system-ui, sans-serif;
+}
+
+.synko-carousel-track {
+  overscroll-behavior-x: contain;
+  touch-action: manipulation;
+  scrollbar-width: none;
+}
+
+.synko-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .synko-carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+.synko-contrast-ink {
+  color: #ffffff;
+}
+
+@supports (color: contrast-color(red)) {
+  .synko-contrast-ink {
+    color: contrast-color(var(--synko-surface-bg, #22252e));
+  }
 }

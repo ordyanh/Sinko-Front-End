@@ -4,7 +4,11 @@ import {
   CheckCheck,
   CircleCheck,
   ClipboardList,
+  Download,
+  FileSpreadsheet,
   Gift,
+  Info,
+  LoaderCircle,
   Mail,
   MapPin,
   Package,
@@ -24,6 +28,8 @@ import {
   cancelOrder as backendCancelOrder,
   approveOrder as backendApproveOrder,
   repeatOrder as backendRepeatOrder,
+  exportOrderForSoftware,
+  triggerBrowserFileDownload,
 } from "~/shared/api/orders";
 import { broadcastOrderNotification } from "~/shared/lib/use-notification-center";
 import { getCurrentUserEmployeeRole } from "~/shared/lib/auth-token";
@@ -56,19 +62,20 @@ import {
   getOrderForHoreca,
   saveOrder,
   getDeliveryAddressesForCurrentHoreca,
+  updateCurrentUserSoftWareName,
   type StoredOrder,
 } from "~/shared/lib/indexed-db";
-import { getMarketplaceSupplierById, getMarketplaceSuppliers, isGuid } from "~/shared/api";
+import {
+  getCompanyInfo,
+  getMarketplaceSupplierById,
+  getMarketplaceSuppliers,
+  isGuid,
+  normalizeSoftWareName,
+  type SoftWareName,
+} from "~/shared/api";
 import { DashboardPageContent, DashboardPageHeader } from "~/shared/ui";
 import { Input } from "~/shared/ui/form";
 import { useToast } from "~/shared/ui/toast";
-
-const fulfilmentBarColors = [
-  "bg-[#7c3aed]",
-  "bg-[#e85d86]",
-  "bg-[#0891b2]",
-  "bg-[#15803d]",
-];
 
 function SectionLabel({ children }: { children: string }) {
   return (
@@ -117,26 +124,29 @@ function StatusBanner({
 
   if (isOfferEditable(order.status)) {
     return (
-      <div className="mt-6 rounded-[20px] border border-[#fbd0dd] bg-[#fff3f6] px-5 py-4">
-        <p className="font-bold text-[#22252e]">
-          {isEditing
-            ? t("orders.sendingChangesBack")
-            : t("orders.offerReceived", {
-                date: order.offerReceivedAt
-                  ? formatOrderDateTime(order.offerReceivedAt, language)
-                  : "",
-              })}
-        </p>
-        <p className="mt-1 text-sm text-[#5e6270]">
-          {isEditing
-            ? t("orders.adjustQuantitiesSubtitle")
-            : t("orders.acceptToMoveOrderSubtitle")}
-        </p>
-        {supplierNote && !isEditing ? (
-          <p className="mt-3 border-l-2 border-primary/40 pl-3 text-sm italic text-[#3f4451]">
-            “{supplierNote}” — {order.supplierContactName}
+      <div className="mt-6 flex items-start gap-3 rounded-[20px] border border-[#fde68a] bg-[#fffbeb] px-5 py-4 text-[#92400e]">
+        <Info className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#b45309]" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="font-semibold text-[#92400e]">
+            {isEditing
+              ? t("orders.sendingChangesBack")
+              : t("orders.offerReceived", {
+                  date: order.offerReceivedAt
+                    ? formatOrderDateTime(order.offerReceivedAt, language)
+                    : "",
+                })}
           </p>
-        ) : null}
+          <p className="mt-1 text-sm text-[#b45309]/90">
+            {isEditing
+              ? t("orders.adjustQuantitiesSubtitle")
+              : t("orders.acceptToMoveOrderSubtitle")}
+          </p>
+          {supplierNote && !isEditing ? (
+            <p className="mt-3 border-l-2 border-[#f59e0b]/60 pl-3 text-sm italic text-[#78350f]">
+              “{supplierNote}” — {order.supplierContactName}
+            </p>
+          ) : null}
+        </div>
       </div>
     );
   }
@@ -162,25 +172,57 @@ function StatusBanner({
   );
 }
 
-function FulfilmentProgress({ status, t }: { status: HorecaOrderStatus; t: TranslateFn }) {
+function FulfilmentProgress({
+  status,
+  deliveryDate,
+  supplierName,
+  t,
+  language,
+}: {
+  status: HorecaOrderStatus;
+  deliveryDate: string;
+  supplierName: string;
+  t: TranslateFn;
+  language: Language;
+}) {
+  if (status === "Cancelled") return null;
+
   const currentStep = fulfilmentSteps.indexOf(
     status as (typeof fulfilmentSteps)[number],
   );
+  const formattedDeliveryDate = formatOrderDate(deliveryDate, language);
 
-  if (currentStep < 0) return null;
+  const subtitle =
+    status === "Waiting for restaurant confirmation"
+      ? t("orders.acceptToMoveOrderSubtitle")
+      : status === "New"
+        ? t("orders.orderNewNotice", { supplier: supplierName })
+        : status === "Rejected"
+          ? t("orders.orderRejectedNotice", { supplier: supplierName })
+          : status === "Delivered"
+            ? t("orders.orderDeliveredNotice", { date: formattedDeliveryDate })
+            : status === "Shipped"
+              ? t("orders.orderShippedNotice", { date: formattedDeliveryDate })
+              : status === "Preparing"
+                ? t("orders.orderPreparingNotice", {
+                    supplier: supplierName,
+                    date: formattedDeliveryDate,
+                  })
+                : t("orders.orderConfirmedNotice", { supplier: supplierName });
 
   return (
     <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
       <SectionLabel>{t("orders.deliveryProgress")}</SectionLabel>
+      <p className="mt-1.5 text-sm text-[#5e6270]">{subtitle}</p>
       <ol className="mt-5 grid grid-cols-4 gap-2" aria-label={t("orders.deliveryProgress")}>
         {fulfilmentSteps.map((step, index) => {
-          const isComplete = index <= currentStep;
+          const isComplete = currentStep >= 0 && index <= currentStep;
 
           return (
             <li key={step} className="min-w-0">
               <div
                 className={`h-1.5 rounded-full transition-colors ${
-                  isComplete ? fulfilmentBarColors[index] ?? "bg-primary" : "bg-[#e6e8ee]"
+                  isComplete ? "bg-primary" : "bg-[#e6e8ee]"
                 }`}
               />
               <p
@@ -207,6 +249,8 @@ export default function HorecaOrderDetailsPage() {
   const isPurchasingEmployee = employeeRole === "PurchasingEmployee";
   const [order, setOrder] = useState<StoredOrder | null>(null);
   const [isActionLoading, setIsActionLoading] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [softWareName, setSoftWareName] = useState<SoftWareName | null>(null);
   const [isLoadingOrder, setIsLoadingOrder] = useState(true);
 
   const [status, setStatus] = useState<HorecaOrderStatus>("New");
@@ -220,7 +264,26 @@ export default function HorecaOrderDetailsPage() {
     void (async () => {
       const user = await getLoggedInUser();
       if (!user || user.role !== "horeca" || !orderId) return;
-      let storedOrder = await getOrderForHoreca(user.id, orderId);
+      const initialSw = normalizeSoftWareName(user.softWareName);
+      if (isCurrent && initialSw) {
+        setSoftWareName(initialSw);
+      }
+
+      const [storedOrderResult, companyInfoResult] = await Promise.allSettled([
+        getOrderForHoreca(user.id, orderId),
+        getCompanyInfo(),
+      ]);
+
+      if (isCurrent && companyInfoResult.status === "fulfilled" && companyInfoResult.value) {
+        const syncedSw = normalizeSoftWareName(
+          companyInfoResult.value.softWareName ?? companyInfoResult.value.SoftWareName,
+        );
+        setSoftWareName(syncedSw);
+        void updateCurrentUserSoftWareName(syncedSw);
+      }
+
+      let storedOrder =
+        storedOrderResult.status === "fulfilled" ? storedOrderResult.value : null;
       if (!isCurrent || !storedOrder) return;
 
       const missingSupplierContacts =
@@ -588,6 +651,31 @@ export default function HorecaOrderDetailsPage() {
     }
   }
 
+  async function handleExportOrder() {
+    if (!softWareName || status !== "Delivered") return;
+    setIsExporting(true);
+    try {
+      const { blob, fileName } = await exportOrderForSoftware(activeOrder.id, {
+        softWareName,
+        lang: language,
+      });
+      triggerBrowserFileDownload(blob, fileName);
+      showToast({
+        title: t("orders.exportSuccessTitle", { software: softWareName }),
+        description: t("orders.exportSuccessDesc", { fileName }),
+        variant: "success",
+      });
+    } catch (error) {
+      showToast({
+        title: t("orders.exportFailedTitle"),
+        description: error instanceof Error ? error.message : t("common.tryAgain"),
+        variant: "error",
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  }
+
   return (
     <DashboardPageContent className="pb-12">
       <DashboardPageHeader className="mb-4">
@@ -665,10 +753,31 @@ export default function HorecaOrderDetailsPage() {
                 disabled={isActionLoading || isPurchasingEmployee}
                 title={isPurchasingEmployee ? t("orders.purchasingCannotCancel") : undefined}
                 onClick={handleCancelOrder}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#fecaca] bg-white px-4 py-2.5 text-center text-[13px] font-semibold text-[#dc2626] transition hover:bg-[#fef2f2] disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-danger inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-center text-[13px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{t("orders.cancelOrder")}</span>
+              </button>
+            ) : null}
+
+            {status === "Delivered" && softWareName && !isEditing ? (
+              <button
+                type="button"
+                disabled={isActionLoading || isExporting}
+                onClick={() => void handleExportOrder()}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#bbf7d0] bg-[#ecfdf3] px-5 py-2.5 text-center text-[13px] font-semibold text-[#15803d] shadow-[0_6px_16px_rgba(21,128,61,0.12)] transition hover:bg-[#dcfce7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isExporting ? (
+                  <LoaderCircle className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+                ) : (
+                  <FileSpreadsheet className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {isExporting
+                    ? t("orders.exportingToSoftware", { software: softWareName })
+                    : t("orders.exportToSoftware", { software: softWareName })}
+                </span>
+                {!isExporting ? <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : null}
               </button>
             ) : null}
 
@@ -677,7 +786,11 @@ export default function HorecaOrderDetailsPage() {
                 type="button"
                 disabled={isActionLoading}
                 onClick={handleRepeatOrder}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 py-2.5 text-center text-[13px] font-semibold text-[#22252e] transition hover:bg-[#f7f8fa] disabled:opacity-50"
+                className={
+                  status === "Delivered" || status === "Cancelled"
+                    ? "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(232,93,134,0.28)] transition hover:brightness-95 disabled:opacity-50"
+                    : "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 py-2.5 text-center text-[13px] font-semibold text-[#22252e] transition hover:bg-[#f7f8fa] disabled:opacity-50"
+                }
               >
                 <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{t("orders.repeatOrder")}</span>
@@ -933,7 +1046,13 @@ export default function HorecaOrderDetailsPage() {
             </section>
           ) : null}
 
-          <FulfilmentProgress status={status} t={t} />
+          <FulfilmentProgress
+            status={status}
+            deliveryDate={order.deliveryDate}
+            supplierName={order.supplierName}
+            t={t}
+            language={language}
+          />
         </div>
 
         <aside className="space-y-6">

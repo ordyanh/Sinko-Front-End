@@ -5,9 +5,26 @@ import {
   type BaseEmployee,
   type BaseEmployeeRole,
 } from "~/entities/employee";
-import type { RegisterRequest, UserRole } from "~/shared/api";
+import {
+  HORECA_SOFTWARE_VALUES,
+  normalizeSoftWareName,
+  type RegisterRequest,
+  type SoftWareName,
+  type UserRole,
+} from "~/shared/api";
 
 export const horecaRole: UserRole = "Client";
+
+export const horecaSoftwareValues = HORECA_SOFTWARE_VALUES;
+export type HorecaSoftWareName = SoftWareName;
+
+export const horecaSoftwareOptions: Array<{
+  value: SoftWareName;
+  label: string;
+}> = [
+  { value: "Triosoft", label: "Triosoft" },
+  { value: "SmartRest", label: "SmartRest" },
+];
 
 export const horecaActivityTypeValues = [
   "Hotel",
@@ -48,6 +65,10 @@ export const horecaRegistrationSchema = z
       .string()
       .optional()
       .transform((value) => value?.trim() ?? ""),
+    softWareName: z
+      .union([z.enum(horecaSoftwareValues), z.literal("")])
+      .optional()
+      .transform((value) => normalizeSoftWareName(value) ?? ""),
     password: z.string().min(8, "Password must be at least 8 characters."),
     confirmPassword: z.string().min(1, "Confirm your password."),
   })
@@ -107,5 +128,6 @@ export function toHorecaRegisterRequest(
     role: horecaRole,
     typeOfActivity:
       activityType === "Other" ? (customActivity ?? "") : activityType,
+    softWareName: normalizeSoftWareName(values.softWareName),
   };
 }

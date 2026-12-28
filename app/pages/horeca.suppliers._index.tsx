@@ -1,5 +1,15 @@
-import { ArrowRight, BadgeCheck, Filter, MapPin, Package, Search, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  CheckCircle2,
+  ChevronDown,
+  Filter,
+  MapPin,
+  Package,
+  Search,
+  X,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useOutletContext } from "react-router";
 import type { MarketplaceProduct } from "~/entities/product";
 import { getMarketplaceSuppliers } from "~/shared/api";
@@ -171,8 +181,37 @@ export default function HorecaSuppliersPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
+  const [categorySearch, setCategorySearch] = useState("");
+  const categoryDropdownRef = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(9);
+
+  useEffect(() => {
+    if (!isCategoryMenuOpen) return;
+
+    function handlePointerDown(event: MouseEvent) {
+      if (
+        categoryDropdownRef.current &&
+        !categoryDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsCategoryMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsCategoryMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isCategoryMenuOpen]);
 
   useEffect(() => {
     let isCurrent = true;
@@ -211,15 +250,36 @@ export default function HorecaSuppliersPage() {
     };
   }, [t]);
 
-  const allCategories = useMemo(() => {
-    const set = new Set<string>();
+  const categoryEntries = useMemo(() => {
+    const counts = new Map<string, number>();
     for (const s of suppliers) {
+      const seenForSupplier = new Set<string>();
       for (const cat of s.categories) {
-        if (cat) set.add(cat);
+        if (cat && !seenForSupplier.has(cat)) {
+          seenForSupplier.add(cat);
+          counts.set(cat, (counts.get(cat) ?? 0) + 1);
+        }
       }
     }
-    return ["All", ...Array.from(set).sort()];
+    const sorted = Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    return [{ name: "All", count: suppliers.length }, ...sorted];
   }, [suppliers]);
+
+  const filteredCategoryEntries = useMemo(() => {
+    const q = categorySearch.trim().toLowerCase();
+    if (!q) return categoryEntries;
+    return categoryEntries.filter((entry) => {
+      const label =
+        entry.name === "All"
+          ? t("products.allCategories")
+          : getLocalizedCategoryName(entry.name, t);
+      return (
+        entry.name.toLowerCase().includes(q) || label.toLowerCase().includes(q)
+      );
+    });
+  }, [categoryEntries, categorySearch, t]);
 
   const filteredSuppliers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -315,30 +375,124 @@ export default function HorecaSuppliersPage() {
         </div>
       </section>
 
-      {/* Category Filter Pill Row */}
-      {!isLoading && allCategories.length > 1 ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5e6270]">
-            <Filter className="h-3.5 w-3.5 text-[#b83259]" aria-hidden="true" />
-            {t("products.category")}:
+      {/* Searchable Category Dropdown (Figma HoReCa · Suppliers · Category dropdown) */}
+      {!isLoading && categoryEntries.length > 1 ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-xs font-semibold text-[#5e6270]">
+            {t("products.category")}
           </span>
-          {allCategories.map((category) => {
-            const isSelected = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => setSelectedCategory(category)}
-                className={`inline-flex min-h-8 items-center justify-center rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-                  isSelected
-                    ? "border-primary bg-primary text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.22)]"
-                    : "border-[#e6e8ee] bg-white text-[#3f4451] hover:border-[#fbd0dd] hover:bg-[#fff3f6]"
+          <div ref={categoryDropdownRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setIsCategoryMenuOpen((open) => !open)}
+              aria-expanded={isCategoryMenuOpen}
+              aria-haspopup="listbox"
+              className={`inline-flex min-h-10 items-center gap-2 rounded-full border bg-white px-4 py-2 text-xs font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition ${
+                isCategoryMenuOpen || selectedCategory !== "All"
+                  ? "border-primary ring-2 ring-primary/15"
+                  : "border-[#e6e8ee] hover:border-[#fbd0dd]"
+              }`}
+            >
+              <Filter className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+              <span>
+                {selectedCategory === "All"
+                  ? t("products.allCategories")
+                  : getLocalizedCategoryName(selectedCategory, t)}
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 shrink-0 text-[#5e6270] transition-transform duration-200 ${
+                  isCategoryMenuOpen ? "rotate-180 text-primary" : ""
                 }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {isCategoryMenuOpen ? (
+              <div
+                role="listbox"
+                aria-label={t("products.category")}
+                className="absolute left-0 top-[calc(100%+8px)] z-30 w-[290px] max-w-[calc(100vw-2rem)] rounded-[20px] border border-[#e6e8ee] bg-white p-2.5 shadow-[0_16px_40px_rgba(15,23,42,0.14)] dark:border-slate-700 dark:bg-[#131b2a]"
               >
-                {category === "All" ? t("common.all") : getLocalizedCategoryName(category, t)}
-              </button>
-            );
-          })}
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8a8f9e]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={categorySearch}
+                    onChange={(event) => setCategorySearch(event.target.value)}
+                    placeholder={t("suppliers.searchCategories")}
+                    autoFocus
+                    className="h-9 w-full rounded-full border border-primary/50 bg-white pl-9 pr-3 text-xs text-[#22252e] placeholder:text-[#8a8f9e] focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
+                  />
+                </div>
+
+                <ul className="mt-2 max-h-64 space-y-0.5 overflow-y-auto pr-0.5">
+                  {filteredCategoryEntries.length > 0 ? (
+                    filteredCategoryEntries.map((entry) => {
+                      const isSelected = selectedCategory === entry.name;
+                      const label =
+                        entry.name === "All"
+                          ? t("products.allCategories")
+                          : getLocalizedCategoryName(entry.name, t);
+                      return (
+                        <li key={entry.name}>
+                          <button
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
+                            onClick={() => {
+                              setSelectedCategory(entry.name);
+                              setIsCategoryMenuOpen(false);
+                              setCategorySearch("");
+                            }}
+                            className={`flex w-full items-center justify-between gap-2 rounded-[12px] px-3 py-2 text-left text-xs transition ${
+                              isSelected
+                                ? "bg-[#fff3f6] font-semibold text-[#b83259]"
+                                : "font-medium text-[#3f4451] hover:bg-[#f7f8fa]"
+                            }`}
+                          >
+                            <span className="min-w-0 truncate">{label}</span>
+                            <span className="inline-flex shrink-0 items-center gap-2">
+                              <span
+                                className={`tabular-nums ${
+                                  isSelected ? "font-bold text-[#b83259]" : "text-[#8a8f9e]"
+                                }`}
+                              >
+                                {entry.count}
+                              </span>
+                              {isSelected ? (
+                                <CheckCircle2
+                                  className="h-3.5 w-3.5 shrink-0 text-primary"
+                                  aria-hidden="true"
+                                />
+                              ) : null}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })
+                  ) : (
+                    <li className="px-3 py-4 text-center text-xs text-[#8a8f9e]">
+                      {t("suppliers.noCategoriesFound")}
+                    </li>
+                  )}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+
+          {selectedCategory !== "All" ? (
+            <button
+              type="button"
+              onClick={() => setSelectedCategory("All")}
+              className="inline-flex items-center gap-1 rounded-full border border-[#fbd0dd] bg-[#fff3f6] px-3 py-1.5 text-xs font-semibold text-[#b83259] transition hover:bg-[#fde4eb]"
+            >
+              <span>{getLocalizedCategoryName(selectedCategory, t)}</span>
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
       ) : null}
 

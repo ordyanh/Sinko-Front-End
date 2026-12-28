@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Building2, CheckCircle2, Lock, MapPin, PencilLine, Plus, RefreshCw } from "lucide-react";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { AlertCircle, Building2, CheckCircle2, FileSpreadsheet, Lock, MapPin, PencilLine, Plus, RefreshCw } from "lucide-react";
+import { Controller, useForm, type SubmitHandler } from "react-hook-form";
 import { z } from "zod";
+import { horecaSoftwareOptions } from "~/entities/horeca";
 import Button from "~/shared/ui/button";
-import { FieldError, Input } from "~/shared/ui/form";
+import { FieldError, Input, Select } from "~/shared/ui/form";
 import Modal from "~/shared/ui/modal";
 import { useToast } from "~/shared/ui/toast";
 import { DashboardPageContent, ArmeniaMapPicker, AddressAutocomplete, SettingsTabs } from "~/shared/ui";
@@ -13,15 +14,20 @@ import {
   getDeliveryAddressesForCurrentHoreca,
   saveDeliveryAddressForCurrentHoreca,
   syncDeliveryAddressesForCurrentHoreca,
+  updateCurrentUserSoftWareName,
   type StoredDeliveryAddress,
 } from "~/shared/lib/indexed-db";
 import {
   getCompanyInfo,
   updateCompany,
+  updateCompanySoftware,
   requestEmailChange,
   requestHvhhChange,
   addDeliveryPoint,
+  HORECA_SOFTWARE_VALUES,
+  normalizeSoftWareName,
   type CompanyInfoDto,
+  type SoftWareName,
   type UpdateCompanyRequest,
 } from "~/shared/api";
 import { useTranslation } from "~/shared/lib/i18n";
@@ -39,6 +45,7 @@ const companyInfoSchema = z.object({
     .trim()
     .min(1, "Email address is required.")
     .email("Enter a valid email address."),
+  softWareName: z.union([z.enum(HORECA_SOFTWARE_VALUES), z.literal("")]).optional(),
 });
 
 type CompanyInfoState = z.infer<typeof companyInfoSchema>;
@@ -51,6 +58,7 @@ const initialCompanyInfo: CompanyInfoState = {
   serviceAreas: "Kentron, Arabkir, Ajapnyak",
   taxId: "00876543",
   email: "hello@cascadebistro.am",
+  softWareName: "",
 };
 
 const deliveryAddressFormSchema = z.object({
@@ -91,6 +99,8 @@ export default function HorecaCompanyInformationPage() {
   const [isDeliveryAddressModalOpen, setIsDeliveryAddressModalOpen] = useState(false);
   const [editingDeliveryAddress, setEditingDeliveryAddress] = useState<StoredDeliveryAddress>();
   const [changingAddressId, setChangingAddressId] = useState<string>();
+  const [selectedSoftware, setSelectedSoftware] = useState<SoftWareName | "">("");
+  const [isSavingSoftware, setIsSavingSoftware] = useState(false);
 
   const employeeRole = getCurrentUserEmployeeRole();
   const isPurchasingEmployee = employeeRole === "PurchasingEmployee";
@@ -101,6 +111,7 @@ export default function HorecaCompanyInformationPage() {
   });
   const {
     register,
+    control,
     reset,
     formState: { errors, isSubmitting },
   } = form;
@@ -136,6 +147,10 @@ export default function HorecaCompanyInformationPage() {
             ? info.customServiceAreas.join(", ")
             : info.serviceAreas?.map((s) => s.name).join(", ")) || initialCompanyInfo.serviceAreas;
 
+        const normalizedSoftware = normalizeSoftWareName(
+          info.softWareName ?? info.SoftWareName,
+        );
+
         const merged: CompanyInfoState = {
           companyName: info.companyName || initialCompanyInfo.companyName,
           phoneNumber: info.phoneNumber || initialCompanyInfo.phoneNumber,
@@ -144,10 +159,13 @@ export default function HorecaCompanyInformationPage() {
           serviceAreas: serviceAreasString,
           taxId: info.taxCode || info.hvhh || initialCompanyInfo.taxId,
           email: info.email || initialCompanyInfo.email,
+          softWareName: normalizedSoftware ?? "",
         };
 
         setCompanyInfo(merged);
+        setSelectedSoftware(normalizedSoftware ?? "");
         resetRef.current(merged);
+        void updateCurrentUserSoftWareName(normalizedSoftware);
 
         if (info.deliveryAddresses && Array.isArray(info.deliveryAddresses)) {
           const mapped: StoredDeliveryAddress[] = info.deliveryAddresses.map((da) => ({
@@ -236,15 +254,21 @@ export default function HorecaCompanyInformationPage() {
         ? values.serviceAreas.split(",").map((s) => s.trim()).filter(Boolean)
         : [];
 
+      const normalizedSoftware = normalizeSoftWareName(values.softWareName);
+
       const updatePayload: UpdateCompanyRequest = {
         companyName: values.companyName,
         phoneNumber: values.phoneNumber,
         address: values.companyAddress,
         description: values.productCategories,
         customServiceAreas: customAreas,
+        softWareName: normalizedSoftware,
+        clearSoftWareName: !normalizedSoftware,
       };
 
       const result = await updateCompany(updatePayload);
+      setSelectedSoftware(normalizedSoftware ?? "");
+      void updateCurrentUserSoftWareName(normalizedSoftware);
 
       if (values.taxId && values.taxId !== companyInfo.taxId) {
         try {
@@ -315,6 +339,43 @@ export default function HorecaCompanyInformationPage() {
       });
     }
   };
+
+  async function handleSaveSoftware() {
+    if (isPurchasingEmployee) {
+      showToast({
+        title: t("settings.accessRestricted"),
+        description: t("settings.purchasingCannotModify"),
+        variant: "error",
+      });
+      return;
+    }
+
+    setIsSavingSoftware(true);
+    try {
+      const normalized = normalizeSoftWareName(selectedSoftware);
+      await updateCompanySoftware(normalized);
+      const nextSoftwareValue = normalized ?? "";
+      setCompanyInfo((current) => ({ ...current, softWareName: nextSoftwareValue }));
+      reset({ ...companyInfo, softWareName: nextSoftwareValue });
+      await updateCurrentUserSoftWareName(normalized);
+      showToast({
+        title: t("settings.accountingSoftwareUpdated"),
+        description: normalized
+          ? t("settings.accountingSoftwareUpdatedDesc", { software: normalized })
+          : t("settings.accountingSoftwareClearedDesc"),
+        variant: "success",
+      });
+    } catch (error) {
+      showToast({
+        title: t("settings.accountingSoftwareUpdateFailed"),
+        description:
+          error instanceof Error ? error.message : t("settings.tryAgainMoment"),
+        variant: "error",
+      });
+    } finally {
+      setIsSavingSoftware(false);
+    }
+  }
 
   function openDeliveryAddressModal(address?: StoredDeliveryAddress) {
     setEditingDeliveryAddress(address);
@@ -520,8 +581,72 @@ export default function HorecaCompanyInformationPage() {
               <CompanyInfoDetail label={t("auth.email")} value={companyInfo.email} />
               <CompanyInfoDetail label={t("auth.categories")} value={companyInfo.productCategories} />
               <CompanyInfoDetail label={t("auth.activityType")} value={companyInfo.serviceAreas} />
+              <CompanyInfoDetail
+                label={t("settings.accountingSoftware")}
+                value={companyInfo.softWareName || t("common.notProvided")}
+              />
             </dl>
           )}
+        </section>
+
+        <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-3.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#fff3f6] text-primary">
+                <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-[17px] font-bold tracking-tight text-[#22252e]">
+                  {t("settings.accountingSoftware")}
+                </h2>
+                <p
+                  id="company-software-desc"
+                  className="mt-0.5 max-w-2xl text-xs leading-5 text-[#5e6270]"
+                >
+                  {t("settings.accountingSoftwareSubtitle")}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="w-full sm:max-w-sm">
+              <label
+                htmlFor="companySoftwareSelect"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-[#5e6270]"
+              >
+                {t("settings.accountingSoftwareLabel")}
+              </label>
+              <Select
+                id="companySoftwareSelect"
+                aria-describedby="company-software-desc"
+                value={selectedSoftware}
+                disabled={isPurchasingEmployee || isLoadingCompany || isSavingSoftware}
+                onValueChange={(value) => {
+                  const normalized = normalizeSoftWareName(String(value));
+                  setSelectedSoftware(normalized ?? "");
+                }}
+              >
+                <option value="">{t("auth.accountingSoftwareNone")}</option>
+                {horecaSoftwareOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <Button
+              type="button"
+              size="md"
+              className="sm:w-auto"
+              onClick={() => void handleSaveSoftware()}
+              disabled={isPurchasingEmployee || isLoadingCompany}
+              loading={isSavingSoftware}
+              title={isPurchasingEmployee ? t("settings.editRestricted") : undefined}
+            >
+              {t("common.save")}
+            </Button>
+          </div>
         </section>
 
         <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-7">
@@ -704,6 +829,37 @@ export default function HorecaCompanyInformationPage() {
               errorMessage={errors.serviceAreas?.message}
               {...register("serviceAreas")}
             />
+            <div className="sm:col-span-2">
+              <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                <label
+                  htmlFor="editCompanySoftware"
+                  className="block text-sm font-semibold text-[#22252e]"
+                >
+                  {t("settings.accountingSoftware")}
+                </label>
+                <span className="text-xs font-medium text-[#8a8f9e]">
+                  {t("common.optional")}
+                </span>
+              </div>
+              <Controller
+                control={control}
+                name="softWareName"
+                render={({ field }) => (
+                  <Select
+                    id="editCompanySoftware"
+                    value={field.value ?? ""}
+                    onValueChange={(value) => field.onChange(String(value))}
+                  >
+                    <option value="">{t("auth.accountingSoftwareNone")}</option>
+                    {horecaSoftwareOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              />
+            </div>
           </div>
 
           <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#eef0f5] pt-5">

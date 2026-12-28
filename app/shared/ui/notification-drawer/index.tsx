@@ -61,11 +61,11 @@ export default function NotificationDrawer({
         <DialogPanel className="flex h-full w-full max-w-[440px] flex-col bg-white shadow-[0_24px_60px_rgba(15,23,42,0.22)] transition duration-300 data-closed:translate-x-full dark:bg-[#131b2a]">
           <div className="flex items-start justify-between border-b border-[#e6e8ee] bg-[#f7f8fa] px-6 py-5 dark:border-slate-800 dark:bg-slate-900/60">
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                <Bell className="h-3.5 w-3.5" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#3f4451] dark:text-slate-300">
+                <Bell className="h-3.5 w-3.5 text-[#5e6270]" aria-hidden="true" />
                 {t("notifications.updates", "Updates")}
                 {isConnected ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#ecfdf3] px-2 py-0.5 text-[10px] font-semibold text-[#15803d]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#bbf7d0] bg-[#ecfdf3] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.06em] text-[#15803d]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#16a34a] animate-pulse" />
                     {t("notifications.live", "Live")}
                   </span>
@@ -97,10 +97,10 @@ export default function NotificationDrawer({
               <button
                 type="button"
                 onClick={() => onClose(false)}
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#e6e8ee] bg-white text-[#5e6270] transition hover:bg-[#f7f8fa] hover:text-[#22252e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#5e6270] transition hover:bg-[#e6e8ee]/60 hover:text-[#22252e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:text-slate-300 dark:hover:bg-slate-800"
                 aria-label={t("notifications.close", "Close notifications")}
               >
-                <X className="h-5 w-5" aria-hidden="true" />
+                <X className="h-4.5 w-4.5" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -132,26 +132,20 @@ export default function NotificationDrawer({
                   return (
                     <li
                       key={notification.id}
-                      className={`relative flex flex-col gap-2 rounded-2xl border p-3.5 transition hover:shadow-sm ${
+                      className={`relative flex flex-col gap-2 rounded-[18px] border p-4 transition hover:shadow-[0_6px_18px_rgba(15,23,42,0.06)] ${
                         notification.unread
                           ? isPromo
-                            ? `${theme.bgClass} ${theme.borderClass} ring-1 ring-purple-400/40 shadow-md shadow-purple-100`
+                            ? `${theme.bgClass} ${theme.borderClass} ring-1 ring-purple-400/35`
                             : `${theme.bgClass} ${theme.borderClass}`
-                          : "border-slate-200 bg-white hover:bg-slate-50"
+                          : "border-[#e6e8ee] bg-white hover:border-[#d5d9e2] dark:border-slate-800 dark:bg-[#131b2a]"
                       }`}
                     >
-                      {/* Left vertical status indicator */}
-                      <span
-                        className={`absolute bottom-0 left-0 top-0 w-1.5 rounded-l-2xl ${
-                          notification.unread ? theme.barClass : "bg-slate-300"
-                        }`}
-                        aria-hidden="true"
-                      />
-
-                      <div className="flex items-start gap-3 pl-1">
+                      <div className="flex items-start gap-3">
                         <span
-                          className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                            notification.unread ? theme.iconBg : notification.accentClassName
+                          className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                            notification.unread
+                              ? theme.iconBg
+                              : "bg-[#f7f8fa] text-[#3f4451] dark:bg-slate-800 dark:text-slate-300"
                           }`}
                         >
                           <Icon className={`h-4 w-4 ${isPromo ? "animate-pulse" : ""}`} aria-hidden="true" />
@@ -159,44 +153,44 @@ export default function NotificationDrawer({
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-1.5 flex-wrap">
+                            <div className="flex flex-wrap items-center gap-2">
                               <span
-                                className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${theme.badgeClass}`}
+                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${theme.badgeClass}`}
                               >
                                 {isPromo ? <Sparkles className="h-2.5 w-2.5" /> : null}
                                 {theme.badgeLabel}
                               </span>
 
                               {notification.orderNum || (notification.orderId && !isGuid(notification.orderId)) ? (
-                                <span className="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                                <span className="text-[11px] font-medium text-[#5e6270] tabular-nums dark:text-slate-400">
                                   #{notification.orderNum || notification.orderId}
                                 </span>
                               ) : null}
                             </div>
 
                             {notification.time && notification.time !== "Invalid Date" ? (
-                              <time className="shrink-0 pt-0.5 text-[11px] font-medium text-slate-400">
+                              <time className="shrink-0 pt-0.5 text-[11px] font-medium text-[#8a8f9e]">
                                 {notification.time}
                               </time>
                             ) : null}
                           </div>
 
-                          <p className="mt-1 text-sm font-semibold leading-5 text-slate-900">
+                          <p className="mt-1.5 text-sm font-semibold leading-5 text-[#22252e] dark:text-white">
                             {localized.title}
                           </p>
-                          <p className="mt-0.5 text-xs leading-5 text-slate-600">
+                          <p className="mt-0.5 text-xs leading-5 text-[#5e6270] dark:text-slate-400">
                             {localized.message}
                           </p>
 
                           {hasOrderLink ? (
-                            <div className="mt-2.5 flex items-center justify-end">
+                            <div className="mt-3 flex items-center justify-end">
                               <button
                                 type="button"
                                 onClick={() => handleOpenItem(notification)}
-                                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold shadow-sm transition active:scale-95 ${theme.actionButtonClass}`}
+                                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition active:scale-95 ${theme.actionButtonClass}`}
                               >
                                 <span>{t("common.open")}</span>
-                                <ArrowRight className="h-3 w-3" />
+                                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
                             </div>
                           ) : null}

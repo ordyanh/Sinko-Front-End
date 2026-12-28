@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   BellRing,
+  ChevronRight,
   Clock3,
   Megaphone,
   MoreHorizontal,
@@ -330,38 +331,160 @@ export default function SupplierPage() {
               {t("dashboard.quickOverviewSubtitle", "Your order pipeline at a glance")}
             </p>
 
-            <div className="mt-4 grid gap-4 md:grid-cols-3">
-              {kpiCards.map((card) => {
-                const Icon = card.icon;
-                return (
-                  <Link
-                    key={card.key}
-                    to={card.href}
-                    className="group flex flex-col gap-1.5 rounded-[20px] border border-white/90 bg-white/75 px-6 py-5 shadow-[0_6px_18px_rgba(15,23,42,0.04)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_26px_rgba(15,23,42,0.07)] dark:border-slate-700/80 dark:bg-[#131b2a]/85 dark:hover:bg-[#131b2a]"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-[40px] font-semibold leading-[48px] tracking-[-0.02em] text-[#22252e] tabular-nums dark:text-white">
-                          {isLoadingOrders ? "—" : card.value}
-                        </span>
-                        <span className="text-sm text-[#5e6270] tabular-nums dark:text-slate-400">
-                          ({card.percent}% {t("dashboard.ofOrders", "of orders")})
-                        </span>
-                      </div>
-                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-white/90 shadow-2xs dark:bg-slate-800">
-                        <Icon className={`h-5 w-5 ${card.iconColor}`} aria-hidden="true" />
-                      </span>
-                    </div>
+            <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+              {/* Left Column: Royal-Blue Hero Card for New Orders (Figma 469:4331) */}
+              <div className="relative flex flex-col justify-between overflow-hidden rounded-[22px] bg-gradient-to-br from-[#2563eb] via-[#2258e6] to-[#1d4ed8] p-6 text-white shadow-[0_14px_30px_rgba(37,99,235,0.26)]">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/10 blur-2xl"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-14 left-1/3 h-40 w-40 rounded-full bg-[#60a5fa]/20 blur-2xl"
+                />
 
-                    <p className="mt-1 text-base font-semibold text-[#22252e] dark:text-white">
-                      {card.label}
-                    </p>
-                    <p className="text-[13px] leading-[18px] text-[#5e6270] dark:text-slate-400">
-                      {card.description}
-                    </p>
+                <div className="relative z-10">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-xs">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-[#93c5fd]"
+                      aria-hidden="true"
+                    />
+                    {t("dashboard.needsYourResponse")}
+                  </span>
+
+                  <div className="mt-5 flex items-center gap-4">
+                    <span className="text-[48px] font-bold leading-none tracking-[-0.03em] text-white tabular-nums">
+                      {isLoadingOrders ? "—" : orderCounts.new}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[17px] font-bold leading-snug text-white">
+                        {orderCounts.new === 1
+                          ? t("dashboard.newOrderSingular")
+                          : t("dashboard.newOrders")}
+                      </p>
+                      <p className="mt-0.5 text-[13px] leading-[18px] text-white/80">
+                        {t("dashboard.newOrdersDesc")}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="relative z-10 mt-6">
+                  <Link
+                    to="/supplier/orders?overview=new"
+                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[13px] font-semibold text-[#1d4ed8] shadow-[0_6px_16px_rgba(15,23,42,0.14)] transition hover:bg-[#eff6ff] active:scale-[0.99]"
+                  >
+                    <span>
+                      {orderCounts.new === 1
+                        ? t("dashboard.reviewNewOrder")
+                        : t("dashboard.reviewNewOrders")}
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Link>
-                );
-              })}
+                </div>
+              </div>
+
+              {/* Right Column: Order Pipeline Card with Proportional Bar & Stacked Rows */}
+              <div className="flex flex-col rounded-[22px] border border-white/90 bg-white/95 p-5 shadow-[0_6px_18px_rgba(15,23,42,0.04)] backdrop-blur-md dark:border-slate-700/80 dark:bg-[#131b2a]">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-[15px] font-semibold text-[#22252e] dark:text-white">
+                    {t("dashboard.orderPipeline")}
+                  </h3>
+                  <span className="text-[13px] font-medium text-[#5e6270] tabular-nums dark:text-slate-400">
+                    {t("dashboard.ordersCount", {
+                      count: isLoadingOrders ? "—" : totalOrders,
+                    })}
+                  </span>
+                </div>
+
+                {/* 3-Segment Proportional Bar */}
+                <div
+                  className="mt-3 flex h-2 w-full gap-1 overflow-hidden rounded-full bg-[#eef1f6] dark:bg-slate-800"
+                  role="img"
+                  aria-label={`${t("dashboard.newShort")} ${pct(orderCounts.new)}%, ${t("dashboard.inProgressShort")} ${pct(orderCounts.inProgress)}%, ${t("dashboard.completedShort")} ${pct(orderCounts.closed)}%`}
+                >
+                  {orderCounts.new > 0 ? (
+                    <span
+                      className="h-full rounded-full bg-[#2563eb] transition-all duration-500"
+                      style={{ width: `${Math.max(4, pct(orderCounts.new))}%` }}
+                    />
+                  ) : null}
+                  {orderCounts.inProgress > 0 ? (
+                    <span
+                      className="h-full rounded-full bg-[#f59e0b] transition-all duration-500"
+                      style={{
+                        width: `${Math.max(4, pct(orderCounts.inProgress))}%`,
+                      }}
+                    />
+                  ) : null}
+                  {orderCounts.closed > 0 ? (
+                    <span
+                      className="h-full rounded-full bg-[#16a34a] transition-all duration-500"
+                      style={{ width: `${Math.max(4, pct(orderCounts.closed))}%` }}
+                    />
+                  ) : null}
+                </div>
+
+                {/* Inline Legend */}
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] font-medium text-[#5e6270] tabular-nums dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-[#2563eb]" aria-hidden="true" />
+                    {t("dashboard.newShort")} {pct(orderCounts.new)}%
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-[#f59e0b]" aria-hidden="true" />
+                    {t("dashboard.inProgressShort")} {pct(orderCounts.inProgress)}%
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-[#16a34a]" aria-hidden="true" />
+                    {t("dashboard.completedShort")} {pct(orderCounts.closed)}%
+                  </span>
+                </div>
+
+                {/* Stacked Clickable Rows: In Progress & Completed / Closed */}
+                <div className="mt-3.5 divide-y divide-[#eef0f5] border-t border-[#eef0f5] dark:divide-slate-800 dark:border-slate-800">
+                  {kpiCards.slice(1).map((card) => {
+                    const Icon = card.icon;
+                    const tileClasses =
+                      card.key === "inProgress"
+                        ? "bg-[#fffbeb] text-[#b45309] dark:bg-amber-950/50 dark:text-amber-300"
+                        : "bg-[#ecfdf3] text-[#15803d] dark:bg-emerald-950/50 dark:text-emerald-300";
+                    return (
+                      <Link
+                        key={card.key}
+                        to={card.href}
+                        className="group flex items-center gap-3.5 py-3.5 first:pt-3.5 last:pb-1 transition hover:opacity-85"
+                      >
+                        <span
+                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] ${tileClasses}`}
+                        >
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[14.5px] font-semibold text-[#22252e] group-hover:text-primary dark:text-white">
+                            {card.label}
+                          </p>
+                          <p className="mt-0.5 truncate text-xs text-[#5e6270] dark:text-slate-400">
+                            {card.description}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right tabular-nums">
+                          <p className="text-[22px] font-bold leading-tight text-[#22252e] dark:text-white">
+                            {isLoadingOrders ? "—" : card.value}
+                          </p>
+                          <p className="text-[11px] font-medium text-[#5e6270] dark:text-slate-400">
+                            {card.percent}% {t("dashboard.ofOrders", "of orders")}
+                          </p>
+                        </div>
+                        <ChevronRight
+                          className="h-4 w-4 shrink-0 text-[#8a8f9e] transition group-hover:translate-x-0.5 group-hover:text-primary"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -504,7 +627,7 @@ export default function SupplierPage() {
               to="/supplier/orders"
               className="inline-flex items-center rounded-full bg-[#eff6ff] px-3.5 py-1.5 text-xs font-semibold text-[#1d4ed8] transition hover:bg-[#dbeafe] dark:bg-blue-950/60 dark:text-blue-300"
             >
-              {notifications.length} {t("common.details")}
+              {t("dashboard.notificationsCount", { count: notifications.length })}
             </Link>
           ) : null}
         </div>

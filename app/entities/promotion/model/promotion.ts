@@ -1,5 +1,11 @@
 import { getHorecaMarketplaceProducts, marketplaceProducts } from "~/entities/product";
-import { getAllSupplierPromotions, getLoggedInUser, getSupplierUsers, type StoredSupplierPromotion } from "~/shared/lib/indexed-db";
+import {
+  getAllSupplierPromotions,
+  getLoggedInUser,
+  getSupplierUsers,
+  type PromotionBannerStyle,
+  type StoredSupplierPromotion,
+} from "~/shared/lib/indexed-db";
 import {
   formatLocalizedCurrency,
   getResource,
@@ -16,6 +22,8 @@ export type PromotionType = "FixedPrice" | "Percentage" | "BuyXGetY";
 
 export type PromotionDisplay = "home-banner" | "promotion-list" | "both";
 
+export type { PromotionBannerStyle };
+
 export type MarketplacePromotion = {
   id: string;
   supplierName: string;
@@ -30,6 +38,8 @@ export type MarketplacePromotion = {
   display: PromotionDisplay;
   /** Controls discovery banners only; product and cart promotion rules stay visible. */
   isBannerEnabled?: boolean;
+  /** Visual campaign template used by marketplace discovery banners. */
+  bannerStyle?: PromotionBannerStyle;
   /** Optional supplier-uploaded artwork used by marketplace promotion banners. */
   visualUrl?: string;
   fixedPrice?: number;
@@ -157,6 +167,7 @@ function marketplacePromotionFromStored(
     conditions,
     display: promotion.display || "both",
     isBannerEnabled: promotion.isBannerEnabled ?? true,
+    bannerStyle: promotion.bannerStyle,
     visualUrl: promotion.bannerImage?.dataUrl,
     fixedPrice: promotion.type === "FixedPrice" ? fixedPrice : undefined,
     fixedPricesByOption: promotion.type === "FixedPrice"

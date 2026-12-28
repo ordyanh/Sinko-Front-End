@@ -143,8 +143,8 @@ export default function HorecaPromotionsPage() {
             </div>
           ) : listedPromotions.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {listedPromotions.map((promotion) => (
-                <PromotionCard key={promotion.id} promotion={promotion} />
+              {listedPromotions.map((promotion, idx) => (
+                <PromotionCard key={promotion.id} promotion={promotion} index={idx} />
               ))}
             </div>
           ) : (

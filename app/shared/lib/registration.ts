@@ -11,6 +11,7 @@ export type RegistrationFormValues = {
   activityType: number | string;
   categoryIds: number[];
   otherActivityType?: string;
+  softWareName?: string;
 };
 
 export function getRegistrationFormValues(
@@ -43,5 +44,6 @@ export function getRegistrationFormValues(
     activityType,
     categoryIds,
     otherActivityType: String(formData.get("otherActivityType") ?? ""),
+    softWareName: String(formData.get("softWareName") ?? "").trim(),
   };
 }

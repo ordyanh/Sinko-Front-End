@@ -20,9 +20,17 @@ export {
   marketplacePromotions,
   promotionTypeLabels,
   type MarketplacePromotion,
+  type PromotionBannerStyle,
   type PromotionDisplay,
   type PromotionReward,
   type PromotionCartValidationInput,
   type PromotionType,
 } from "./model/promotion";
-export { PromotionBanner, PromotionCard, getBannerStyles, parseHexColor, type BannerStyles } from "./ui/promotion-card";
+export {
+  PromotionBanner,
+  PromotionCard,
+  getBannerStyles,
+  parseHexColor,
+  resolveBannerStyle,
+  type BannerStyles,
+} from "./ui/promotion-card";

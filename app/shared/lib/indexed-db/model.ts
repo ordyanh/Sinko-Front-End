@@ -14,6 +14,7 @@ export type SeedUser = {
   permissions?: string[];
   accessibleModules?: string[];
   assignedServiceAreas?: string[];
+  softWareName?: "Triosoft" | "SmartRest" | null;
 };
 
 export type LoggedInUser = Omit<SeedUser, "password">;
@@ -77,6 +78,8 @@ export type StoredSupplierProduct = {
 
 export type StoredPromotionStatus = "Draft" | "Active";
 
+export type PromotionBannerStyle = "editorial" | "sale" | "coupon" | "frame";
+
 /**
  * Supplier promotion configuration kept in IndexedDB while the product uses its
  * local mock backend. Banner artwork is stored as a data URL to model the
@@ -110,6 +113,7 @@ export type StoredSupplierPromotion = {
   applyOnIndividualPricing: boolean;
   isBannerEnabled: boolean;
   display: "home-banner" | "promotion-list" | "both";
+  bannerStyle?: PromotionBannerStyle;
   bannerImage?: {
     dataUrl: string;
     fileName: string;

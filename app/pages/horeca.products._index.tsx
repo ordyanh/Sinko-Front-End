@@ -1,5 +1,5 @@
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
-import { Gift, LayoutGrid, List, Minus, Package, Plus, Search, ShoppingCart, X } from "lucide-react";
+import { Check, Gift, LayoutGrid, List, Minus, Package, Plus, Search, ShoppingCart, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useOutletContext, useSearchParams } from "react-router";
 import {
@@ -849,65 +849,83 @@ export default function HorecaProductsPage() {
                         </button>
                       );
                     })}
-                    {getPromotionsForProduct(selectedProduct.id).length > 0 ? (
-                      <div className="rounded-[18px] border border-[#ddd6fe] bg-[#f5f3ff] px-4 py-3 text-sm text-[#4c1d95]">
-                        {selectedPricePromotion ? (
-                          <p>
-                            <span className="font-bold">{getLocalizedPromotionType(selectedPricePromotion.type, t)}:</span>{" "}
-                            {getLocalizedPromotionBenefit(selectedPricePromotion, t, language)} {t("products.appliesToProduct")}
-                          </p>
-                        ) : null}
-                        {selectedBxgyPromotion ? (
-                          <p className={selectedPricePromotion ? "mt-1" : ""}>
-                            <span className="font-bold">{t("products.buyXGetY")}</span>{" "}
-                            {getLocalizedPromotionConditions(selectedBxgyPromotion, t)}
-                          </p>
-                        ) : null}
-                      </div>
-                    ) : null}
-                    {activeQuickGiftPromotion && quickGiftChoices.length > 0 ? (
-                      <fieldset className="rounded-[18px] border border-[#fbd0dd] bg-[#fff3f6]/70 p-4">
-                        <legend className="px-1 text-sm font-bold text-[#22252e]">
+                    {getPromotionsForProduct(selectedProduct.id).length > 0 ||
+                    (activeQuickGiftPromotion && quickGiftChoices.length > 0) ? (
+                      <div className="space-y-2 pt-1">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5e6270]">
                           {t("promotions.activePromotions")}
-                        </legend>
-                        <p className="mt-1 text-xs text-[#5e6270]">{t("products.bxgyCartNote")}</p>
-                        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                          {quickGiftChoices.map((choice) => {
-                            const giftProduct = products.find((product) => product.id === choice.productId);
-                            if (!giftProduct) return null;
-                            const active = choice.productId === selectedQuickGiftProductId;
-                            return (
-                              <button
-                                key={choice.productId}
-                                type="button"
-                                onClick={() => setPromotionGiftProductId(activeQuickGiftPromotion.id, choice.productId)}
-                                className={`flex items-center gap-2 rounded-[14px] border p-2 text-left transition ${
-                                  active
-                                    ? "border-primary bg-white ring-1 ring-primary/30"
-                                    : "border-[#e6e8ee] bg-white/80 hover:border-[#fbd0dd]"
-                                }`}
-                                aria-pressed={active}
-                              >
-                                {giftProduct.image ? (
-                                  <img src={giftProduct.image} alt="" className="h-9 w-9 rounded-[8px] object-cover" />
-                                ) : (
-                                  <span className="grid h-9 w-9 place-items-center rounded-[8px] bg-[#f7f8fa] text-[#8a8f9e]">
-                                    <Gift className="h-4 w-4" />
-                                  </span>
-                                )}
-                                <span className="min-w-0">
-                                  <span className="block truncate text-xs font-bold text-[#22252e]">
-                                    {giftProduct.title}
-                                  </span>
-                                  <span className="block text-[11px] font-semibold text-[#b83259]">
-                                    {t("products.freeGift")}
-                                  </span>
+                        </p>
+                        <div className="rounded-[18px] border border-[#fde68a] bg-[#fffbeb] p-4">
+                          {selectedPricePromotion ? (
+                            <p className="flex items-start gap-2 text-[13px] text-[#92400e]">
+                              <Sparkles
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#b45309]"
+                                aria-hidden="true"
+                              />
+                              <span>
+                                <span className="font-bold">
+                                  {getLocalizedPromotionType(selectedPricePromotion.type, t)} ·{" "}
+                                  {getLocalizedPromotionBenefit(selectedPricePromotion, t, language)}
+                                </span>{" "}
+                                {t("products.appliesToProduct")}
+                              </span>
+                            </p>
+                          ) : null}
+
+                          {selectedBxgyPromotion ? (
+                            <div className={selectedPricePromotion ? "mt-2.5 border-t border-[#fde68a]/80 pt-2.5" : ""}>
+                              <p className="flex items-center gap-2 text-[13.5px] font-bold text-[#92400e]">
+                                <Sparkles
+                                  className="h-4 w-4 shrink-0 text-[#b45309]"
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  {t("products.buyXGetY")} ·{" "}
+                                  {getLocalizedPromotionBenefit(selectedBxgyPromotion, t, language)}
                                 </span>
-                              </button>
-                            );
-                          })}
+                              </p>
+                              <p className="mt-1 text-xs leading-5 text-[#92400e]/85">
+                                {t("products.bxgyCartNote")}
+                              </p>
+
+                              {activeQuickGiftPromotion && quickGiftChoices.length > 0 ? (
+                                <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("promotions.chooseYourGift")}>
+                                  {quickGiftChoices.map((choice) => {
+                                    const giftProduct = products.find(
+                                      (product) => product.id === choice.productId,
+                                    );
+                                    if (!giftProduct) return null;
+                                    const active = choice.productId === selectedQuickGiftProductId;
+                                    return (
+                                      <button
+                                        key={choice.productId}
+                                        type="button"
+                                        onClick={() =>
+                                          setPromotionGiftProductId(
+                                            activeQuickGiftPromotion.id,
+                                            choice.productId,
+                                          )
+                                        }
+                                        aria-pressed={active}
+                                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                                          active
+                                            ? "border-primary/40 bg-[#fff3f6] text-[#b83259] shadow-2xs"
+                                            : "border-[#e6e8ee] bg-white text-[#3f4451] hover:border-[#fbd0dd]"
+                                        }`}
+                                      >
+                                        {active ? (
+                                          <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                                        ) : null}
+                                        <span>{giftProduct.title}</span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              ) : null}
+                            </div>
+                          ) : null}
                         </div>
-                      </fieldset>
+                      </div>
                     ) : null}
                     <div className="flex items-center justify-between rounded-[18px] bg-[#f7f8fa] px-4 py-3">
                       <span>
@@ -943,16 +961,26 @@ export default function HorecaProductsPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between gap-4 border-t border-[#eef0f5] bg-[#f7f8fa] px-6 py-4">
-                    <span className="text-sm font-medium text-[#5e6270]">
-                      {selectionQuantity} × {getMarketplaceOptionLabel(selectedOption, t)}
-                    </span>
+                  <div className="flex items-center justify-between gap-4 border-t border-[#eef0f5] bg-white px-6 py-4">
+                    <div>
+                      <span className="block text-xs font-medium text-[#5e6270]">
+                        {t("common.total")}
+                      </span>
+                      <span className="text-lg font-extrabold tracking-tight text-[#22252e] tabular-nums">
+                        {formatMarketplacePrice(
+                          getPromotionalPrice(selectedProduct, selectedOption).price *
+                            selectionQuantity,
+                          language,
+                        )}
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={addSelectedOptionToCart}
-                      className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-center text-sm font-semibold text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.28)] transition hover:brightness-95"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-center text-sm font-semibold text-primary-content shadow-[0_6px_16px_rgba(232,93,134,0.28)] transition hover:brightness-95"
                     >
-                      {t("products.addToCart")} ({formatMarketplacePrice(getPromotionalPrice(selectedProduct, selectedOption).price * selectionQuantity, language)})
+                      <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{t("products.addToCart")}</span>
                     </button>
                   </div>
                 </>

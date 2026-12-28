@@ -1,4 +1,5 @@
 import { apiRequest } from "./http";
+import type { SoftWareName } from "./auth";
 
 export type CompanyCategoryDto = {
   id: number;
@@ -35,6 +36,8 @@ export type CompanyInfoDto = {
   typeOfActivity?: string;
   description?: string;
   languageCode?: string;
+  softWareName?: SoftWareName | number | null;
+  SoftWareName?: SoftWareName | number | null;
   subscriptionPlan?: string;
   maxEmployees?: number;
   updateCount24h?: number;
@@ -55,6 +58,8 @@ export type UpdateCompanyRequest = {
   companyName?: string | null;
   typeOfActivity?: string | null;
   description?: string | null;
+  softWareName?: SoftWareName | null;
+  clearSoftWareName?: boolean;
   categoryIds?: number[] | null;
   serviceAreaIds?: number[] | null;
   customServiceAreas?: string[] | null;
@@ -156,4 +161,18 @@ export async function updateCompanyLanguage(payload: UpdateLanguageDto): Promise
       languageCode: payload.languageCode || payload.language,
     }),
   });
+}
+
+export async function updateCompanySoftware(
+  softWareName: SoftWareName | null,
+): Promise<{ success: boolean; softWareName?: SoftWareName | null; message: string }> {
+  return apiRequest<{ success: boolean; softWareName?: SoftWareName | null; message: string }>(
+    "/api/Company/software",
+    {
+      method: "PUT",
+      body: JSON.stringify({
+        softWareName,
+      }),
+    },
+  );
 }

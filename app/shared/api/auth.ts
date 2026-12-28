@@ -3,6 +3,27 @@ import { apiRequest } from "./http";
 export type ActivityType = 1 | 2 | 3 | 4;
 export type UserRole = "Client" | "Supplier";
 
+export const SoftWareNameEnum = {
+  Triosoft: 1,
+  SmartRest: 2,
+} as const;
+
+export const HORECA_SOFTWARE_VALUES = ["Triosoft", "SmartRest"] as const;
+export type SoftWareName = (typeof HORECA_SOFTWARE_VALUES)[number];
+
+export function normalizeSoftWareName(value: unknown): SoftWareName | null {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value === "number") {
+    if (value === SoftWareNameEnum.Triosoft) return "Triosoft";
+    if (value === SoftWareNameEnum.SmartRest) return "SmartRest";
+    return null;
+  }
+  const str = String(value).trim().toLowerCase();
+  if (str === "1" || str === "triosoft") return "Triosoft";
+  if (str === "2" || str === "smartrest") return "SmartRest";
+  return null;
+}
+
 export type RegisterRequest = {
   companyName?: string | null;
   email?: string | null;
@@ -15,6 +36,7 @@ export type RegisterRequest = {
   confirmPassword?: string | null;
   categoryIds?: number[] | null;
   typeOfActivity?: string | null;
+  softWareName?: SoftWareName | null;
   serviceAreaIds?: number[] | null;
   customServiceAreas?: string[] | null;
   manualRegions?: string[] | null;
@@ -60,6 +82,8 @@ export type LoginResponse = {
   CompanyName?: string;
   businessType?: string;
   BusinessType?: string;
+  softWareName?: SoftWareName | number | null;
+  SoftWareName?: SoftWareName | number | null;
   email?: string;
   Email?: string;
   hasCompletedOnboarding?: boolean;

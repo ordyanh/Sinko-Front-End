@@ -175,6 +175,18 @@ export const formatFriendlyErrorMessage = (raw: string, lang = getActiveLanguage
     return "An unexpected error occurred. Please try again.";
   }
 
+  // 6. Accounting software export errors
+  if (/ORDER_NOT_DELIVERED|Only delivered orders can be exported/i.test(clean)) {
+    if (lang === "ru") return "Экспорт доступен только для заказов со статусом «Доставлен».";
+    if (lang === "hy") return "Արտահանումը հասանելի է միայն «Առաքված» կարգավիճակով պատվերների համար:";
+    return "Export is only available for delivered orders.";
+  }
+  if (/SOFTWARE_NOT_CONFIGURED|Accounting software is not configured/i.test(clean)) {
+    if (lang === "ru") return "В настройках компании не указана учетная программа (Triosoft / SmartRest).";
+    if (lang === "hy") return "Ընկերության կարգավորումներում հաշվառման ծրագիր ընտրված չէ (Triosoft / SmartRest):";
+    return "No accounting software (Triosoft / SmartRest) is configured in company settings.";
+  }
+
   return clean;
 };
 

@@ -1,7 +1,15 @@
-import { ClipboardList, Tag, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { ClipboardList, Download, FileSpreadsheet, LoaderCircle, Tag } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation, getLocalizedOrderStatus, type TranslateFn } from "~/shared/lib/i18n";
+import {
+  exportOrderForSoftware,
+  getCompanyInfo,
+  normalizeSoftWareName,
+  triggerBrowserFileDownload,
+  type SoftWareName,
+} from "~/shared/api";
+import { useToast } from "~/shared/ui/toast";
 import {
   formatAmd,
   formatAmdDelta,
@@ -18,7 +26,11 @@ import {
   type HorecaOrder,
   type HorecaOrderStatus,
 } from "~/entities/horeca";
-import { getLoggedInUser, getOrdersForHoreca } from "~/shared/lib/indexed-db";
+import {
+  getLoggedInUser,
+  getOrdersForHoreca,
+  updateCurrentUserSoftWareName,
+} from "~/shared/lib/indexed-db";
 import {
   DashboardTableContent,
   TableLayout,
@@ -80,6 +92,7 @@ function FulfilmentMeter({ status, t }: { status: HorecaOrderStatus; t: Translat
 
 export default function HorecaOrdersPage() {
   const { t, language } = useTranslation();
+  const { showToast } = useToast();
   const [searchParams] = useSearchParams();
   const [searchValue, setSearchValue] = useState("");
   const [selectedFilters, setSelectedFilters] = useState<SearchFilterValue[]>([]);
@@ -87,6 +100,36 @@ export default function HorecaOrdersPage() {
   const [pageSize, setPageSize] = useState(10);
   const [orders, setOrders] = useState<HorecaOrder[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(true);
+  const [softWareName, setSoftWareName] = useState<SoftWareName | null>(null);
+  const [exportingOrderId, setExportingOrderId] = useState<string | null>(null);
+
+  const handleExportOrder = useCallback(
+    async (order: HorecaOrder) => {
+      if (!softWareName || order.status !== "Delivered") return;
+      setExportingOrderId(order.id);
+      try {
+        const { blob, fileName } = await exportOrderForSoftware(order.id, {
+          softWareName,
+          lang: language,
+        });
+        triggerBrowserFileDownload(blob, fileName);
+        showToast({
+          title: t("orders.exportSuccessTitle", { software: softWareName }),
+          description: t("orders.exportSuccessDesc", { fileName }),
+          variant: "success",
+        });
+      } catch (error) {
+        showToast({
+          title: t("orders.exportFailedTitle"),
+          description: error instanceof Error ? error.message : t("common.tryAgain"),
+          variant: "error",
+        });
+      } finally {
+        setExportingOrderId(null);
+      }
+    },
+    [language, showToast, softWareName, t],
+  );
 
   const statusFilterOptions = useMemo(
     () =>
@@ -194,8 +237,51 @@ export default function HorecaOrdersPage() {
           );
         },
       },
+      ...(softWareName
+        ? [
+            {
+              id: "export",
+              header: t("orders.exportColumn"),
+              headerClassName: "text-right",
+              className: "text-right",
+              cell: (order: HorecaOrder) => {
+                if (order.status !== "Delivered") {
+                  return <span className="text-xs text-[#8a8f9e]">—</span>;
+                }
+                const isExporting = exportingOrderId === order.id;
+                const displayOrderNum = order.orderNumber || order.orderNum || order.id;
+                const buttonText = isExporting
+                  ? t("orders.exportingToSoftware", { software: softWareName })
+                  : t("orders.exportToSoftware", { software: softWareName });
+                return (
+                  <button
+                    type="button"
+                    disabled={isExporting}
+                    aria-label={`${buttonText} — ${displayOrderNum}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      void handleExportOrder(order);
+                    }}
+                    onKeyDown={(event) => {
+                      event.stopPropagation();
+                    }}
+                    className="inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#bbf7d0] bg-[#ecfdf3] px-3.5 py-1.5 text-xs font-semibold text-[#15803d] transition hover:bg-[#dcfce7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isExporting ? (
+                      <LoaderCircle className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{buttonText}</span>
+                    {!isExporting ? <Download className="h-3 w-3 shrink-0" aria-hidden="true" /> : null}
+                  </button>
+                );
+              },
+            },
+          ]
+        : []),
     ],
-    [t, language],
+    [exportingOrderId, handleExportOrder, language, softWareName, t],
   );
 
   useEffect(() => {
@@ -204,8 +290,26 @@ export default function HorecaOrdersPage() {
     void (async () => {
       const user = await getLoggedInUser();
       if (!user || user.role !== "horeca") return;
-      const storedOrders = await getOrdersForHoreca(user.id);
-      if (isCurrent) setOrders(storedOrders);
+      const initialSw = normalizeSoftWareName(user.softWareName);
+      if (isCurrent && initialSw) {
+        setSoftWareName(initialSw);
+      }
+
+      const [ordersResult, companyResult] = await Promise.allSettled([
+        getOrdersForHoreca(user.id),
+        getCompanyInfo(),
+      ]);
+
+      if (isCurrent && ordersResult.status === "fulfilled") {
+        setOrders(ordersResult.value);
+      }
+      if (isCurrent && companyResult.status === "fulfilled" && companyResult.value) {
+        const syncedSw = normalizeSoftWareName(
+          companyResult.value.softWareName ?? companyResult.value.SoftWareName,
+        );
+        setSoftWareName(syncedSw);
+        void updateCurrentUserSoftWareName(syncedSw);
+      }
     })().finally(() => {
       if (isCurrent) setIsLoadingOrders(false);
     });
@@ -400,41 +504,39 @@ export default function HorecaOrdersPage() {
           awaitingReviewCount > 0 || isReviewFilterOn ? (
             <div
               role="status"
-              className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[#fbd0dd] bg-[#fff3f6] px-5 py-4 text-sm text-[#22252e]"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[#fde68a] bg-[#fffbeb] px-5 py-4 text-sm text-[#92400e]"
             >
               <div className="flex min-w-0 flex-1 items-center gap-3.5">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-white text-primary shadow-2xs">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] border border-[#fde68a]/80 bg-white text-[#b45309] shadow-2xs">
                   <Tag className="h-[18px] w-[18px]" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <p className="font-semibold leading-5 text-[#22252e]">
-                    <span className="font-bold text-[#b83259] tabular-nums">{awaitingReviewCount}</span>{" "}
+                  <p className="font-semibold leading-5 text-[#92400e]">
+                    <span className="font-bold text-[#b45309] tabular-nums">{awaitingReviewCount}</span>{" "}
                     {t("orders.offersNeedReview", "offers need your review before the supplier can prepare them.")}
                   </p>
-                  <p className="mt-0.5 text-xs leading-4 text-[#5e6270]">
+                  <p className="mt-0.5 text-xs leading-4 text-[#b45309]/90">
                     {t("orders.openOrderToReviewOffer")}
                   </p>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-3">
                 {isReviewFilterOn ? (
                   <button
                     type="button"
                     onClick={clearReviewOrdersFilter}
-                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#e6e8ee] bg-white px-5 py-2.5 text-center text-[13px] font-semibold leading-[18px] text-[#22252e] transition hover:bg-[#f7f8fa]"
+                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-center text-[13px] font-semibold leading-[18px] text-[#b83259] transition hover:bg-[#fff3f6]/70"
                   >
-                    <X className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{t("orders.showAllOrders", "Show all orders")}</span>
                   </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={showReviewOrders}
-                    className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold leading-[18px] text-primary-content shadow-[0_6px_14px_rgba(232,93,134,0.25)] transition hover:brightness-95"
-                  >
-                    {t("orders.reviewOffers", "Review offers")}
-                  </button>
-                )}
+                ) : null}
+                <button
+                  type="button"
+                  onClick={isReviewFilterOn ? clearReviewOrdersFilter : showReviewOrders}
+                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold leading-[18px] text-primary-content shadow-[0_6px_14px_rgba(232,93,134,0.25)] transition hover:brightness-95"
+                >
+                  {t("orders.reviewOffers", "Review offers")}
+                </button>
               </div>
             </div>
           ) : undefined

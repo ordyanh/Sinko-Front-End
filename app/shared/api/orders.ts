@@ -1,4 +1,6 @@
-import { apiRequest, ApiError } from "./http";
+import { apiRequest, ApiError, getErrorMessage, resolveRequestUrl } from "./http";
+import { getClientAuthToken, handleUnauthorizedSession } from "../lib/auth-token";
+import type { SoftWareName } from "./auth";
 
 export type BackendOrderStatus =
   | "Draft"
@@ -795,6 +797,95 @@ export async function repeatOrder(
       method: "POST",
     },
   );
+}
+
+function parseContentDispositionFileName(header: string | null): string | null {
+  if (!header) return null;
+  const utf8Match = header.match(/filename\*=UTF-8''([^;\n]+)/i);
+  if (utf8Match?.[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1].trim().replace(/^["']|["']$/g, ""));
+    } catch {
+      return utf8Match[1].trim().replace(/^["']|["']$/g, "");
+    }
+  }
+  const simpleMatch = header.match(/filename="?([^";\n]+)"?/i);
+  return simpleMatch?.[1]?.trim() || null;
+}
+
+export async function exportOrderForSoftware(
+  orderId: string,
+  options?: { softWareName?: SoftWareName | null; lang?: string },
+): Promise<{ blob: Blob; fileName: string }> {
+  const params = new URLSearchParams();
+  if (options?.softWareName) {
+    params.set("softWareName", options.softWareName);
+  }
+  if (options?.lang) {
+    params.set("lang", options.lang);
+  }
+  const query = params.toString() ? `?${params.toString()}` : "";
+  const path = `/api/Orders/${encodeURIComponent(orderId)}/export${query}`;
+
+  const token = getClientAuthToken();
+  const headers: Record<string, string> = {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+
+  let response: Response;
+  try {
+    response = await fetch(resolveRequestUrl(path), {
+      method: "GET",
+      headers,
+    });
+  } catch (networkError) {
+    const errorMsg = networkError instanceof Error ? networkError.message : "Network error";
+    throw new ApiError(
+      `Bad Gateway (502): Unable to connect to the backend server (${errorMsg}).`,
+      502,
+    );
+  }
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      handleUnauthorizedSession();
+    }
+    let payload: any = null;
+    try {
+      const text = await response.text();
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        payload = text && !text.toLowerCase().includes("<html") ? text : null;
+      }
+    } catch {
+      payload = null;
+    }
+    throw new ApiError(getErrorMessage(payload, response.status), response.status);
+  }
+
+  const blob = await response.blob();
+  const fallbackName = `${options?.softWareName ?? "Synko"}_Invoice_${orderId}.xlsx`;
+  const fileName =
+    parseContentDispositionFileName(response.headers.get("content-disposition")) ??
+    fallbackName;
+
+  return { blob, fileName };
+}
+
+export function triggerBrowserFileDownload(blob: Blob, fileName: string): void {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = fileName;
+  anchor.rel = "noopener";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => {
+    URL.revokeObjectURL(objectUrl);
+  }, 1000);
 }
 
 export function generateOrderNum(dateInput?: Date | string): string {

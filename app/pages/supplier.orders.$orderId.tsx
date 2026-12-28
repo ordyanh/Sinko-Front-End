@@ -158,6 +158,15 @@ function OrderHeaderActions({
         <button
           type="button"
           disabled={isSubmitting}
+          onClick={() => onStatusChange("Cancelled")}
+          className="btn-danger inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-center text-[13px] font-semibold transition disabled:opacity-50"
+        >
+          <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {t("orders.cancelOrder")}
+        </button>
+        <button
+          type="button"
+          disabled={isSubmitting}
           onClick={() => onEditingOfferChange(true)}
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-4 py-2.5 text-center text-[13px] font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa] disabled:opacity-50"
         >
@@ -209,14 +218,40 @@ function OrderHeaderActions({
   if (status === "Rejected") {
     if (isWarehouseManager) return null;
     return (
+      <div className="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          disabled={isSubmitting}
+          onClick={() => onStatusChange("Cancelled")}
+          className="btn-danger inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-center text-[13px] font-semibold transition disabled:opacity-50"
+        >
+          <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {t("orders.cancelOrder")}
+        </button>
+        <button
+          type="button"
+          disabled={isSubmitting}
+          onClick={() => onEditingOfferChange(true)}
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#e6e8ee] bg-white px-5 py-2.5 text-center text-[13px] font-semibold text-[#22252e] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8fa] disabled:opacity-50"
+        >
+          <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {t("orders.editRejectedOffer")}
+        </button>
+      </div>
+    );
+  }
+
+  if (status === "Waiting for restaurant confirmation") {
+    if (isWarehouseManager) return null;
+    return (
       <button
         type="button"
         disabled={isSubmitting}
-        onClick={() => onEditingOfferChange(true)}
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-[13px] font-semibold text-primary-content shadow-[0_8px_20px_rgba(37,99,235,0.22)] transition hover:brightness-95 disabled:opacity-50"
+        onClick={() => onStatusChange("Cancelled")}
+        className="btn-danger inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-center text-[13px] font-semibold transition disabled:opacity-50"
       >
-        <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        {t("orders.editRejectedOffer")}
+        <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+        {t("orders.cancelOrder")}
       </button>
     );
   }
@@ -234,7 +269,7 @@ function OrderHeaderActions({
             type="button"
             disabled={isSubmitting}
             onClick={() => onStatusChange("Cancelled")}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#fecaca] bg-white px-4 py-2.5 text-center text-[13px] font-semibold text-[#dc2626] shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition hover:bg-[#fef2f2] disabled:opacity-50"
+            className="btn-danger inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-center text-[13px] font-semibold transition disabled:opacity-50"
           >
             <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             {t("orders.cancelOrder")}
@@ -499,7 +534,6 @@ export default function SupplierOrderDetailsPage() {
   const isNegotiating = status === "New" || status === "Rejected";
   const canEditOffer = isNegotiating && isEditingOffer;
   const isWaiting = status === "Waiting for restaurant confirmation";
-  const isInFulfilment = ["Confirmed", "Preparing", "Shipped"].includes(status);
   const isTerminal = status === "Delivered" || status === "Cancelled";
   const total = lines.reduce(
     (sum, line) => sum + line.price * line.quantity,
@@ -798,6 +832,18 @@ export default function SupplierOrderDetailsPage() {
         </div>
       ) : null}
 
+      {status === "Delivered" ? (
+        <div className="mt-6 flex items-start gap-3 rounded-[20px] border border-[#bbf7d0] bg-[#ecfdf3] px-5 py-4 text-[#15803d]">
+          <CircleCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#15803d]" aria-hidden="true" />
+          <div>
+            <p className="text-sm font-semibold">{t("orders.orderIsClosed")}</p>
+            <p className="mt-0.5 text-[13px] text-[#15803d]/90">
+              {t("orders.orderIsClosedDesc")}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       {isNegotiating ? (
         <div className="mt-6 flex items-start gap-3 rounded-[20px] border border-[#fde68a] bg-[#fffbeb] px-5 py-4 text-[#78350f]">
           <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#d97706]" />
@@ -968,12 +1014,18 @@ export default function SupplierOrderDetailsPage() {
             </section>
           ) : null}
 
-          {isInFulfilment ? (
+          {status !== "Cancelled" ? (
             <section className="rounded-[24px] border border-[#e6e8ee] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
               <div>
                 <SectionLabel>{t("orders.deliveryProgress")}</SectionLabel>
                 <p className="mt-1 text-[13.5px] text-[#5e6270]">
-                  {t("orders.acceptToMoveOrderSubtitle")}
+                  {status === "Delivered"
+                    ? t("orders.orderIsClosedDesc")
+                    : isWaiting
+                      ? t("orders.waitingRestaurantConfirmationDesc")
+                      : isNegotiating
+                        ? t("orders.actionRequiredCounterOfferDesc")
+                        : t("orders.acceptToMoveOrderSubtitle")}
                 </p>
               </div>
               <ol
@@ -983,22 +1035,24 @@ export default function SupplierOrderDetailsPage() {
                 {(
                   ["Confirmed", "Preparing", "Shipped", "Delivered"] as const
                 ).map((step, index) => {
-                  const positions = {
+                  const positions: Partial<Record<OrderStatus, number>> = {
                     Confirmed: 0,
                     Preparing: 1,
                     Shipped: 2,
                     Delivered: 3,
                   };
-                  const currentPosition =
-                    positions[status as keyof typeof positions] ?? 0;
-                  const isComplete = index <= currentPosition;
+                  const currentPosition = positions[status];
+                  const isComplete =
+                    currentPosition !== undefined && index <= currentPosition;
+                  const barColor =
+                    status === "Delivered"
+                      ? "bg-[#15803d]"
+                      : fulfillmentStepBarColors[index] ?? "bg-primary";
                   return (
                     <li key={step} className="min-w-0">
                       <div
                         className={`h-1.5 rounded-full transition-colors ${
-                          isComplete
-                            ? fulfillmentStepBarColors[index] ?? "bg-primary"
-                            : "bg-[#e6e8ee]"
+                          isComplete ? barColor : "bg-[#e6e8ee]"
                         }`}
                       />
                       <p
